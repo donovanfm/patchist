@@ -1,0 +1,4568 @@
+import { useState, useEffect, createContext, useContext } from "react";
+
+const FitCtx = createContext({ fit: false, setFit: () => {} });
+
+/* ============================================================
+   PATCH DOJO v12 — learn your rig for real
+   New in v3:
+   • Real panels: the Matriarch line drawing from the official
+     Moog manual, and manufacturer top-down photos of Maths and
+     the Microcosm — with tap zones calibrated to the actual
+     hardware. Matriarch pans at 2x for finger-sized targets.
+   • Manual-verified fixes: S/H lives in the MODULATION section
+     (and has no internal routing!), the envelopes are labeled
+     FILTER and AMPLITUDE, Microcosm knob rows corrected, and
+     the HOLD freeze footswitch added.
+   ============================================================ */
+
+/* ---------- design tokens ---------- */
+const T = {
+  bg: "#101318",
+  panel: "#1A1F27",
+  panelHi: "#212833",
+  line: "#2A313C",
+  ink: "#E9E4D6",
+  dim: "#8B93A1",
+  faint: "#5A6270",
+  orange: "#FF8A3D",
+  teal: "#45D6BE",
+  red: "#FF5A54",
+  gold: "#E8C154",
+  violet: "#A78BFA",
+};
+
+const GENRES = [
+  { id: "ambient", label: "Ambient / Generative", color: T.teal },
+  { id: "jazz", label: "Jazz / Clarinet", color: T.gold },
+  { id: "idm", label: "DnB · Jungle · IDM", color: T.violet },
+];
+
+/* ============================================================
+   PANEL IMAGES — real device graphics with calibrated zones.
+   Zones are % of image width/height, measured against the
+   actual panels. Sources credited in the caption.
+   ============================================================ */
+const IMG_MATRIARCH = "__ASSET_matriarch__";
+const IMG_MATHS = "__ASSET_maths__";
+const IMG_MICROCOSM = "__ASSET_microcosm__";
+
+const PANELS = {
+  matriarch: {
+    src: IMG_MATRIARCH,
+    light: true,           // light artwork → dark label chips
+    wide: true,            // render at 2x width with horizontal pan
+    caption: "Panel drawing: Moog Matriarch manual (Moog Music). Drag sideways to pan.",
+    zones: [
+      { id: "arpseq", label: "ARP/SEQ", sub: "rate · pattern · rest/tie", x: 10.4, y: 6, w: 6.9, h: 44 },
+      { id: "mod", label: "MODULATION", sub: "LFO 1 · wave · S/H out", x: 17.4, y: 6, w: 6.2, h: 44 },
+      { id: "util1", label: "UTIL 1", sub: "mult · 2 atten", x: 23.7, y: 6, w: 3.1, h: 44 },
+      { id: "osc", label: "OSCILLATORS", sub: "osc 1–4 · octave · wave", x: 26.9, y: 6, w: 13.3, h: 44 },
+      { id: "mixer", label: "MIXER", sub: "osc levels · noise", x: 40.3, y: 6, w: 6.8, h: 44 },
+      { id: "filter", label: "FILTERS", sub: "cutoff · res 1/2 · spacing", x: 47.2, y: 6, w: 9.4, h: 44 },
+      { id: "util2", label: "UTIL 2", sub: "mult · atten · LFO 2", x: 56.7, y: 6, w: 3.1, h: 44 },
+      { id: "env", label: "ENVELOPES", sub: "FILTER | AMPLITUDE", x: 59.9, y: 6, w: 13.2, h: 44 },
+      { id: "delay", label: "STEREO DELAY", sub: "time · spacing · feedback", x: 73.2, y: 6, w: 6.5, h: 44 },
+      { id: "output", label: "OUTPUT", sub: "VCA mode · volume", x: 79.8, y: 6, w: 4.9, h: 44 },
+    ],
+  },
+  maths: {
+    src: IMG_MATHS,
+    light: false,
+    wide: false,
+    caption: "Panel image: Make Noise (makenoisemusic.com).",
+    zones: [
+      { id: "in", label: "INPUTS", sub: "signal · trig · rise/fall CV", x: 1, y: 3, w: 98, h: 12 },
+      { id: "ch1", label: "CH 1", sub: "rise · fall · log/exp · cycle", x: 1, y: 15, w: 34, h: 56 },
+      { id: "ch2", label: "CH 2", sub: "attenuvert / offset", x: 36, y: 23, w: 28, h: 17 },
+      { id: "ch3", label: "CH 3", sub: "attenuvert / offset", x: 36, y: 40, w: 28, h: 17 },
+      { id: "ch4", label: "CH 4", sub: "rise · fall · log/exp · cycle", x: 65, y: 15, w: 34, h: 56 },
+      { id: "out", label: "OUTPUTS", sub: "EOR · 1–4 · OR SUM INV · EOC", x: 1, y: 72, w: 98, h: 23 },
+    ],
+    fineWide: 1.7,
+    fine: [
+      { id: "sig1", label: "SIG 1", x: 1.5, y: 5, w: 8.5, h: 9 },
+      { id: "trig1", label: "TRIG 1", x: 11.5, y: 4.5, w: 10, h: 10 },
+      { id: "in2", label: "IN 2", x: 29.5, y: 5.5, w: 10.5, h: 8.5 },
+      { id: "in3", label: "IN 3", x: 59.5, y: 5.5, w: 10.5, h: 8.5 },
+      { id: "trig4", label: "TRIG 4", x: 76, y: 4.5, w: 10, h: 10 },
+      { id: "sig4", label: "SIG 4", x: 89.5, y: 5, w: 8.5, h: 9 },
+      { id: "cyc1", label: "CYCLE 1", x: 1, y: 18.5, w: 10, h: 10.5 },
+      { id: "cyc4", label: "CYCLE 4", x: 88.5, y: 18.5, w: 10, h: 10.5 },
+      { id: "rise1", label: "RISE 1", x: 22.5, y: 19.5, w: 13, h: 11.5 },
+      { id: "rise4", label: "RISE 4", x: 64.5, y: 19.5, w: 13, h: 11.5 },
+      { id: "att1", label: "ATTEN 1", x: 43.5, y: 12.5, w: 13, h: 9.5 },
+      { id: "ch2k", label: "CH 2", x: 43.5, y: 26.5, w: 13, h: 10 },
+      { id: "ch3k", label: "CH 3", x: 43.5, y: 41.5, w: 13, h: 10 },
+      { id: "att4", label: "ATTEN 4", x: 43.5, y: 56.5, w: 13, h: 10 },
+      { id: "risecv1", label: "RISE CV", x: 0.5, y: 35, w: 8.5, h: 9 },
+      { id: "both1", label: "BOTH", x: 0.5, y: 44, w: 8.5, h: 9 },
+      { id: "fallcv1", label: "FALL CV", x: 0.5, y: 53, w: 8.5, h: 9 },
+      { id: "cycjack1", label: "CYC JACK", x: 0.5, y: 62.5, w: 8.5, h: 9.5 },
+      { id: "risecv4", label: "RISE CV", x: 91, y: 35, w: 8.5, h: 9 },
+      { id: "both4", label: "BOTH", x: 91, y: 44, w: 8.5, h: 9 },
+      { id: "fallcv4", label: "FALL CV", x: 91, y: 53, w: 8.5, h: 9 },
+      { id: "cycjack4", label: "CYC JACK", x: 91, y: 62.5, w: 8.5, h: 9.5 },
+      { id: "fall1", label: "FALL 1", x: 22.5, y: 38.5, w: 13, h: 11.5 },
+      { id: "fall4", label: "FALL 4", x: 64.5, y: 38.5, w: 13, h: 11.5 },
+      { id: "resp1", label: "LOG–EXP 1", x: 17.5, y: 56.5, w: 15.5, h: 12.5 },
+      { id: "resp4", label: "LOG–EXP 4", x: 62.5, y: 56.5, w: 15.5, h: 12.5 },
+      { id: "unity1", label: "UNITY 1", x: 17.5, y: 73.5, w: 10.5, h: 10 },
+      { id: "unity4", label: "UNITY 4", x: 71.5, y: 73.5, w: 10.5, h: 10 },
+      { id: "o1", label: "OUT 1", x: 28, y: 73.5, w: 10, h: 10 },
+      { id: "o2", label: "OUT 2", x: 38.5, y: 73.5, w: 10, h: 10 },
+      { id: "o3", label: "OUT 3", x: 49.5, y: 73.5, w: 9.5, h: 10 },
+      { id: "o4", label: "OUT 4", x: 59.5, y: 73.5, w: 10.5, h: 10 },
+      { id: "or", label: "OR", x: 32, y: 84, w: 10, h: 10 },
+      { id: "sum", label: "SUM", x: 43, y: 84, w: 10, h: 10 },
+      { id: "inv", label: "INV", x: 54, y: 84, w: 10, h: 10 },
+      { id: "eor", label: "EOR", x: 0.5, y: 84, w: 17, h: 10.5 },
+      { id: "eoc", label: "EOC", x: 81.5, y: 84, w: 18, h: 10.5 },
+    ],
+  },
+  microcosm: {
+    src: IMG_MICROCOSM,
+    light: true,
+    wide: false,
+    caption: "Panel image: Hologram Electronics Microcosm reference guide.",
+    zones: [
+      { id: "knobs1", label: "ROW 1", sub: "activity · shape · filter · mix", x: 7, y: 7, w: 53, h: 22 },
+      { id: "knobs2", label: "ROW 2", sub: "time · repeats · space · loop lvl", x: 7, y: 29, w: 53, h: 19 },
+      { id: "mode", label: "TIME MODE", sub: "subdiv/tempo · shift", x: 9, y: 49, w: 16, h: 16 },
+      { id: "preset", label: "PRESETS", sub: "11 effects × 4 · fwd/rev", x: 60.5, y: 7, w: 32, h: 41 },
+      { id: "looper", label: "PHRASE LOOPER", sub: "pre-fx · burst · quantize", x: 60.5, y: 48.5, w: 32, h: 17 },
+      { id: "foot", label: "FOOTSWITCHES", sub: "tap/rec · bypass · hold", x: 5, y: 66, w: 90, h: 26 },
+    ],
+    fineWide: 1.35,
+    fine: [
+      { id: "activity", label: "ACTIVITY", x: 9.5, y: 10, w: 10, h: 14 },
+      { id: "shape", label: "SHAPE", x: 22.5, y: 10, w: 9.5, h: 14 },
+      { id: "filterk", label: "FILTER", x: 35, y: 10, w: 9.5, h: 14 },
+      { id: "mix", label: "MIX", x: 47.5, y: 10, w: 9.5, h: 14 },
+      { id: "time", label: "TIME", x: 8, y: 26, w: 13, h: 19 },
+      { id: "repeats", label: "REPEATS", x: 23, y: 29, w: 9.5, h: 15 },
+      { id: "space", label: "SPACE", x: 35, y: 29, w: 9.5, h: 15 },
+      { id: "looplvl", label: "LOOP LVL", x: 47.5, y: 29, w: 9.5, h: 15 },
+      { id: "selectbtn", label: "SELECT/SHIFT", x: 13.5, y: 49.5, w: 8, h: 8.5 },
+      { id: "encoder", label: "PRESET SELECT", x: 67.5, y: 17.5, w: 13.5, h: 15.5 },
+      { id: "prefx", label: "PRE-FX", x: 62.5, y: 50.5, w: 9.5, h: 7 },
+      { id: "burst", label: "BURST", x: 82, y: 50.5, w: 9, h: 7 },
+      { id: "quantize", label: "QUANTIZE", x: 82, y: 57.5, w: 9, h: 6.5 },
+      { id: "reverse", label: "REVERSE", x: 72.5, y: 63, w: 18, h: 6 },
+      { id: "tapf", label: "TAP / REC", x: 9, y: 70, w: 14, h: 19 },
+      { id: "bypassf", label: "BYPASS", x: 44, y: 70, w: 14, h: 19 },
+      { id: "holdf", label: "HOLD", x: 79, y: 70, w: 14, h: 19 },
+    ],
+  },
+  mother32: {
+    src: "__ASSET_holdf__",
+    light: false,
+    wide: true,
+    fineWide: 2,
+    caption: "Panel drawing: Moog Mother-32 manual (Moog Music). Drag sideways to pan.",
+    zones: [
+      { id: "osc", label: "VCO", sub: "freq · saw/pulse · PW", x: 1, y: 2, w: 32.5, h: 24 },
+      { id: "mix", label: "MIX", sub: "VCO ↔ noise/ext", x: 33.5, y: 2, w: 9, h: 24 },
+      { id: "filter", label: "VCF / VCA / OUT", sub: "cutoff · res · LP/HP · volume", x: 43, y: 2, w: 37.5, h: 24.5 },
+      { id: "glide", label: "GLIDE", sub: "rate (on/off is per-step)", x: 1, y: 26, w: 8, h: 22 },
+      { id: "mods", label: "MOD ROW", sub: "VCO mod · VCF mode · VCF mod", x: 13.5, y: 26.5, w: 67, h: 19 },
+      { id: "lfo", label: "LFO · TEMPO", sub: "rate · wave · tempo/gate len · swing", x: 13, y: 45.5, w: 29.5, h: 24.5 },
+      { id: "env", label: "ENVELOPE · VC MIX", sub: "attack · sustain sw · decay · vc mix", x: 43, y: 45.5, w: 37.5, h: 24.5 },
+      { id: "midi", label: "MIDI IN", sub: "note · clock · CC", x: 1, y: 52, w: 8.5, h: 44 },
+      { id: "seq", label: "SEQUENCER", sub: "64 pat × 32 steps · KB/STEP", x: 10, y: 70, w: 70.5, h: 26 },
+      { id: "bay", label: "PATCHBAY", sub: "18 in / 14 out", x: 81, y: 1, w: 18, h: 95 },
+    ],
+    fine: [
+      { id: "extaudio", label: "EXT AUDIO", x: 82.3, y: 8.3, w: 3.9, h: 9.4 },
+      { id: "mixcv", label: "MIX CV", x: 86.5, y: 8.3, w: 3.9, h: 9.4 },
+      { id: "vcacv", label: "VCA CV", x: 90.4, y: 8.3, w: 3.9, h: 9.4 },
+      { id: "vcaO", label: "VCA OUT", x: 94.3, y: 8.3, w: 3.9, h: 9.4 },
+      { id: "noiseO", label: "NOISE OUT", x: 82.3, y: 19.8, w: 3.9, h: 9.4 },
+      { id: "vcfcut", label: "VCF CUTOFF", x: 86.5, y: 19.8, w: 3.9, h: 9.4 },
+      { id: "vcfres", label: "VCF RES", x: 90.4, y: 19.8, w: 3.9, h: 9.4 },
+      { id: "vcfO", label: "VCF OUT", x: 94.3, y: 19.8, w: 3.9, h: 9.4 },
+      { id: "voct", label: "VCO 1V/OCT", x: 82.3, y: 31.3, w: 3.9, h: 9.4 },
+      { id: "linfm", label: "VCO LIN FM", x: 86.5, y: 31.3, w: 3.9, h: 9.4 },
+      { id: "sawO", label: "SAW OUT", x: 90.4, y: 31.3, w: 3.9, h: 9.4 },
+      { id: "pulseO", label: "PULSE OUT", x: 94.3, y: 31.3, w: 3.9, h: 9.4 },
+      { id: "vcomod", label: "VCO MOD", x: 82.3, y: 42.3, w: 3.9, h: 9.4 },
+      { id: "lforate", label: "LFO RATE", x: 86.5, y: 42.3, w: 3.9, h: 9.4 },
+      { id: "lfotriO", label: "LFO TRI OUT", x: 90.4, y: 42.3, w: 3.9, h: 9.4 },
+      { id: "lfosqO", label: "LFO SQ OUT", x: 94.3, y: 42.3, w: 3.9, h: 9.4 },
+      { id: "mix1", label: "MIX 1", x: 82.3, y: 52.8, w: 3.9, h: 9.4 },
+      { id: "mix2", label: "MIX 2", x: 86.5, y: 52.8, w: 3.9, h: 9.4 },
+      { id: "vcmixctrl", label: "VC MIX CTRL", x: 90.4, y: 52.8, w: 3.9, h: 9.4 },
+      { id: "vcmixO", label: "VC MIX OUT", x: 94.3, y: 52.8, w: 3.9, h: 9.4 },
+      { id: "multin", label: "MULT IN", x: 82.3, y: 63.3, w: 3.9, h: 9.4 },
+      { id: "mult1O", label: "MULT 1 OUT", x: 86.5, y: 63.3, w: 3.9, h: 9.4 },
+      { id: "mult2O", label: "MULT 2 OUT", x: 90.4, y: 63.3, w: 3.9, h: 9.4 },
+      { id: "assignO", label: "ASSIGN OUT", x: 94.3, y: 63.3, w: 3.9, h: 9.4 },
+      { id: "gatein", label: "GATE IN", x: 82.3, y: 74.3, w: 3.9, h: 9.4 },
+      { id: "egO", label: "EG OUT", x: 86.5, y: 74.3, w: 3.9, h: 9.4 },
+      { id: "kbO", label: "KB OUT", x: 90.4, y: 74.3, w: 3.9, h: 9.4 },
+      { id: "gateO", label: "GATE OUT", x: 94.3, y: 74.3, w: 3.9, h: 9.4 },
+      { id: "tempoin", label: "TEMPO IN", x: 82.3, y: 85.3, w: 3.9, h: 9.4 },
+      { id: "runstopin", label: "RUN/STOP IN", x: 86.5, y: 85.3, w: 3.9, h: 9.4 },
+      { id: "resetin", label: "RESET IN", x: 90.4, y: 85.3, w: 3.9, h: 9.4 },
+      { id: "holdin", label: "HOLD IN", x: 94.3, y: 85.3, w: 3.9, h: 9.4 },
+      { id: "tempoK", label: "TEMPO / GATE LEN", x: 13, y: 46, w: 8.5, h: 23 },
+      { id: "vcmixK", label: "VC MIX KNOB", x: 70, y: 46, w: 10.5, h: 23 },
+    ],
+  },
+  dfam: {
+    src: "__ASSET_vcmixK__",
+    light: true,
+    wide: false,
+    fineWide: 2.2,
+    caption: "Panel drawing: Moog DFAM manual (Moog Music).",
+    zones: [
+      { id: "pitchmods", label: "PITCH MODS", sub: "vco decay · eg amts · fm · sync", x: 9, y: 3, w: 21.5, h: 47 },
+      { id: "oscs", label: "VCO 1 · VCO 2", sub: "freq · square/tri", x: 30.5, y: 3, w: 14, h: 47 },
+      { id: "mixer", label: "MIX", sub: "vco1 · noise/ext · vco2", x: 44.5, y: 3, w: 6, h: 47 },
+      { id: "filter", label: "VCF", sub: "HP/LP · cutoff · res · vcf eg", x: 50.5, y: 3, w: 19.5, h: 47 },
+      { id: "vca", label: "VCA", sub: "fast/slow · volume · decay", x: 70, y: 3, w: 12, h: 47 },
+      { id: "transport", label: "TRANSPORT", sub: "trigger · tempo · run · advance", x: 9, y: 50, w: 19, h: 38 },
+      { id: "pitchrow", label: "PITCH 1–8", sub: "pitch per step", x: 28, y: 50, w: 54, h: 18 },
+      { id: "velrow", label: "VELOCITY 1–8", sub: "level + decay per step", x: 28, y: 68, w: 54, h: 20 },
+      { id: "bay", label: "PATCHBAY", sub: "15 in / 9 out", x: 82.5, y: 3, w: 10, h: 89 },
+    ],
+    fine: [
+      { id: "trigIn", label: "TRIGGER IN", x: 82.9, y: 4.5, w: 3.2, h: 10 },
+      { id: "vcacvD", label: "VCA CV", x: 86.3, y: 4.5, w: 3.2, h: 10 },
+      { id: "vcaOD", label: "VCA OUT", x: 89.7, y: 4.5, w: 3.2, h: 10 },
+      { id: "velIn", label: "VELOCITY IN", x: 82.9, y: 15.5, w: 3.2, h: 10 },
+      { id: "vcadecIn", label: "VCA DECAY IN", x: 86.3, y: 15.5, w: 3.2, h: 10 },
+      { id: "vcaegO", label: "VCA EG OUT", x: 89.7, y: 15.5, w: 3.2, h: 10 },
+      { id: "extaudioD", label: "EXT AUDIO", x: 82.9, y: 26.5, w: 3.2, h: 10 },
+      { id: "vcfdecIn", label: "VCF DECAY IN", x: 86.3, y: 26.5, w: 3.2, h: 10 },
+      { id: "vcfegO", label: "VCF EG OUT", x: 89.7, y: 26.5, w: 3.2, h: 10 },
+      { id: "noiselvl", label: "NOISE LEVEL", x: 82.9, y: 37.5, w: 3.2, h: 10 },
+      { id: "vcodecIn", label: "VCO DECAY IN", x: 86.3, y: 37.5, w: 3.2, h: 10 },
+      { id: "vcoegO", label: "VCO EG OUT", x: 89.7, y: 37.5, w: 3.2, h: 10 },
+      { id: "vcfmodIn", label: "VCF MOD", x: 82.9, y: 48.5, w: 3.2, h: 10 },
+      { id: "vco1cv", label: "VCO 1 CV", x: 86.3, y: 48.5, w: 3.2, h: 10 },
+      { id: "vco1O", label: "VCO 1 OUT", x: 89.7, y: 48.5, w: 3.2, h: 10 },
+      { id: "fmamtIn", label: "1→2 FM AMT", x: 82.9, y: 59.5, w: 3.2, h: 10 },
+      { id: "vco2cv", label: "VCO 2 CV", x: 86.3, y: 59.5, w: 3.2, h: 10 },
+      { id: "vco2O", label: "VCO 2 OUT", x: 89.7, y: 59.5, w: 3.2, h: 10 },
+      { id: "tempoinD", label: "TEMPO IN", x: 82.9, y: 70.5, w: 3.2, h: 10 },
+      { id: "runstopD", label: "RUN/STOP", x: 86.3, y: 70.5, w: 3.2, h: 10 },
+      { id: "advclock", label: "ADV / CLOCK", x: 89.7, y: 70.5, w: 3.2, h: 10 },
+      { id: "trigO", label: "TRIGGER OUT", x: 82.9, y: 81, w: 3.2, h: 10 },
+      { id: "velO", label: "VELOCITY OUT", x: 86.3, y: 81, w: 3.2, h: 10 },
+      { id: "pitchO", label: "PITCH OUT", x: 89.7, y: 81, w: 3.2, h: 10 },
+      { id: "tempoKD", label: "TEMPO KNOB", x: 17.5, y: 52, w: 8.5, h: 18 },
+      { id: "seqpmod", label: "SEQ PITCH MOD", x: 17, y: 8, w: 6, h: 14 },
+    ],
+  },
+  subh: {
+    src: "__ASSET_seqpmod__",
+    light: true,
+    wide: false,
+    fineWide: 2.2,
+    caption: "Panel drawing: Moog Subharmonicon manual (Moog Music).",
+    zones: [
+      { id: "seqs", label: "SEQ 1 · SEQ 2", sub: "4 steps each · pitch knobs", x: 3.5, y: 3, w: 21.5, h: 41 },
+      { id: "rhythm", label: "POLYRHYTHM", sub: "rhythm 1–4 · seq assign", x: 3.5, y: 44, w: 21.5, h: 28 },
+      { id: "transport", label: "TRANSPORT", sub: "tempo · play · trigger · reset", x: 3.5, y: 72, w: 21.5, h: 23 },
+      { id: "oscs", label: "OSCILLATORS", sub: "VCO 1/2 · subs · quantize · assign", x: 25, y: 3, w: 33.5, h: 57 },
+      { id: "levels", label: "MIXER", sub: "vco + sub levels ×6", x: 25, y: 60, w: 33.5, h: 35 },
+      { id: "vcf", label: "VCF / OUT", sub: "cutoff · res · volume · eg amt", x: 58.5, y: 3, w: 17, h: 49 },
+      { id: "envs", label: "ENVELOPES", sub: "VCF A/D · VCA A/D", x: 58.5, y: 52, w: 17, h: 43 },
+      { id: "bay", label: "PATCHBAY", sub: "17 in / 15 out", x: 76, y: 3, w: 14.5, h: 92 },
+    ],
+    fine: [
+      { id: "svco1", label: "VCO 1 IN", x: 76.5, y: 8, w: 3.5, h: 8.5 },
+      { id: "svco1sub", label: "VCO 1 SUB", x: 80.2, y: 8, w: 3.5, h: 8.5 },
+      { id: "svco1pwm", label: "VCO 1 PWM", x: 83.9, y: 8, w: 3.5, h: 8.5 },
+      { id: "svcain", label: "VCA IN", x: 87.6, y: 8, w: 3.5, h: 8.5 },
+      { id: "svco1O", label: "VCO 1 OUT", x: 76.5, y: 18.5, w: 3.5, h: 8.5 },
+      { id: "ssub1O", label: "VCO1 SUB1 OUT", x: 80.2, y: 18.5, w: 3.5, h: 8.5 },
+      { id: "ssub2O", label: "VCO1 SUB2 OUT", x: 83.9, y: 18.5, w: 3.5, h: 8.5 },
+      { id: "svcaO", label: "VCA OUT", x: 87.6, y: 18.5, w: 3.5, h: 8.5 },
+      { id: "svco2", label: "VCO 2 IN", x: 76.5, y: 29.5, w: 3.5, h: 8.5 },
+      { id: "svco2sub", label: "VCO 2 SUB", x: 80.2, y: 29.5, w: 3.5, h: 8.5 },
+      { id: "svco2pwm", label: "VCO 2 PWM", x: 83.9, y: 29.5, w: 3.5, h: 8.5 },
+      { id: "svcaeg", label: "VCA EG OUT", x: 87.6, y: 29.5, w: 3.5, h: 8.5 },
+      { id: "svco2O", label: "VCO 2 OUT", x: 76.5, y: 40.5, w: 3.5, h: 8.5 },
+      { id: "s2sub1O", label: "VCO2 SUB1 OUT", x: 80.2, y: 40.5, w: 3.5, h: 8.5 },
+      { id: "s2sub2O", label: "VCO2 SUB2 OUT", x: 83.9, y: 40.5, w: 3.5, h: 8.5 },
+      { id: "scutoff", label: "CUTOFF IN", x: 87.6, y: 40.5, w: 3.5, h: 8.5 },
+      { id: "splay", label: "PLAY IN", x: 76.5, y: 51.5, w: 3.5, h: 8.5 },
+      { id: "sreset", label: "RESET IN", x: 80.2, y: 51.5, w: 3.5, h: 8.5 },
+      { id: "strigIn", label: "TRIGGER IN", x: 83.9, y: 51.5, w: 3.5, h: 8.5 },
+      { id: "svcfeg", label: "VCF EG OUT", x: 87.6, y: 51.5, w: 3.5, h: 8.5 },
+      { id: "srh1", label: "RHYTHM 1 OUT", x: 76.5, y: 62, w: 3.5, h: 8.5 },
+      { id: "srh2", label: "RHYTHM 2 OUT", x: 80.2, y: 62, w: 3.5, h: 8.5 },
+      { id: "srh3", label: "RHYTHM 3 OUT", x: 83.9, y: 62, w: 3.5, h: 8.5 },
+      { id: "srh4", label: "RHYTHM 4 OUT", x: 87.6, y: 62, w: 3.5, h: 8.5 },
+      { id: "sseq1", label: "SEQ 1 CV OUT", x: 76.5, y: 72.5, w: 3.5, h: 8.5 },
+      { id: "sseq1clk", label: "SEQ 1 CLK OUT", x: 80.2, y: 72.5, w: 3.5, h: 8.5 },
+      { id: "sseq2", label: "SEQ 2 CV OUT", x: 83.9, y: 72.5, w: 3.5, h: 8.5 },
+      { id: "sseq2clk", label: "SEQ 2 CLK OUT", x: 87.6, y: 72.5, w: 3.5, h: 8.5 },
+      { id: "smidi", label: "MIDI IN", x: 76.5, y: 83, w: 3.5, h: 8.5 },
+      { id: "sclkin", label: "CLOCK IN", x: 80.2, y: 83, w: 3.5, h: 8.5 },
+      { id: "sclkO", label: "CLOCK OUT", x: 83.9, y: 83, w: 3.5, h: 8.5 },
+      { id: "strigO", label: "TRIGGER OUT", x: 87.6, y: 83, w: 3.5, h: 8.5 },
+      { id: "quantbtn", label: "QUANTIZE", x: 41.5, y: 55, w: 4.5, h: 12 },
+    ],
+  },
+  labyrinth: {
+    src: "__ASSET_quantbtn__",
+    light: false,
+    wide: true,
+    fineWide: 2,
+    caption: "Panel drawing: Moog Labyrinth manual (Moog Music). Drag sideways to pan.",
+    zones: [
+      { id: "oscs", label: "OSCILLATORS", sub: "sine VCO · tri MOD VCO · ring · noise", x: 2, y: 3, w: 31, h: 60 },
+      { id: "folder", label: "WAVEFOLDER", sub: "fold · bias · ORDER routing", x: 34, y: 3, w: 30, h: 30 },
+      { id: "blendout", label: "BLEND / OUT", sub: "VCW ↔ VCF crossfade · volume", x: 64, y: 3, w: 16.5, h: 30 },
+      { id: "filter", label: "VCF", sub: "2-pole SVF · LP↔BP morph · u-mix", x: 34, y: 33, w: 43, h: 30 },
+      { id: "egs", label: "ENVELOPES", sub: "EG trig mix · EG1 · EG2 (VCA)", x: 63.5, y: 63, w: 17, h: 32 },
+      { id: "seq", label: "DUAL SEQUENCER", sub: "bits · corrupt · buffer · chain", x: 2, y: 63, w: 61.5, h: 34 },
+      { id: "bay", label: "PATCHBAY", sub: "20 in / 12 out", x: 81, y: 3, w: 18, h: 94 },
+    ],
+    fine: [
+      { id: "lvoct", label: "VCO 1V/OCT", x: 81.6, y: 6.5, w: 4, h: 9.5 },
+      { id: "lmsync", label: "M VCO SYNC", x: 86, y: 6.5, w: 4, h: 9.5 },
+      { id: "lmvoct", label: "M VCO 1V/OCT", x: 90.4, y: 6.5, w: 4, h: 9.5 },
+      { id: "lvcaO", label: "VCA OUT", x: 94.6, y: 6.5, w: 4, h: 9.5 },
+      { id: "lblend", label: "BLEND IN", x: 81.6, y: 17.5, w: 4, h: 9.5 },
+      { id: "lmvcoO", label: "M VCO OUT", x: 86, y: 17.5, w: 4, h: 9.5 },
+      { id: "lnoiseO", label: "NOISE OUT", x: 90.4, y: 17.5, w: 4, h: 9.5 },
+      { id: "lmixerO", label: "MIXER OUT", x: 94.6, y: 17.5, w: 4, h: 9.5 },
+      { id: "lvcwin", label: "VCW IN", x: 81.6, y: 28.5, w: 4, h: 9.5 },
+      { id: "lfoldO", label: "FOLD OUT", x: 86, y: 28.5, w: 4, h: 9.5 },
+      { id: "lvcwvca", label: "VCW VCA CV", x: 90.4, y: 28.5, w: 4, h: 9.5 },
+      { id: "leg1O", label: "EG1 OUT", x: 94.6, y: 28.5, w: 4, h: 9.5 },
+      { id: "lvcfin", label: "VCF IN", x: 81.6, y: 39.5, w: 4, h: 9.5 },
+      { id: "lcutoff", label: "CUTOFF IN", x: 86, y: 39.5, w: 4, h: 9.5 },
+      { id: "lvcfvca", label: "VCF VCA CV", x: 90.4, y: 39.5, w: 4, h: 9.5 },
+      { id: "leg2O", label: "EG2 OUT", x: 94.6, y: 39.5, w: 4, h: 9.5 },
+      { id: "lumix1", label: "U MIX 1 (RING)", x: 81.6, y: 50.5, w: 4, h: 9.5 },
+      { id: "lumix2", label: "U MIX 2", x: 86, y: 50.5, w: 4, h: 9.5 },
+      { id: "lumixO", label: "U MIX 1+2 OUT", x: 90.4, y: 50.5, w: 4, h: 9.5 },
+      { id: "leg2trig", label: "EG2 TRIG IN", x: 94.6, y: 50.5, w: 4, h: 9.5 },
+      { id: "lclk1", label: "CLOCK 1 IN", x: 81.6, y: 61.5, w: 4, h: 9.5 },
+      { id: "lbf1", label: "BIT FLIP 1 IN", x: 86, y: 61.5, w: 4, h: 9.5 },
+      { id: "lseq1cv", label: "SEQ1 CV OUT", x: 90.4, y: 61.5, w: 4, h: 9.5 },
+      { id: "lseq1trig", label: "SEQ1 TRIG OUT", x: 94.6, y: 61.5, w: 4, h: 9.5 },
+      { id: "lclk2", label: "CLOCK 2 IN", x: 81.6, y: 72.5, w: 4, h: 9.5 },
+      { id: "lbf2", label: "BIT FLIP 2 IN", x: 86, y: 72.5, w: 4, h: 9.5 },
+      { id: "lseq2cv", label: "SEQ2 CV OUT", x: 90.4, y: 72.5, w: 4, h: 9.5 },
+      { id: "lseq2trig", label: "SEQ2 TRIG OUT", x: 94.6, y: 72.5, w: 4, h: 9.5 },
+      { id: "lmidi", label: "MIDI IN", x: 81.6, y: 83.5, w: 4, h: 9.5 },
+      { id: "ltrigin", label: "TRIGGER IN", x: 86, y: 83.5, w: 4, h: 9.5 },
+      { id: "lresetin", label: "RESET IN", x: 90.4, y: 83.5, w: 4, h: 9.5 },
+      { id: "lclkO", label: "CLOCK OUT", x: 94.6, y: 83.5, w: 4, h: 9.5 },
+      { id: "order", label: "ORDER", x: 46.5, y: 26, w: 7, h: 16 },
+      { id: "corrupt1", label: "CORRUPT SEQ1", x: 33.5, y: 66, w: 5, h: 13 },
+    ],
+  },
+  marbles: {
+    src: "__ASSET_corrupt1__",
+    light: true,
+    wide: false,
+    fineWide: 1,
+    caption: "Panel diagram: Mutable Instruments Marbles manual (CC BY-SA).",
+    zones: [
+      { id: "tmode", label: "t MODE", sub: "rhythm flavor", x: 11, y: 9, w: 13, h: 10 },
+      { id: "dejavuK", label: "DEJA VU", sub: "loop the randomness", x: 40, y: 6, w: 20, h: 18 },
+      { id: "xmode", label: "X MODE", sub: "how X1–X3 relate", x: 76, y: 9, w: 13, h: 10 },
+      { id: "rate", label: "RATE", sub: "master tempo", x: 17, y: 19, w: 22, h: 19 },
+      { id: "spread", label: "SPREAD", sub: "distribution width", x: 59, y: 19, w: 24, h: 19 },
+      { id: "tbias", label: "t BIAS", sub: "gate len / coin bias", x: 4, y: 37, w: 17, h: 17 },
+      { id: "length", label: "LENGTH", sub: "loop 1–16 steps", x: 39, y: 32, w: 21, h: 19 },
+      { id: "xbias", label: "X BIAS", sub: "skew the odds", x: 79, y: 37, w: 17, h: 17 },
+      { id: "jitter", label: "JITTER", sub: "metronome → chaos", x: 23, y: 51, w: 20, h: 15 },
+      { id: "steps", label: "STEPS", sub: "smooth · S&H · quantized", x: 55, y: 51, w: 22, h: 15 },
+      { id: "cvrow", label: "CLOCKS & CV", sub: "t clk · cv ins · X clk", x: 4, y: 57, w: 92, h: 22 },
+      { id: "outs", label: "OUTPUTS", sub: "t1–t3 · Y · X1–X3", x: 4, y: 79, w: 92, h: 12 },
+    ],
+    fine: [
+      { id: "tclk", label: "t CLOCK IN", x: 5.5, y: 58.5, w: 12, h: 10 },
+      { id: "xclk", label: "X CLOCK IN", x: 82.5, y: 58.5, w: 12, h: 10 },
+      { id: "dvcv", label: "DEJA VU CV", x: 42.5, y: 68.5, w: 11, h: 10 },
+      { id: "dvbtn", label: "DEJA VU t/X", x: 44, y: 48, w: 9, h: 7 },
+      { id: "t1o", label: "t1 OUT", x: 6.5, y: 80.5, w: 11, h: 10 },
+      { id: "t2o", label: "t2 OUT", x: 19, y: 80.5, w: 11, h: 10 },
+      { id: "t3o", label: "t3 OUT", x: 31.5, y: 80.5, w: 11, h: 10 },
+      { id: "yo", label: "Y OUT", x: 44, y: 80.5, w: 11, h: 10 },
+      { id: "x1o", label: "X1 OUT", x: 56.5, y: 80.5, w: 11, h: 10 },
+      { id: "x2o", label: "X2 OUT", x: 69, y: 80.5, w: 11, h: 10 },
+      { id: "x3o", label: "X3 OUT", x: 81.5, y: 80.5, w: 11, h: 10 },
+    ],
+  },
+  plaits: {
+    src: "__ASSET_x3o__",
+    light: true,
+    wide: false,
+    fineWide: 1,
+    caption: "Panel diagram: Mutable Instruments Plaits manual (CC BY-SA).",
+    zones: [
+      { id: "models", label: "MODEL SELECT", sub: "2 banks × 8 · LED column", x: 40, y: 8, w: 20, h: 44 },
+      { id: "freq", label: "FREQUENCY", sub: "8 octaves (narrowable)", x: 12, y: 13, w: 28, h: 22 },
+      { id: "harm", label: "HARMONICS", sub: "meaning shifts per model", x: 60, y: 13, w: 28, h: 22 },
+      { id: "timbre", label: "TIMBRE", sub: "the main tone axis", x: 12, y: 36, w: 26, h: 19 },
+      { id: "morph", label: "MORPH", sub: "the secondary axis", x: 62, y: 36, w: 26, h: 19 },
+      { id: "attens", label: "ATTENUVERTERS", sub: "timbre · fm · morph", x: 14, y: 56, w: 72, h: 11 },
+      { id: "cvins", label: "CV INPUTS", sub: "model · timbre · fm · morph · harm", x: 4, y: 68, w: 92, h: 11 },
+      { id: "io", label: "I / O", sub: "trig · level · v/oct · out · aux", x: 4, y: 80, w: 92, h: 13 },
+    ],
+    fine: [
+      { id: "trig", label: "TRIG IN", x: 12, y: 81, w: 12, h: 11 },
+      { id: "level", label: "LEVEL IN", x: 27, y: 81, w: 12, h: 11 },
+      { id: "voct", label: "V/OCT IN", x: 42, y: 81, w: 12, h: 11 },
+      { id: "outj", label: "OUT", x: 58, y: 81, w: 12, h: 11 },
+      { id: "auxj", label: "AUX OUT", x: 73, y: 81, w: 12, h: 11 },
+      { id: "modelcv", label: "MODEL CV", x: 12, y: 70, w: 12, h: 10 },
+      { id: "timbatt", label: "TIMBRE ATTEN", x: 18, y: 57, w: 12, h: 9 },
+      { id: "fmatt", label: "FM ATTEN", x: 44, y: 57, w: 12, h: 9 },
+      { id: "morphatt", label: "MORPH ATTEN", x: 68, y: 57, w: 12, h: 9 },
+    ],
+  },
+  beads: {
+    src: "__ASSET_morphatt__",
+    light: true,
+    wide: false,
+    fineWide: 1,
+    caption: "Panel diagram: Mutable Instruments Beads manual (CC BY-SA).",
+    zones: [
+      { id: "freeze", label: "FREEZE", sub: "hold the buffer", x: 18, y: 14, w: 14, h: 11 },
+      { id: "density", label: "DENSITY", sub: "grain rate / probability", x: 37, y: 14, w: 24, h: 23 },
+      { id: "seedb", label: "SEED", sub: "pulse-driven grains", x: 66, y: 14, w: 14, h: 11 },
+      { id: "time", label: "TIME", sub: "position in the buffer", x: 16, y: 25, w: 22, h: 19 },
+      { id: "pitch", label: "PITCH", sub: "grain transposition", x: 60, y: 25, w: 22, h: 19 },
+      { id: "quality", label: "QUALITY", sub: "hold = re-calibrate gain", x: 44, y: 35, w: 12, h: 8 },
+      { id: "size", label: "SIZE", sub: "grain length", x: 28, y: 43, w: 20, h: 18 },
+      { id: "shape", label: "SHAPE", sub: "grain envelope", x: 50, y: 43, w: 20, h: 18 },
+      { id: "fbk", label: "FEEDBACK", sub: "quality-flavored limiting", x: 19, y: 45, w: 10, h: 11 },
+      { id: "mixrow", label: "WET / VERB", sub: "dry-wet · reverb", x: 71, y: 45, w: 12, h: 21 },
+      { id: "attens", label: "ATTENUVERTERS", sub: "time · size · shape · pitch", x: 28, y: 55, w: 42, h: 11 },
+      { id: "cvrow", label: "CV INPUTS", sub: "+ density cv", x: 16, y: 66, w: 70, h: 11 },
+      { id: "iorow", label: "I / O", sub: "in · freeze · seed · out", x: 16, y: 77, w: 66, h: 13 },
+    ],
+    fine: [
+      { id: "freezej", label: "FREEZE GATE", x: 39, y: 78, w: 10, h: 11 },
+      { id: "seedj", label: "SEED IN", x: 51, y: 78, w: 9, h: 11 },
+      { id: "inl", label: "IN L", x: 18, y: 78, w: 9, h: 11 },
+      { id: "outsj", label: "OUT L / R", x: 61, y: 78, w: 20, h: 11 },
+      { id: "densitycv", label: "DENSITY CV", x: 66, y: 67, w: 10, h: 10 },
+    ],
+  },
+  rings: {
+    src: "__ASSET_densitycv__",
+    light: true,
+    wide: false,
+    fineWide: 1,
+    caption: "Panel diagram: Mutable Instruments Rings manual (CC BY-SA).",
+    zones: [
+      { id: "poly", label: "POLYPHONY", sub: "1 · 2 · 4 voices", x: 10, y: 11, w: 15, h: 7 },
+      { id: "model", label: "RESONATOR", sub: "modal · sympathetic · string", x: 75, y: 11, w: 15, h: 7 },
+      { id: "freq", label: "FREQUENCY", sub: "semitones · 5 octaves", x: 14, y: 18, w: 26, h: 20 },
+      { id: "struct", label: "STRUCTURE", sub: "meaning shifts per model", x: 56, y: 18, w: 26, h: 20 },
+      { id: "bright", label: "BRIGHTNESS", sub: "wood/nylon ↔ glass/steel", x: 9, y: 41, w: 23, h: 16 },
+      { id: "damp", label: "DAMPING", sub: "decay <100 ms – 10 s", x: 38, y: 41, w: 23, h: 16 },
+      { id: "pos", label: "POSITION", sub: "where the strike lands", x: 65, y: 41, w: 24, h: 16 },
+      { id: "attens", label: "ATTENUVERTERS", sub: "freq one = fine-tune", x: 9, y: 57, w: 82, h: 10 },
+      { id: "cvins", label: "CV INPUTS", sub: "bright · freq · damp · struct · pos", x: 9, y: 68, w: 82, h: 11 },
+      { id: "iorow", label: "I / O", sub: "strum · v/oct · in · odd · even", x: 9, y: 80, w: 84, h: 13 },
+    ],
+    fine: [
+      { id: "strum", label: "STRUM IN", x: 11, y: 81, w: 12, h: 11 },
+      { id: "voctR", label: "V/OCT IN", x: 26, y: 81, w: 12, h: 11 },
+      { id: "inR", label: "IN (AUDIO)", x: 41, y: 81, w: 12, h: 11 },
+      { id: "oddo", label: "ODD OUT", x: 57, y: 81, w: 12, h: 11 },
+      { id: "eveno", label: "EVEN OUT", x: 72, y: 81, w: 13, h: 11 },
+    ],
+  },
+  elements: {
+    src: "__ASSET_eveno__",
+    light: true,
+    wide: false,
+    fineWide: 1,
+    caption: "Panel diagram: Mutable Instruments Elements manual (CC BY-SA) — shown in two rows: exciter (top) · resonator (bottom).",
+    zones: [
+      { id: "contour", label: "CONTOUR", sub: "envelope of the gesture", x: 4, y: 6, w: 23, h: 8 },
+      { id: "bow", label: "BOW", sub: "friction level", x: 30, y: 6, w: 18, h: 8 },
+      { id: "blowk", label: "BLOW", sub: "breath level", x: 55, y: 6, w: 18, h: 8 },
+      { id: "strikek", label: "STRIKE", sub: "impact level", x: 78, y: 6, w: 18, h: 8 },
+      { id: "play", label: "PLAY", sub: "manual gate", x: 8, y: 14, w: 14, h: 6.5 },
+      { id: "flow", label: "FLOW", sub: "colors of noise (air)", x: 33, y: 14.5, w: 20, h: 9 },
+      { id: "mallet", label: "MALLET", sub: "hammers → particles", x: 62, y: 14.5, w: 20, h: 9 },
+      { id: "pitchio", label: "V/OCT · FM · GATE · STRENGTH", sub: "play it from the rack", x: 3, y: 20.5, w: 25, h: 13 },
+      { id: "timbres", label: "TIMBRE ×3", sub: "bow · blow · strike character", x: 28, y: 26, w: 68, h: 8.5 },
+      { id: "extins", label: "EXT IN ×2", sub: "your audio as the exciter", x: 3, y: 34, w: 24, h: 6 },
+      { id: "outsE", label: "OUT L / R", sub: "components or stereo", x: 3, y: 40, w: 26, h: 6 },
+      { id: "excv", label: "EXCITER CVs", sub: "atten row above", x: 30, y: 34, w: 66, h: 12 },
+      { id: "coarse", label: "COARSE · FINE · FM", sub: "resonator tuning", x: 12, y: 54.5, w: 76, h: 8.5 },
+      { id: "geo", label: "GEOMETRY", sub: "plates → strings → bars → bells", x: 19, y: 63, w: 25, h: 11 },
+      { id: "brightE", label: "BRIGHTNESS", sub: "wood ↔ steel", x: 53, y: 63, w: 25, h: 11 },
+      { id: "dampE", label: "DAMPING", sub: "ring time", x: 15, y: 74.5, w: 21, h: 9.5 },
+      { id: "posE", label: "POSITION", sub: "strike point", x: 41, y: 74.5, w: 21, h: 9.5 },
+      { id: "space", label: "SPACE", sub: "split → stereo → reverb → freeze", x: 65, y: 74.5, w: 22, h: 9.5 },
+      { id: "rescv", label: "RESONATOR CVs", sub: "atten row above", x: 15, y: 85, w: 72, h: 11 },
+    ],
+    fine: [
+      { id: "voctE", label: "V/OCT IN", x: 3, y: 21, w: 12, h: 6 },
+      { id: "gateE", label: "GATE IN", x: 3, y: 28, w: 12, h: 6 },
+      { id: "blowin", label: "BLOW EXT IN", x: 3, y: 34.5, w: 11, h: 5.5 },
+      { id: "strikein", label: "STRIKE EXT IN", x: 15, y: 34.5, w: 11, h: 5.5 },
+    ],
+  },
+};
+
+/* ============================================================
+   DEVICE DATA — item.kind: "mc" | "locate" | "chain"
+   ============================================================ */
+
+const FIELD_MANUAL = [{"no": "01", "title": "MOOG MATRIARCH", "idline": "Four oscillators, one shared filter/VCA path (that's paraphony — it explains every quirk below). Any cable in an input replaces that input's internal wiring.", "dev": "matriarch", "blocks": [{"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 150\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <!-- audio chain -->\n  <g stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\">\n    <path d=\"M78 60 H118\"/><path d=\"M186 60 H226\"/><path d=\"M330 60 H370\"/><path d=\"M446 60 H486\"/><path d=\"M556 60 H592\"/>\n  </g>\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\">\n    <rect x=\"14\" y=\"42\" width=\"64\" height=\"36\" rx=\"7\"/>\n    <rect x=\"118\" y=\"42\" width=\"68\" height=\"36\" rx=\"7\"/>\n    <rect x=\"226\" y=\"42\" width=\"104\" height=\"36\" rx=\"7\"/>\n    <rect x=\"370\" y=\"42\" width=\"76\" height=\"36\" rx=\"7\"/>\n    <rect x=\"486\" y=\"42\" width=\"70\" height=\"36\" rx=\"7\"/>\n    <rect x=\"592\" y=\"42\" width=\"54\" height=\"36\" rx=\"7\"/>\n  </g>\n  <g fill=\"#E9E4D6\" text-anchor=\"middle\">\n    <text x=\"46\" y=\"58\">OSC 1–4</text><text x=\"46\" y=\"71\" fill=\"#5A6270\" font-size=\"8.5\">±7 st detune</text>\n    <text x=\"152\" y=\"58\">MIXER</text><text x=\"152\" y=\"71\" fill=\"#5A6270\" font-size=\"8.5\">+ NOISE · drive it</text>\n    <text x=\"278\" y=\"58\">VCF 1 · VCF 2</text><text x=\"278\" y=\"71\" fill=\"#5A6270\" font-size=\"8.5\">series / stereo / parallel</text>\n    <text x=\"408\" y=\"58\">VCA 1 · VCA 2</text><text x=\"408\" y=\"71\" fill=\"#5A6270\" font-size=\"8.5\">amp env / split</text>\n    <text x=\"521\" y=\"58\">DELAY ×2</text><text x=\"521\" y=\"71\" fill=\"#5A6270\" font-size=\"8.5\">35–780 ms BBD</text>\n    <text x=\"619\" y=\"58\">OUT</text><text x=\"619\" y=\"71\" fill=\"#5A6270\" font-size=\"8.5\">stereo</text>\n  </g>\n  <!-- modulation -->\n  <g stroke=\"#8B93A1\" stroke-width=\"1.4\" stroke-dasharray=\"4 4\" fill=\"none\">\n    <path d=\"M110 110 C160 110 220 96 268 82\"/>\n    <path d=\"M300 110 C330 104 356 96 396 82\"/>\n  </g>\n  <g fill=\"#8B93A1\" text-anchor=\"middle\" font-size=\"9\">\n    <text x=\"78\" y=\"122\">LFO1 · LFO2 · S/H · FILTER ENV → cutoff</text>\n    <text x=\"382\" y=\"122\">AMPLITUDE ENV → VCAs</text>\n  </g>\n  <text x=\"330\" y=\"24\" fill=\"#5A6270\" text-anchor=\"middle\" font-size=\"9\">delay sits AFTER the VCAs → echo tails keep ringing after the note gates shut</text>\n</svg>", "cap": "Master signal flow. Solid teal = audio, dashed = normalled modulation. Unpatch a cable to restore any dashed path."}, {"t": "silk", "title": "Oscillators — sync &amp; detune"}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 160\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <text x=\"16\" y=\"20\" fill=\"#8B93A1\">OSC 1 (master)</text>\n  <path d=\"M16 48 L56 28 L56 68 L96 48 L96 28 L136 48\" transform=\"translate(0,4)\" stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"/>\n  <path d=\"M16 52 L56 32 L56 72 L96 52 L96 32 L136 52 L176 32 L176 72 L216 52 L216 32 L256 52 L296 32 L296 72 L336 52\" stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\" opacity=\"0\"/>\n  <path d=\"M136 52 L176 32 L176 72 L216 52 L216 32 L256 52\" stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"/>\n  <g stroke=\"#E8C154\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\">\n    <line x1=\"56\" y1=\"84\" x2=\"56\" y2=\"140\"/><line x1=\"176\" y1=\"84\" x2=\"176\" y2=\"140\"/>\n  </g>\n  <text x=\"16\" y=\"104\" fill=\"#8B93A1\">OSC 2, SYNC ON — reset each master cycle</text>\n  <path d=\"M16 132 L40 120 L52 138 L56 120 L56 132 L80 120 L92 138 L96 120\" stroke=\"#FF8A3D\" stroke-width=\"2\" fill=\"none\" transform=\"translate(0,-2)\"/>\n  <path d=\"M96 130 L120 118 L132 136 L136 118 L136 130 L160 118 L172 136 L176 118\" stroke=\"#FF8A3D\" stroke-width=\"2\" fill=\"none\"/>\n  <path d=\"M176 130 L200 118 L212 136 L216 118 L216 130 L240 118 L252 136 L256 118\" stroke=\"#FF8A3D\" stroke-width=\"2\" fill=\"none\"/>\n  <g fill=\"#5A6270\" font-size=\"9\">\n    <text x=\"292\" y=\"30\">sweep OSC 2 FREQUENCY while sync'd:</text>\n    <text x=\"292\" y=\"44\" fill=\"#E9E4D6\">pitch stays locked to OSC 1 —</text>\n    <text x=\"292\" y=\"58\" fill=\"#E9E4D6\">the reset point moves, so the TIMBRE sweeps:</text>\n    <text x=\"292\" y=\"72\" fill=\"#45D6BE\">sharp · metallic · flange-like tearing</text>\n    <text x=\"292\" y=\"98\" fill=\"#E8C154\">⚠ synced osc tuned BELOW the master can't finish</text>\n    <text x=\"292\" y=\"112\" fill=\"#E8C154\">a cycle → little or no sound (documented)</text>\n    <text x=\"292\" y=\"138\" fill=\"#8B93A1\">manual's tip: modulate the SYNC'D osc's pitch</text>\n    <text x=\"292\" y=\"150\" fill=\"#8B93A1\">(LFO or env) = the screaming sync sweep</text>\n  </g>\n</svg>", "cap": "Hard sync: the slave's phase is forced to restart with every master cycle. The waveform tears; the pitch obeys."}, {"t": "tab", "rows": [["Press main SYNC ENABLE (red)", "Oscs 2, 3 &amp; 4 all hard-sync to osc 1. Each also has its own button to sync to the previous osc — chainable."], ["Sweep a sync'd osc's FREQUENCY", "Timbre morphs through metallic/flange territory; pitch stays locked. Knob range is ±7 semitones (12:00 = unison); widen it in Global Settings."], ["Detune oscs a few cents, no sync", "Slow beating — the classic fat Moog drone. More oscillators at small offsets = thicker."], ["Hold SHIFT (HOLD btn) + SYNC ENABLE", "Global Settings edit mode (black keys pick a setting, white keys set it, SYNC ENABLE exits)."]]}, {"t": "silk", "title": "Filters — the mode switch changes everything"}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 190\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <!-- SERIES -->\n  <g transform=\"translate(8,8)\">\n    <text x=\"0\" y=\"10\" fill=\"#FF8A3D\">HP/LP SERIES</text>\n    <rect x=\"0\" y=\"20\" width=\"46\" height=\"26\" rx=\"5\" fill=\"#1A1F27\" stroke=\"#2A313C\"/><text x=\"23\" y=\"37\" fill=\"#E9E4D6\" text-anchor=\"middle\">HP 1</text>\n    <rect x=\"70\" y=\"20\" width=\"46\" height=\"26\" rx=\"5\" fill=\"#1A1F27\" stroke=\"#2A313C\"/><text x=\"93\" y=\"37\" fill=\"#E9E4D6\" text-anchor=\"middle\">LP 2</text>\n    <path d=\"M46 33 H70\" stroke=\"#45D6BE\" stroke-width=\"2\"/>\n    <path d=\"M116 33 h34\" stroke=\"#45D6BE\" stroke-width=\"2\"/>\n    <!-- bandpass curve -->\n    <path d=\"M10 96 C40 96 42 62 78 62 C114 62 116 96 146 96\" stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"/>\n    <line x1=\"10\" y1=\"100\" x2=\"150\" y2=\"100\" stroke=\"#2A313C\"/>\n    <text x=\"78\" y=\"118\" fill=\"#8B93A1\" text-anchor=\"middle\">band-pass</text>\n    <text x=\"78\" y=\"132\" fill=\"#5A6270\" text-anchor=\"middle\" font-size=\"8.5\">SPACING = band width</text>\n    <text x=\"0\" y=\"160\" fill=\"#5A6270\" font-size=\"8.5\">→ hollow / vocal mids;</text>\n    <text x=\"0\" y=\"172\" fill=\"#5A6270\" font-size=\"8.5\">sweep CUTOFF for wah-like moves</text>\n  </g>\n  <!-- STEREO -->\n  <g transform=\"translate(232,8)\">\n    <text x=\"0\" y=\"10\" fill=\"#FF8A3D\">LP/LP STEREO</text>\n    <rect x=\"0\" y=\"20\" width=\"46\" height=\"26\" rx=\"5\" fill=\"#1A1F27\" stroke=\"#2A313C\"/><text x=\"23\" y=\"37\" fill=\"#E9E4D6\" text-anchor=\"middle\">LP 1</text>\n    <rect x=\"0\" y=\"56\" width=\"46\" height=\"26\" rx=\"5\" fill=\"#1A1F27\" stroke=\"#2A313C\"/><text x=\"23\" y=\"73\" fill=\"#E9E4D6\" text-anchor=\"middle\">LP 2</text>\n    <path d=\"M46 33 H92\" stroke=\"#45D6BE\" stroke-width=\"2\"/><text x=\"100\" y=\"37\" fill=\"#E9E4D6\">VCA1 → L</text>\n    <path d=\"M46 69 H92\" stroke=\"#45D6BE\" stroke-width=\"2\"/><text x=\"100\" y=\"73\" fill=\"#E9E4D6\">VCA2 → R</text>\n    <text x=\"0\" y=\"118\" fill=\"#8B93A1\">true stereo from here out</text>\n    <text x=\"0\" y=\"140\" fill=\"#5A6270\" font-size=\"8.5\">SPACING detunes the LEFT ear's</text>\n    <text x=\"0\" y=\"152\" fill=\"#5A6270\" font-size=\"8.5\">cutoff vs the right → instant width,</text>\n    <text x=\"0\" y=\"164\" fill=\"#5A6270\" font-size=\"8.5\">animated when modulated</text>\n  </g>\n  <!-- PARALLEL -->\n  <g transform=\"translate(452,8)\">\n    <text x=\"0\" y=\"10\" fill=\"#FF8A3D\">HP/LP PARALLEL</text>\n    <rect x=\"0\" y=\"20\" width=\"46\" height=\"26\" rx=\"5\" fill=\"#1A1F27\" stroke=\"#2A313C\"/><text x=\"23\" y=\"37\" fill=\"#E9E4D6\" text-anchor=\"middle\">HP 1</text>\n    <rect x=\"0\" y=\"56\" width=\"46\" height=\"26\" rx=\"5\" fill=\"#1A1F27\" stroke=\"#2A313C\"/><text x=\"23\" y=\"73\" fill=\"#E9E4D6\" text-anchor=\"middle\">LP 2</text>\n    <path d=\"M46 33 C70 33 70 51 88 51\" stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"/>\n    <path d=\"M46 69 C70 69 70 51 88 51\" stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"/>\n    <text x=\"94\" y=\"55\" fill=\"#E9E4D6\">Σ mono</text>\n    <!-- notch curve -->\n    <path d=\"M4 118 C34 118 36 118 52 118 C62 118 62 142 72 142 C82 142 82 118 92 118 C120 118 130 118 148 118\" stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"/>\n    <text x=\"76\" y=\"162\" fill=\"#8B93A1\" text-anchor=\"middle\">notch</text>\n    <text x=\"76\" y=\"176\" fill=\"#5A6270\" text-anchor=\"middle\" font-size=\"8.5\">SPACING = notch width</text>\n  </g>\n</svg>", "cap": "One switch, three instruments. SPACING moves VCF 1 only — so its meaning changes per mode."}, {"t": "tab", "rows": [["RESONANCE → max", "The ladder self-oscillates: a pure sine at the cutoff pitch."], ["+ KB TRACKING → max", "That sine tracks the keyboard at exactly 1 V/oct — a playable extra voice/whistle."], ["ENVELOPE AMT clockwise", "Filter env pushes cutoff up — plucks, sweeps, brass attacks."], ["ENVELOPE AMT counter-clockwise", "The envelope is flipped: attack pulls cutoff down — reverse-swell, \"sucking\" filter shapes. Free inverse modulation."], ["SERIES mode + sweep CUTOFF", "Vowel-ish band-pass sweeps; ride SPACING to open/close the vowel."], ["STEREO mode + LFO on cutoff", "Left and right filters animate against each other (SPACING off-center) — motion without a chorus pedal."]]}, {"t": "silk", "title": "Envelopes — two columns, two jobs, one trap"}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 170\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <!-- ADSR -->\n  <g transform=\"translate(10,8)\">\n    <path d=\"M0 130 L54 30 L96 74 L200 74 L260 130\" stroke=\"#45D6BE\" stroke-width=\"2.2\" fill=\"none\"/>\n    <line x1=\"0\" y1=\"132\" x2=\"300\" y2=\"132\" stroke=\"#2A313C\"/>\n    <g stroke=\"#E8C154\" stroke-width=\"1\" stroke-dasharray=\"3 3\">\n      <line x1=\"54\" y1=\"30\" x2=\"54\" y2=\"132\"/><line x1=\"96\" y1=\"74\" x2=\"96\" y2=\"132\"/><line x1=\"200\" y1=\"74\" x2=\"200\" y2=\"132\"/>\n    </g>\n    <g fill=\"#8B93A1\" text-anchor=\"middle\">\n      <text x=\"27\" y=\"150\">ATTACK</text><text x=\"75\" y=\"150\">DECAY</text><text x=\"148\" y=\"150\">SUSTAIN</text><text x=\"230\" y=\"150\">RELEASE</text>\n    </g>\n    <g fill=\"#5A6270\" font-size=\"8.5\" text-anchor=\"middle\">\n      <text x=\"27\" y=\"162\">swell vs snap</text><text x=\"75\" y=\"162\">pluck body</text><text x=\"148\" y=\"162\">held level</text><text x=\"230\" y=\"162\">tail length</text>\n    </g>\n    <text x=\"200\" y=\"66\" fill=\"#E8C154\" font-size=\"9\" text-anchor=\"middle\">gate off ↑</text>\n  </g>\n  <!-- routing normal vs split -->\n  <g transform=\"translate(356,8)\">\n    <text x=\"0\" y=\"10\" fill=\"#8B93A1\">NORMAL</text>\n    <text x=\"0\" y=\"30\" fill=\"#E9E4D6\">FILTER env → cutoff</text>\n    <text x=\"0\" y=\"46\" fill=\"#E9E4D6\">AMPLITUDE env → VCA 1+2</text>\n    <text x=\"0\" y=\"76\" fill=\"#FF8A3D\">VCA MODE = SPLIT</text>\n    <text x=\"0\" y=\"96\" fill=\"#E9E4D6\">FILTER env → <tspan fill=\"#45D6BE\">VCA 1 · LEFT</tspan></text>\n    <text x=\"0\" y=\"112\" fill=\"#E9E4D6\">AMPLITUDE env → <tspan fill=\"#45D6BE\">VCA 2 · RIGHT</tspan></text>\n    <text x=\"0\" y=\"138\" fill=\"#5A6270\" font-size=\"8.5\">→ the \"wrong\" ADSR column shapes your left ear;</text>\n    <text x=\"0\" y=\"150\" fill=\"#5A6270\" font-size=\"8.5\">two envelopes = stereo call-and-response</text>\n  </g>\n</svg>", "cap": "ADSR anatomy, and the SPLIT routing that catches everyone once."}, {"t": "tab", "rows": [["AMPLITUDE attack long", "Notes bow in instead of snapping — pads, swells. You're touching the RIGHT column; the left one is the filter's."], ["Patch ENV END OUT → any trigger in", "A gate fires the instant the amp envelope finishes — self-chaining events, auto-retriggers, free logic."], ["ENV OUT → attenuator (fully CCW) → destination", "An inverted envelope — downward sweeps anywhere, using the utilities as the inverter."]]}, {"t": "silk", "title": "Modulation — LFO 1, noise, and the dice roller"}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 120\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"9.5\">\n  <g stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\">\n    <path d=\"M12 46 C22 26 32 26 42 46 C52 66 62 66 72 46\"/>\n    <path d=\"M104 66 L134 26 L134 66 L164 26\"/>\n    <path d=\"M196 26 L226 66 L226 26 L256 66\"/>\n    <path d=\"M288 26 H318 V66 H348 V26\"/>\n    <path d=\"M380 62 h8 v-10 h8 v-10 h8 v-10 h8 v34 h8 v-10 h6\"/>\n    <path d=\"M470 50 C480 34 490 60 500 44 C510 30 520 58 530 40 C540 30 548 52 556 46\"/>\n  </g>\n  <g fill=\"#8B93A1\" text-anchor=\"middle\">\n    <text x=\"42\" y=\"88\">SINE</text><text x=\"134\" y=\"88\">SAW</text><text x=\"226\" y=\"88\">RAMP</text><text x=\"318\" y=\"88\">SQUARE</text><text x=\"410\" y=\"88\">STAIRCASE</text><text x=\"513\" y=\"88\">SMOOTH RND</text>\n  </g>\n  <text x=\"410\" y=\"104\" fill=\"#E8C154\" text-anchor=\"middle\" font-size=\"8.5\">steps clocked by the ARP/SEQ rate</text>\n  <text x=\"513\" y=\"104\" fill=\"#5A6270\" text-anchor=\"middle\" font-size=\"8.5\">drifting, never repeats</text>\n  <text x=\"606\" y=\"46\" fill=\"#5A6270\" font-size=\"8.5\" text-anchor=\"middle\">rate:</text>\n  <text x=\"606\" y=\"60\" fill=\"#E9E4D6\" font-size=\"8.5\" text-anchor=\"middle\">0.07 Hz</text>\n  <text x=\"606\" y=\"72\" fill=\"#E9E4D6\" font-size=\"8.5\" text-anchor=\"middle\">–1.3 kHz</text>\n</svg>", "cap": "The six LFO 1 waveforms. Staircase secretly marries the LFO to the sequencer's clock; the rate runs well into audio."}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 110\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\">\n    <rect x=\"14\" y=\"30\" width=\"120\" height=\"34\" rx=\"7\"/>\n    <rect x=\"230\" y=\"30\" width=\"140\" height=\"34\" rx=\"7\"/>\n    <rect x=\"470\" y=\"30\" width=\"130\" height=\"34\" rx=\"7\"/>\n  </g>\n  <g fill=\"#E9E4D6\" text-anchor=\"middle\">\n    <text x=\"74\" y=\"47\">ARP/SEQ</text><text x=\"74\" y=\"59\" fill=\"#5A6270\" font-size=\"8.5\">GATE OUT · rate floored</text>\n    <text x=\"300\" y=\"47\">MODULATION</text><text x=\"300\" y=\"59\" fill=\"#5A6270\" font-size=\"8.5\">SYNC IN resets cycle → S/H fires</text>\n    <text x=\"535\" y=\"47\">FILTER</text><text x=\"535\" y=\"59\" fill=\"#5A6270\" font-size=\"8.5\">CUTOFF (via attenuator)</text>\n  </g>\n  <path d=\"M134 47 H230\" stroke=\"#FF8A3D\" stroke-width=\"2\"/>\n  <path d=\"M370 47 H470\" stroke=\"#45D6BE\" stroke-width=\"2\"/>\n  <text x=\"182\" y=\"40\" fill=\"#FF8A3D\" text-anchor=\"middle\" font-size=\"9\">gate</text>\n  <text x=\"420\" y=\"40\" fill=\"#45D6BE\" text-anchor=\"middle\" font-size=\"9\">S/H OUT</text>\n  <text x=\"330\" y=\"92\" fill=\"#E9E4D6\" text-anchor=\"middle\" font-size=\"10\">→ a FRESH random value lands on every key press — random filter stabs, zero smear</text>\n</svg>", "cap": "The dice-roll patch. S/H samples the noise generator at each cycle start — and SYNC IN lets your keys start the cycle."}, {"t": "tab", "rows": [["Turn AMT knobs, wheel still down", "Nothing. PITCH/CUTOFF/PW AMT set the ceiling; the MOD wheel applies it. Wheel down = no panel modulation, period."], ["RATE into audio range (→1.3 kHz)", "The LFO becomes a crude FM/timbre source — aim WAVE OUT (10 Vpp) somewhere and it growls."], ["Patch S/H OUT anywhere", "Random steps — but only once patched. It has no internal routing at all."], ["Need one more wobble", "UTIL 2 hides a second, simpler LFO. The reserve tank."]]}, {"t": "silk", "title": "Sequencer — record, play, transpose, warp"}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 96\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\">\n    <rect x=\"10\" y=\"22\" width=\"130\" height=\"40\" rx=\"7\"/><rect x=\"170\" y=\"22\" width=\"150\" height=\"40\" rx=\"7\"/>\n    <rect x=\"350\" y=\"22\" width=\"130\" height=\"40\" rx=\"7\"/><rect x=\"510\" y=\"22\" width=\"140\" height=\"40\" rx=\"7\"/>\n  </g>\n  <g stroke=\"#FF8A3D\" stroke-width=\"2\"><path d=\"M140 42 H170\"/><path d=\"M320 42 H350\"/><path d=\"M480 42 H510\"/></g>\n  <g fill=\"#E9E4D6\" text-anchor=\"middle\">\n    <text x=\"75\" y=\"40\">MODE → REC</text><text x=\"75\" y=\"53\" fill=\"#E8C154\" font-size=\"8.5\">⚠ new entry overwrites slot</text>\n    <text x=\"245\" y=\"40\">play steps</text><text x=\"245\" y=\"53\" fill=\"#5A6270\" font-size=\"8.5\">chords = 1 step · REST · TIE · RATCHET</text>\n    <text x=\"415\" y=\"40\">MODE → SEQ · PLAY</text><text x=\"415\" y=\"53\" fill=\"#5A6270\" font-size=\"8.5\">12 slots × 256 steps saved</text>\n    <text x=\"580\" y=\"40\">strike any key</text><text x=\"580\" y=\"53\" fill=\"#45D6BE\" font-size=\"8.5\">whole pattern transposes</text>\n  </g>\n</svg>", "cap": "The four-move workflow. Flip to REC while the sequence RUNS and each key press replaces that step live — performance re-writing."}, {"t": "tab", "rows": [["Record a CHORD on a step", "Up to four notes per step — it's a paraphonic sequencer. Chord stabs from one press."], ["Same note + RESTs/TIEs/RATCHETs", "A groove with no melody — let the filter and delay be the melody."], ["DIRECTION → FW/BW", "Ping-pong playback — the endpoint notes repeat at each turnaround (documented, exploitable)."], ["DIRECTION → RND", "Steps fire in random order, rests/ties/ratchets included — instant generative variation of your own material."], ["Sync to MIDI clock, turn RATE", "RATE now picks subdivisions of the beat; SHIFT+RATE = triplets. One knob = a fill."]]}, {"t": "silk", "title": "Delay &amp; output"}, {"t": "tab", "rows": [["TIME near min + FEEDBACK high", "Repeats fuse into a ringing comb/resonator timbre — the delay as a tone-mangler, not an echo."], ["SPACING off-center", "Delay 1's time shifts vs Delay 2 → the stereo field smears. (No headroom if TIME is already maxed.)"], ["Sync'd, then turn TIME/SPACING", "Both snap to divisions/multiples of the BPM — dub throws that stay in the pocket."], ["Tap (or patch) beyond 780 ms", "Longer times at the price of noisy, lo-fi BBD trails — frequently exactly the texture you wanted."], ["Release a note mid-wash", "Tails keep ringing — the delay sits after the VCAs, so the amp envelope can't cut echoes short."]]}, {"t": "got", "title": "Matriarch — five traps", "items": ["A cable in an input kills that input's normal. Sound changed mysteriously? Audit cables.", "Mod wheel down = zero panel modulation, whatever the AMT knobs say.", "S/H OUT does nothing until patched — no internal routing exists.", "External audio into mixer osc inputs gets muted by paraphonic mix gates in DUO/QUAD. Route it through NOISE IN instead (replaces the noise generator; NOISE knob = its level).", "Entering REC with the sequencer stopped and playing a note overwrites the saved sequence in that slot."]}]}, {"no": "02", "title": "MAKE NOISE MATHS", "idline": "Two function generators (channels 1 &amp; 4) and two attenuverter/offset channels (2 &amp; 3) draining into one bus. Every trick below is a consequence of three behaviors: slew, trigger-deafness while busy, and the bus math.", "dev": "maths", "blocks": [{"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 180\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <path d=\"M20 140 C90 30 120 30 190 140\" stroke=\"#45D6BE\" stroke-width=\"2.2\" fill=\"none\"/>\n  <line x1=\"20\" y1=\"142\" x2=\"640\" y2=\"142\" stroke=\"#2A313C\"/>\n  <g stroke=\"#E8C154\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\">\n    <line x1=\"105\" y1=\"34\" x2=\"105\" y2=\"142\"/><line x1=\"190\" y1=\"60\" x2=\"190\" y2=\"142\"/>\n  </g>\n  <circle cx=\"105\" cy=\"34\" r=\"3.5\" fill=\"#E8C154\"/><circle cx=\"190\" cy=\"140\" r=\"3.5\" fill=\"#E8C154\"/>\n  <text x=\"105\" y=\"24\" fill=\"#E8C154\" text-anchor=\"middle\">EOR fires (ch 1)</text>\n  <text x=\"212\" y=\"132\" fill=\"#E8C154\">EOC fires (ch 4)</text>\n  <text x=\"60\" y=\"120\" fill=\"#8B93A1\">RISE</text><text x=\"150\" y=\"120\" fill=\"#8B93A1\">FALL</text>\n  <!-- curve variants -->\n  <g stroke-width=\"1.6\" fill=\"none\">\n    <path d=\"M300 140 C310 60 330 44 380 40\" stroke=\"#45D6BE\"/>\n    <path d=\"M300 140 L380 40\" stroke=\"#8B93A1\" stroke-dasharray=\"4 4\"/>\n    <path d=\"M300 140 C350 136 370 120 380 40\" stroke=\"#FF8A3D\"/>\n  </g>\n  <g font-size=\"9\">\n    <text x=\"392\" y=\"46\" fill=\"#45D6BE\">LOG — blooms (bowed)</text>\n    <text x=\"392\" y=\"92\" fill=\"#8B93A1\">LIN — even glide</text>\n    <text x=\"392\" y=\"136\" fill=\"#FF8A3D\">EXP — snaps (plucked)</text>\n  </g>\n  <text x=\"470\" y=\"170\" fill=\"#5A6270\" font-size=\"9\">same times, different curve = a different instrument</text>\n  <text x=\"90\" y=\"168\" fill=\"#5A6270\" font-size=\"9\">full span: 25 minutes ↔ 1 kHz (audio-rate = a drone VCO)</text>\n</svg>", "cap": "One function, annotated. RISE and FALL set the times; LOG–EXP sets the feel; EOR/EOC turn its edges into events."}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 190\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <text x=\"14\" y=\"18\" fill=\"#FF8A3D\">GATE IN</text>\n  <path d=\"M60 40 h60 v-16 h120 v16 h180 v-16 h70 v16 h140\" stroke=\"#FF8A3D\" stroke-width=\"2\" fill=\"none\"/>\n  <text x=\"14\" y=\"82\" fill=\"#45D6BE\">→ SIGNAL in</text>\n  <path d=\"M110 108 L150 84 H240 L286 108 H420 L446 92 L468 108 H630\" stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"/>\n  <text x=\"300\" y=\"80\" fill=\"#5A6270\" font-size=\"9\">ASR: rises, SUSTAINS while gate is high, falls at release — follows gate length</text>\n  <text x=\"14\" y=\"146\" fill=\"#45D6BE\">→ TRIG in</text>\n  <path d=\"M110 172 L138 148 L178 172 M300 172 L328 148 L368 172\" stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"/>\n  <text x=\"400\" y=\"164\" fill=\"#5A6270\" font-size=\"9\">full rise-and-fall per pulse,</text>\n  <text x=\"400\" y=\"177\" fill=\"#5A6270\" font-size=\"9\">gate length ignored — percussive AD</text>\n</svg>", "cap": "The single most important Maths choice: SIGNAL follows the gate; TRIG fires the whole shot. Two jacks = two articulations."}, {"t": "tab", "rows": [["Press CYCLE (lit)", "The function loops — an LFO with fully shapeable rise/fall. Unlit = a one-shot waiting for a trigger."], ["Gate → CYCLE jack", "Cycling turns on only while the gate is high — a sequencer decides when Maths free-runs. Arrangement-level control."], ["Stepped CV → SIGNAL, some Rise/Fall", "Portamento between the steps — Marbles' dice become a singer."], ["+V into BOTH CV", "The whole function gets FASTER — BOTH is exponential and works in the contrary sense. The one CV that behaves \"backwards.\""], ["Nothing patched into ch 2 / ch 3, turn knob", "A fixed offset voltage: ±10 V (ch 2), ±5 V (ch 3). Instant transpose / bias / hand-macro; ch 3 = finer resolution."]]}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 120\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <g transform=\"translate(60,58)\">\n    <circle r=\"34\" fill=\"#1A1F27\" stroke=\"#2A313C\"/>\n    <line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-30\" stroke=\"#E9E4D6\" stroke-width=\"2.4\"/>\n    <text x=\"0\" y=\"52\" fill=\"#FF5A54\" text-anchor=\"middle\">NOON = ZERO OUT</text>\n  </g>\n  <g transform=\"translate(220,58)\">\n    <circle r=\"34\" fill=\"#1A1F27\" stroke=\"#2A313C\"/>\n    <line x1=\"0\" y1=\"0\" x2=\"24\" y2=\"-19\" stroke=\"#45D6BE\" stroke-width=\"2.4\"/>\n    <text x=\"0\" y=\"52\" fill=\"#45D6BE\" text-anchor=\"middle\">CW = + COPY</text>\n  </g>\n  <g transform=\"translate(380,58)\">\n    <circle r=\"34\" fill=\"#1A1F27\" stroke=\"#2A313C\"/>\n    <line x1=\"0\" y1=\"0\" x2=\"-24\" y2=\"-19\" stroke=\"#FF8A3D\" stroke-width=\"2.4\"/>\n    <text x=\"0\" y=\"52\" fill=\"#FF8A3D\" text-anchor=\"middle\">CCW = INVERTED</text>\n  </g>\n  <text x=\"530\" y=\"50\" fill=\"#5A6270\" font-size=\"9\" text-anchor=\"middle\">\"why is there no signal?\"</text>\n  <text x=\"530\" y=\"64\" fill=\"#E9E4D6\" font-size=\"9\" text-anchor=\"middle\">check for knobs at 12:00</text>\n  <text x=\"530\" y=\"78\" fill=\"#5A6270\" font-size=\"9\" text-anchor=\"middle\">first, every time</text>\n</svg>", "cap": "The attenuverter dial, tattooed. Channels 1 &amp; 4's variable outs pass through one of these too."}, {"t": "silk", "title": "The bus — SUM vs OR, and the event corners"}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 170\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <text x=\"14\" y=\"16\" fill=\"#8B93A1\">two LFOs (one inverted)</text>\n  <path d=\"M14 60 C34 30 54 30 74 60 C94 90 114 90 134 60 C154 30 174 30 194 60\" stroke=\"#45D6BE\" stroke-width=\"1.6\" fill=\"none\"/>\n  <path d=\"M14 60 C34 84 54 84 74 60 C94 36 114 36 134 60 C154 84 174 84 194 60\" stroke=\"#FF8A3D\" stroke-width=\"1.6\" fill=\"none\"/>\n  <text x=\"250\" y=\"46\" fill=\"#E9E4D6\">SUM →</text>\n  <path d=\"M300 74 C320 58 340 90 360 70 C380 54 400 92 420 72\" stroke=\"#8B93A1\" stroke-width=\"2\" fill=\"none\"/>\n  <text x=\"440\" y=\"78\" fill=\"#5A6270\" font-size=\"9\">honest arithmetic — dips &amp; cancels</text>\n  <text x=\"250\" y=\"120\" fill=\"#E9E4D6\">OR →</text>\n  <path d=\"M300 132 C320 112 340 112 360 132 C368 140 372 140 380 132 C400 112 420 112 440 132\" stroke=\"#E8C154\" stroke-width=\"2\" fill=\"none\"/>\n  <text x=\"460\" y=\"136\" fill=\"#5A6270\" font-size=\"9\">analog MAXIMUM — rides the peaks,</text>\n  <text x=\"460\" y=\"150\" fill=\"#5A6270\" font-size=\"9\">negatives lose the vote</text>\n  <text x=\"14\" y=\"120\" fill=\"#5A6270\" font-size=\"9\">gates version: OR = union of pulses</text>\n  <text x=\"14\" y=\"134\" fill=\"#5A6270\" font-size=\"9\">SUM = a staircase · INV = SUM flipped</text>\n</svg>", "cap": "Same four channels, two philosophies. EOR (bottom-left) and EOC (bottom-right) are the corners that fire when edges complete."}, {"t": "silk", "title": "Recipes — the manual's own patches, drawn"}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 140\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <text x=\"14\" y=\"16\" fill=\"#FF8A3D\">CLOCK DIVISION · clock → TRIG, Rise longer than the gap</text>\n  <g stroke=\"#FF8A3D\" stroke-width=\"2\" fill=\"none\">\n    <path d=\"M20 56 v-16 h10 v16 M70 56 v-16 h10 v16 M120 56 v-16 h10 v16 M170 56 v-16 h10 v16 M220 56 v-16 h10 v16 M270 56 v-16 h10 v16\"/>\n  </g>\n  <path d=\"M20 108 L64 74 L108 108 L110 108 L170 74 L214 108 L216 108 L270 74 L314 108\" stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"/>\n  <g stroke=\"#E8C154\" stroke-width=\"2\" fill=\"none\"><path d=\"M64 128 v-8 h12 v8 M170 128 v-8 h12 v8 M270 128 v-8 h12 v8\"/></g>\n  <text x=\"340\" y=\"52\" fill=\"#5A6270\" font-size=\"9\">busy function = deaf to triggers</text>\n  <text x=\"340\" y=\"66\" fill=\"#E9E4D6\" font-size=\"9\">RISE sets the divisor (CV-able)</text>\n  <text x=\"340\" y=\"80\" fill=\"#E9E4D6\" font-size=\"9\">FALL sets output width @ EOR/EOC</text>\n  <text x=\"340\" y=\"94\" fill=\"#E8C154\" font-size=\"9\">width &gt; division time → stuck high</text>\n  <text x=\"340\" y=\"116\" fill=\"#5A6270\" font-size=\"9\">aimed at notes instead of clocks,</text>\n  <text x=\"340\" y=\"130\" fill=\"#5A6270\" font-size=\"9\">the same trick = division &amp; flams</text>\n</svg>", "cap": "÷3 shown: six pulses in, two gates out. The \"flaw\" (ignoring triggers while busy) is the feature."}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 120\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <text x=\"14\" y=\"16\" fill=\"#FF8A3D\">PULSE DELAY · gate → SIGNAL, take EOR</text>\n  <path d=\"M20 52 v-18 h26 v18 h200\" stroke=\"#FF8A3D\" stroke-width=\"2\" fill=\"none\"/>\n  <path d=\"M20 96 L96 70 L120 96\" stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"/>\n  <path d=\"M96 116 v-10 h22 v10\" stroke=\"#E8C154\" stroke-width=\"2\" fill=\"none\"/>\n  <g stroke=\"#2A313C\" stroke-width=\"1\" stroke-dasharray=\"3 3\"><line x1=\"20\" y1=\"34\" x2=\"20\" y2=\"116\"/><line x1=\"96\" y1=\"34\" x2=\"96\" y2=\"116\"/></g>\n  <text x=\"30\" y=\"112\" fill=\"#8B93A1\" font-size=\"9\">← RISE = the delay →</text>\n  <text x=\"260\" y=\"72\" fill=\"#E9E4D6\" font-size=\"9\">EOR fires when the rise completes:</text>\n  <text x=\"260\" y=\"86\" fill=\"#E9E4D6\" font-size=\"9\">a delayed copy of your trigger — flams,</text>\n  <text x=\"260\" y=\"100\" fill=\"#E9E4D6\" font-size=\"9\">echo hits, humanized doubling. FALL = its width.</text>\n</svg>", "cap": "Rise is literally the delay time. Division + delay = Maths is a rhythm computer wearing an envelope costume."}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 112\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\">\n    <rect x=\"60\" y=\"24\" width=\"150\" height=\"40\" rx=\"8\"/><rect x=\"410\" y=\"24\" width=\"150\" height=\"40\" rx=\"8\"/>\n  </g>\n  <text x=\"135\" y=\"42\" fill=\"#E9E4D6\" text-anchor=\"middle\">CH 1 · cycling</text>\n  <text x=\"135\" y=\"55\" fill=\"#5A6270\" font-size=\"8.5\" text-anchor=\"middle\">out / EOR</text>\n  <text x=\"485\" y=\"42\" fill=\"#E9E4D6\" text-anchor=\"middle\">CH 4 · cycling</text>\n  <text x=\"485\" y=\"55\" fill=\"#5A6270\" font-size=\"8.5\" text-anchor=\"middle\">out / EOC</text>\n  <path d=\"M210 36 C300 10 330 10 410 36\" stroke=\"#FF8A3D\" stroke-width=\"2\" fill=\"none\"/>\n  <path d=\"M410 54 C330 84 300 84 210 54\" stroke=\"#FF8A3D\" stroke-width=\"2\" fill=\"none\"/>\n  <text x=\"310\" y=\"20\" fill=\"#FF8A3D\" font-size=\"9\" text-anchor=\"middle\">→ ch 4 Rise/Fall CV</text>\n  <text x=\"310\" y=\"78\" fill=\"#FF8A3D\" font-size=\"9\" text-anchor=\"middle\">← ch 1 Rise/Fall CV</text>\n  <text x=\"310\" y=\"102\" fill=\"#5A6270\" font-size=\"9\" text-anchor=\"middle\">each warps the other's timing → the composite never repeats · tap SUM · attenuverters = drift ↔ broken clock</text>\n</svg>", "cap": "The chaos patch — an LFO becomes a weather system. Master-clock version: cycle ch 4 alone, take EOC, Rise+Fall are your tempo knobs."}, {"t": "got", "title": "Maths — five traps", "items": ["Attenuverter at 12:00 outputs zero — by design.", "BOTH CV is contrary: positive voltage makes the function faster.", "A busy function ignores triggers — division when you want it, missed notes when you don't.", "TRIG ignores gate length; SIGNAL is gate length. Pick the jack that matches the articulation.", "Audio-rate cycling won't track 1 V/oct — drone/FM voice, not a melody VCO."]}]}, {"no": "03", "title": "HOLOGRAM MICROCOSM", "idline": "A pattern-playback machine: it captures what you play and re-performs it — looped, granulated, chopped, or echoed — inside one fixed chain.", "dev": "microcosm", "blocks": [{"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 120\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\">\n    <rect x=\"10\" y=\"30\" width=\"64\" height=\"30\" rx=\"6\"/><rect x=\"102\" y=\"30\" width=\"76\" height=\"30\" rx=\"6\"/>\n    <rect x=\"206\" y=\"30\" width=\"94\" height=\"30\" rx=\"6\"/><rect x=\"328\" y=\"30\" width=\"72\" height=\"30\" rx=\"6\"/>\n    <rect x=\"428\" y=\"30\" width=\"64\" height=\"30\" rx=\"6\"/><rect x=\"520\" y=\"30\" width=\"70\" height=\"30\" rx=\"6\"/>\n  </g>\n  <g stroke=\"#45D6BE\" stroke-width=\"2\"><path d=\"M74 45 H102\"/><path d=\"M178 45 H206\"/><path d=\"M300 45 H328\"/><path d=\"M400 45 H428\"/><path d=\"M492 45 H520\"/></g>\n  <g fill=\"#E9E4D6\" text-anchor=\"middle\" font-size=\"9.5\">\n    <text x=\"42\" y=\"49\">INPUT</text><text x=\"140\" y=\"49\">EFFECTS</text><text x=\"253\" y=\"49\">MODULATION</text><text x=\"364\" y=\"49\">REVERB</text><text x=\"460\" y=\"49\">FILTER</text><text x=\"555\" y=\"49\">OUTPUT</text>\n  </g>\n  <g stroke=\"#FF8A3D\" stroke-width=\"1.6\" fill=\"none\"><path d=\"M92 60 C92 88 120 88 140 88 H240\"/><path d=\"M240 88 H460 C480 88 505 88 505 62\"/></g>\n  <rect x=\"240\" y=\"76\" width=\"120\" height=\"24\" rx=\"6\" fill=\"#0B0E12\" stroke=\"#FF8A3D\"/>\n  <text x=\"300\" y=\"92\" fill=\"#FF8A3D\" text-anchor=\"middle\" font-size=\"9.5\">PHRASE LOOPER</text>\n  <text x=\"118\" y=\"112\" fill=\"#5A6270\" font-size=\"8.5\">PRE-FX: loop gets processed</text>\n  <text x=\"470\" y=\"112\" fill=\"#5A6270\" font-size=\"8.5\">post-FX: clean bed under live processing</text>\n</svg>", "cap": "The fixed chain — and the one routing choice you own: where the looper sits. FILTER darkens everything late in the chain, which is why it glues."}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 168\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\">\n    <rect x=\"14\" y=\"26\" width=\"300\" height=\"56\" rx=\"8\"/><rect x=\"346\" y=\"26\" width=\"300\" height=\"56\" rx=\"8\"/>\n    <rect x=\"14\" y=\"98\" width=\"300\" height=\"56\" rx=\"8\"/><rect x=\"346\" y=\"98\" width=\"300\" height=\"56\" rx=\"8\"/>\n  </g>\n  <g fill=\"#45D6BE\" font-size=\"11\">\n    <text x=\"28\" y=\"46\">MICRO LOOP</text><text x=\"360\" y=\"46\">GRANULES</text><text x=\"28\" y=\"118\">GLITCH</text><text x=\"360\" y=\"118\">MULTIDELAY</text>\n  </g>\n  <g fill=\"#E9E4D6\" font-size=\"10\">\n    <text x=\"28\" y=\"62\">Mosaic · Seq · Glide</text><text x=\"360\" y=\"62\">Haze · Tunnel · Strum</text>\n    <text x=\"28\" y=\"134\">Blocks · Interrupt · Arp</text><text x=\"360\" y=\"134\">Pattern · Warp</text>\n  </g>\n  <g fill=\"#5A6270\" font-size=\"8.5\">\n    <text x=\"28\" y=\"75\">short loops at shifting speeds → new phrases</text>\n    <text x=\"360\" y=\"75\">fragments → vast atmospheres</text>\n    <text x=\"28\" y=\"147\">re-arranges YOU · Arp = sequenced runs of recent notes</text>\n    <text x=\"360\" y=\"147\">multi-tap line, rhythmic → textural</text>\n  </g>\n</svg>", "cap": "11 effects, 4 families, 4 presets (A–D) each + User bank. The family alone predicts behavior: loop it, granulate it, chop it, or echo it."}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 130\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <g transform=\"translate(90,66)\">\n    <circle r=\"42\" fill=\"#1A1F27\" stroke=\"#2A313C\"/>\n    <line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-36\" stroke=\"#E9E4D6\" stroke-width=\"2.4\"/>\n    <g fill=\"#8B93A1\" font-size=\"9\" text-anchor=\"middle\">\n      <text x=\"-52\" y=\"26\">1/4</text><text x=\"-56\" y=\"-8\">1/2</text><text x=\"0\" y=\"-52\">TAP</text><text x=\"56\" y=\"-8\">2×</text><text x=\"58\" y=\"26\">4×</text><text x=\"34\" y=\"52\">8×</text>\n    </g>\n  </g>\n  <g font-size=\"9.5\">\n    <text x=\"180\" y=\"34\" fill=\"#FF8A3D\">SUBDIV mode:</text>\n    <text x=\"180\" y=\"48\" fill=\"#E9E4D6\">TIME picks the grid — ¼-speed haze to 8× stutter,</text>\n    <text x=\"180\" y=\"62\" fill=\"#E9E4D6\">re-grid the effect mid-phrase. A performed fill.</text>\n    <text x=\"180\" y=\"86\" fill=\"#FF8A3D\">TEMPO mode (tap SELECT to toggle):</text>\n    <text x=\"180\" y=\"100\" fill=\"#E9E4D6\">same knob sweeps global BPM — hand-driven accel/rit;</text>\n    <text x=\"180\" y=\"114\" fill=\"#E9E4D6\">subdivision pins to quarters. TAP footswitch still works.</text>\n  </g>\n</svg>", "cap": "One knob, two clocks. MIDI clock or TAP = the glitch families join the band; unclocked = they float (ambient's friend)."}, {"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 128\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\">\n    <rect x=\"30\" y=\"20\" width=\"120\" height=\"52\" rx=\"9\"/><rect x=\"410\" y=\"20\" width=\"120\" height=\"52\" rx=\"9\"/>\n    <rect x=\"220\" y=\"20\" width=\"120\" height=\"52\" rx=\"9\"/>\n  </g>\n  <g fill=\"#E9E4D6\" text-anchor=\"middle\">\n    <text x=\"90\" y=\"42\">REC</text><text x=\"280\" y=\"42\">PLAY</text><text x=\"470\" y=\"42\">DUB</text>\n  </g>\n  <g stroke=\"#FF8A3D\" stroke-width=\"2\" fill=\"none\">\n    <path d=\"M150 38 H220\"/><path d=\"M340 38 H410\"/><path d=\"M410 58 C360 78 300 78 250 62\"/>\n  </g>\n  <g fill=\"#5A6270\" font-size=\"8.5\" text-anchor=\"middle\">\n    <text x=\"185\" y=\"32\">tap</text><text x=\"375\" y=\"32\">tap</text><text x=\"330\" y=\"86\">tap — layers stack</text>\n  </g>\n  <g fill=\"#8B93A1\" font-size=\"9\">\n    <text x=\"30\" y=\"104\">HOLD left switch: erase all overdubs (undo → initial phrase)</text>\n    <text x=\"30\" y=\"118\">RIGHT switch: tap = stop playback · hold = erase loop · (no loop running: tap = HOLD freeze)</text>\n  </g>\n  <text x=\"560\" y=\"104\" fill=\"#E8C154\" font-size=\"9\" text-anchor=\"end\">60 s · saves inside User presets</text>\n</svg>", "cap": "Looper transport lives on the LEFT footswitch; the RIGHT one is freeze &amp; stop/erase. BURST = momentary record for confetti loops."}, {"t": "tab", "rows": [["Hold SELECT (=SHIFT) + turn any knob", "The gray layer: Shape→Mod Freq · Filter→Resonance · Mix→Effect Volume · Repeats→Mod Depth · Space→Reverb size (4 modes, short→long) · Loop Level→Fade Time · Time→looper speed."], ["MIX ≈ 40%, FILTER dark, SPACE generous", "The jazz default: articulation stays legible up front; a granular halo blooms behind. Full-CW MIX = 100% effect (disappearing act, on purpose only)."], ["Ride ACTIVITY + REPEATS together", "The two macro faders of every preset: how MUCH happens × how LONG it persists. High/high accumulates toward self-sustaining wash."], ["QUANTIZE on, then capture the loop", "Loop trims to the nearest beat — chops and taps land ON it. Mid-song: changing SUBDIV is safe; changing global TEMPO desyncs until re-synced. Lock tempo before the foundation loop."], ["Stamp HOLD after a rich long tone", "That moment freezes into a continuous cycle — an instant sustain pad to improvise over. No looper setup."], ["Press the preset encoder / press &amp; hold", "Press = playback direction flips (FWD/REV, lights animate). Hold = save current settings + active loop to a User slot — build your setlist."]]}, {"t": "got", "title": "Microcosm — four traps", "items": ["Changing global TEMPO under a quantized loop desyncs it; subdivision changes are the safe live move.", "MIX full clockwise = 100% wet — your dry signal is gone (Granules on clarinet: usually not what you meant).", "The looper records where the PRE-FX switch says — check it before capturing, not after.", "Gray labels need SELECT held, not tapped (tap toggles SUBDIV/TEMPO instead)."]}]}, {"no": "04", "title": "MOOG MOTHER-32", "idline": "One VCO, one ladder filter, one envelope — and a 32-point patchbay plus a 64-pattern sequencer that make it the rig's conductor. Same Moog law: a cable in an input replaces its normal.", "dev": "mother32", "blocks": [{"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 150\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\">\n    <rect x=\"12\" y=\"42\" width=\"82\" height=\"36\" rx=\"7\"/>\n    <rect x=\"140\" y=\"42\" width=\"96\" height=\"36\" rx=\"7\"/>\n    <rect x=\"282\" y=\"42\" width=\"96\" height=\"36\" rx=\"7\"/>\n    <rect x=\"424\" y=\"42\" width=\"80\" height=\"36\" rx=\"7\"/>\n    <rect x=\"548\" y=\"42\" width=\"60\" height=\"36\" rx=\"7\"/>\n  </g>\n  <g stroke=\"#45D6BE\" stroke-width=\"2\"><path d=\"M94 60 H140\"/><path d=\"M236 60 H282\"/><path d=\"M378 60 H424\"/><path d=\"M504 60 H548\"/></g>\n  <g fill=\"#E9E4D6\" text-anchor=\"middle\">\n    <text x=\"53\" y=\"58\">VCO</text><text x=\"53\" y=\"71\" fill=\"#5A6270\" font-size=\"8.5\">saw / pulse+PW</text>\n    <text x=\"188\" y=\"58\">MIX ⇄</text><text x=\"188\" y=\"71\" fill=\"#5A6270\" font-size=\"8.5\">VCO ↔ noise/EXT</text>\n    <text x=\"330\" y=\"58\">LADDER VCF</text><text x=\"330\" y=\"71\" fill=\"#5A6270\" font-size=\"8.5\">LP / HP switch</text>\n    <text x=\"464\" y=\"58\">VCA</text><text x=\"464\" y=\"71\" fill=\"#5A6270\" font-size=\"8.5\">EG / ON</text>\n    <text x=\"578\" y=\"58\">OUT</text><text x=\"578\" y=\"71\" fill=\"#5A6270\" font-size=\"8.5\">mono</text>\n  </g>\n  <g stroke=\"#8B93A1\" stroke-width=\"1.4\" stroke-dasharray=\"4 4\" fill=\"none\">\n    <path d=\"M120 110 C160 108 200 96 236 82\"/><path d=\"M300 112 C330 106 350 96 372 82\"/>\n  </g>\n  <g fill=\"#8B93A1\" text-anchor=\"middle\" font-size=\"9\">\n    <text x=\"120\" y=\"124\">LFO / EG → VCO MOD (pitch or PW)</text>\n    <text x=\"400\" y=\"124\">EG / LFO → VCF MOD (± polarity)</text>\n  </g>\n  <text x=\"330\" y=\"22\" fill=\"#E8C154\" text-anchor=\"middle\" font-size=\"9\">MIX is a CROSSFADER — and white noise is normalled into EXT AUDIO, so any cable there takes noise's seat</text>\n</svg>", "cap": "The voice in one line — plus the two mod buses. The sequencer's KB, GATE, and EG signals all surface on the patchbay."}, {"t": "tab", "rows": [["Plug anything into EXT AUDIO", "It replaces noise in the MIX crossfade — the M32 becomes a Moog ladder-filter processor for that source."], ["RESONANCE high + patch KB → VCF CUTOFF", "The self-oscillating filter tracks your keys — the manual ships this as the \"Play the Filter\" preset."], ["SUSTAIN switch OFF", "Every note becomes the same percussive AD pluck, whatever the gate length. ON = held sustain, DECAY becomes release."], ["Mark a step ACCENT", "A fixed boost hits VCF and VCA together — louder and brighter at once. The acid bark."], ["Turn GLIDE CW while editing a step", "That step slides (LED 5 confirms). On/off is per step; the RATE is global — pick which notes slide, set one speed for all."], ["TEMPO knob: run / program / SHIFT-held", "Three lives: tempo · per-step GATE LENGTH · SWING amount (50% = straight). Ratchet (1–4 repeats) hides behind SHIFT too."], ["Setup → ASSIGN = STEP RANDOM", "A fresh ±5 V random voltage every step from one jack. Other lives: CLOCK (default) · ÷2 · ÷4 · ACCENT pulses · STEP-1 trigger · MIDI vel/AT/bend as CV."]]}, {"t": "got", "title": "Mother-32 — four traps", "items": ["MIX at either extreme silences the other source — it's a crossfader, not two levels.", "Glide RATE is global; only its on/off is per step.", "ASSIGN is whatever Setup last said it was — check before trusting the clock.", "Accent level is fixed and internal — you can't dial it; you write around it."]}]}, {"no": "05", "title": "MOOG DFAM", "idline": "Two oscillators, a ladder filter, and three decay-only envelopes driven by an eight-step brain with a knob-per-step for pitch AND for feel. No MIDI — it listens to pulses.", "dev": "dfam", "blocks": [{"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 170\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\">\n    <rect x=\"12\" y=\"24\" width=\"92\" height=\"30\" rx=\"6\"/><rect x=\"12\" y=\"62\" width=\"92\" height=\"30\" rx=\"6\"/><rect x=\"12\" y=\"100\" width=\"92\" height=\"30\" rx=\"6\"/>\n    <rect x=\"160\" y=\"58\" width=\"72\" height=\"38\" rx=\"7\"/><rect x=\"288\" y=\"58\" width=\"96\" height=\"38\" rx=\"7\"/><rect x=\"440\" y=\"58\" width=\"80\" height=\"38\" rx=\"7\"/>\n  </g>\n  <g stroke=\"#45D6BE\" stroke-width=\"2\"><path d=\"M104 39 C130 39 140 66 160 70\"/><path d=\"M104 77 H160\"/><path d=\"M104 115 C130 115 140 92 160 86\"/><path d=\"M232 77 H288\"/><path d=\"M384 77 H440\"/></g>\n  <g fill=\"#E9E4D6\" text-anchor=\"middle\" font-size=\"9.5\">\n    <text x=\"58\" y=\"42\">VCO 1 ▢/△</text><text x=\"58\" y=\"80\">NOISE / EXT</text><text x=\"58\" y=\"118\">VCO 2 ▢/△</text>\n    <text x=\"196\" y=\"80\">MIX</text><text x=\"336\" y=\"76\">LADDER VCF</text><text x=\"336\" y=\"89\" fill=\"#5A6270\" font-size=\"8.5\">HP / LP</text>\n    <text x=\"480\" y=\"76\">VCA</text><text x=\"480\" y=\"89\" fill=\"#5A6270\" font-size=\"8.5\">FAST 1ms / SLOW 100ms</text>\n  </g>\n  <g stroke=\"#8B93A1\" stroke-width=\"1.4\" stroke-dasharray=\"4 4\" fill=\"none\">\n    <path d=\"M170 130 C130 122 90 90 58 56\"/><path d=\"M300 130 C320 118 330 106 336 98\"/><path d=\"M470 130 C476 118 478 108 480 98\"/>\n  </g>\n  <g fill=\"#8B93A1\" font-size=\"9\" text-anchor=\"middle\">\n    <text x=\"170\" y=\"146\">VCO EG (±) → pitch drop</text>\n    <text x=\"330\" y=\"146\">VCF EG (±) → snap</text>\n    <text x=\"478\" y=\"146\">VCA EG → ring · velocity scales level+decay</text>\n  </g>\n  <text x=\"330\" y=\"16\" fill=\"#E8C154\" text-anchor=\"middle\" font-size=\"9\">1→2 FM AMOUNT and HARD SYNC (VCO 2 locks to VCO 1) live between the oscillators — sync below the master = near silence</text>\n</svg>", "cap": "Percussion anatomy: knock (pitch decay) · snap (filter decay) · ring (amp decay). All attacks 1 ms, except the VCA's switchable 100 ms."}, {"t": "tab", "rows": [["Sweep VCO 2 FREQ with HARD SYNC on", "Timbre tears; pitch stays chained to VCO 1. Below the master's pitch: little to no sound (documented)."], ["SEQ PITCH MOD → VCO 2", "VCO 1 holds a fundamental while the pitch row plays a line on VCO 2 — the split-brain melody setting."], ["Pull a VELOCITY knob down", "That hit gets quieter and shorter — velocity feeds VCA level and VCA-EG decay. Ghost notes for free."], ["VCF EG AMOUNT counter-clockwise", "Negative envelope: the filter ducks on each hit — reverse-snap. The VCO EG AMOUNTs are bipolar too (downward drops = kicks)."], ["VCA EG → SLOW + longer VCA DECAY", "100 ms attacks: mallets, gongs — and on sequenced bass it subtly fakes glide (manual's tip)."], ["Stopped: ADVANCE, tweak, TRIGGER", "Silent step-select, then audition just that step — eight steps sound-designed in a minute."], ["SEQ PITCH MOD → OFF, take PITCH out", "The row lets go of the DFAM's own VCOs but its stepped CV still leaves the jack — a knob-per-step sequencer for the rest of the rack (TRIGGER and VELOCITY outs ride along)."]]}, {"t": "got", "title": "DFAM — four traps", "items": ["No MIDI anywhere — it syncs by pulse (ADV/CLOCK) or not at all.", "Velocity at zero ≈ a rest; a \"missing\" step is usually just a floored velocity knob.", "Hard-synced VCO 2 tuned below VCO 1 goes nearly silent.", "All three EG AMOUNTs are bipolar — a \"dead\" envelope knob is probably sitting at its zero center."]}]}, {"no": "06", "title": "MOOG SUBHARMONICON", "idline": "Six voices from integer math: two VCOs, each with two subharmonic oscillators (÷1–÷16 of the parent), stepped by two 4-step sequencers whose clocks are unions of rhythm-generator divisions. The Rhythmicon's ghost in 60HP.", "dev": "subh", "blocks": [{"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 150\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <text x=\"14\" y=\"16\" fill=\"#FF8A3D\">RHYTHM 1 = ÷2</text>\n  <g stroke=\"#FF8A3D\" stroke-width=\"2\" fill=\"none\"><path d=\"M20 46 v-14 h8 v14 M120 46 v-14 h8 v14 M220 46 v-14 h8 v14 M320 46 v-14 h8 v14 M420 46 v-14 h8 v14 M520 46 v-14 h8 v14\"/></g>\n  <text x=\"14\" y=\"70\" fill=\"#45D6BE\">RHYTHM 2 = ÷3</text>\n  <g stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"><path d=\"M20 100 v-14 h8 v14 M170 100 v-14 h8 v14 M320 100 v-14 h8 v14 M470 100 v-14 h8 v14\"/></g>\n  <text x=\"14\" y=\"122\" fill=\"#E8C154\">SEQ ADVANCES ON THE UNION</text>\n  <g fill=\"#E8C154\"><circle cx=\"24\" cy=\"136\" r=\"4\"/><circle cx=\"124\" cy=\"136\" r=\"4\"/><circle cx=\"174\" cy=\"136\" r=\"4\"/><circle cx=\"224\" cy=\"136\" r=\"4\"/><circle cx=\"324\" cy=\"136\" r=\"4\"/><circle cx=\"424\" cy=\"136\" r=\"4\"/><circle cx=\"474\" cy=\"136\" r=\"4\"/><circle cx=\"524\" cy=\"136\" r=\"4\"/></g>\n  <text x=\"560\" y=\"140\" fill=\"#5A6270\" font-size=\"9\">2-vs-3 step grid</text>\n</svg>", "cap": "Assign two rhythm generators to one sequencer and it steps on every pulse from either — melody in compound time. SEQ CLK exports exactly this."}, {"t": "tab", "rows": [["SUB FREQ toward ÷2, ÷3, ÷4", "Undertones: octave, twelfth, double-octave below — locked integer ratios, physically in tune with the parent."], ["QUANTIZE → 12-JI or 8-JI", "Sequenced pitches land on pure ratios — chords fuse organ-like, beating vanishes. The math the subs already speak."], ["Two rhythms → one sequencer", "Union stepping: 2-against-3 (and worse) patterns with very long repeat cycles."], ["SEQ ASSIGN buttons", "Choose which oscillators each sequencer's pitch drives — VCO, SUB 1, SUB 2, any combo. SEQ OCT (±1/±2/±5) sets step reach."], ["VCF EG AMT counter-clockwise", "Negative envelope ducks the filter per note — reverse-bite, same trick as the DFAM."], ["VCO WAVE switch to MIDDLE", "The documented special case: both subs go sawtooth — a third timbre hiding in a two-looking switch."]]}, {"t": "got", "title": "Subharmonicon — three traps", "items": ["ET quantize modes beat gently against the subharmonic ratios — if a chord won't settle, try JI before retuning.", "An un-assigned rhythm generator advances nothing; a silent sequencer usually means its assign buttons are dark.", "Sub levels swallow the mix fast — voice them like a choir, under the fundamentals."]}]}, {"no": "07", "title": "MOOG LABYRINTH", "idline": "Parallel generative: a pure sine VCO grows harmonics in a wavefolder, a 2-pole state-variable filter morphs LP↔BP, BLEND crossfades the two paths — and two 8-bit sequencers cultivate melodies you never wrote.", "dev": "labyrinth", "blocks": [{"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 165\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <rect x=\"12\" y=\"52\" width=\"86\" height=\"32\" rx=\"7\" fill=\"#1A1F27\" stroke=\"#2A313C\"/>\n  <text x=\"55\" y=\"72\" fill=\"#E9E4D6\" text-anchor=\"middle\">SINE + MOD + NOISE</text>\n  <g stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\">\n    <path d=\"M98 60 C130 44 150 40 180 40\"/><path d=\"M98 76 C130 92 150 96 180 96\"/>\n    <path d=\"M300 40 H360\"/><path d=\"M300 96 H360\"/>\n    <path d=\"M420 68 H470\"/>\n  </g>\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\">\n    <rect x=\"180\" y=\"24\" width=\"120\" height=\"32\" rx=\"7\"/><rect x=\"180\" y=\"80\" width=\"120\" height=\"32\" rx=\"7\"/>\n    <rect x=\"360\" y=\"52\" width=\"60\" height=\"32\" rx=\"7\"/>\n    <rect x=\"470\" y=\"52\" width=\"70\" height=\"32\" rx=\"7\"/>\n  </g>\n  <text x=\"240\" y=\"40\" fill=\"#E9E4D6\" text-anchor=\"middle\">VCW · folder</text><text x=\"240\" y=\"52\" fill=\"#5A6270\" font-size=\"8.5\" text-anchor=\"middle\">fold · bias</text>\n  <text x=\"240\" y=\"96\" fill=\"#E9E4D6\" text-anchor=\"middle\">VCF · SVF morph</text><text x=\"240\" y=\"108\" fill=\"#5A6270\" font-size=\"8.5\" text-anchor=\"middle\">LP ↔ BP</text>\n  <path d=\"M300 40 C330 40 340 62 360 66 M300 96 C330 96 340 74 360 70\" stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"/>\n  <text x=\"390\" y=\"72\" fill=\"#E9E4D6\" text-anchor=\"middle\">BLEND</text>\n  <text x=\"505\" y=\"72\" fill=\"#E9E4D6\" text-anchor=\"middle\">VCA · OUT</text>\n  <text x=\"330\" y=\"140\" fill=\"#E8C154\" text-anchor=\"middle\" font-size=\"9\">ORDER: VCW→VCF · PARALLEL · VCF→VCW — one switch, three architectures. BLEND is CV-able: timbre that breathes.</text>\n  <text x=\"330\" y=\"156\" fill=\"#5A6270\" text-anchor=\"middle\" font-size=\"9\">CORRUPT below noon = voltages drift, rhythm holds · above noon = the bits themselves flip · BUFFER: hold=save, tap=return</text>\n</svg>", "cap": "Two roads for one signal, resolved by voltage. The sequencers grow the notes; the paths dress them."}, {"t": "tab", "rows": [["BIT FLIP at the write head", "That bit stores a fresh random −5…+5 V — ON bits are notes, OFF bits are rests. You plant sequences, not write them."], ["SEQ CV RANGE + quantize scale", "Range attenuates BEFORE the quantizer — wild or narrow, output stays in key. Documented signal order."], ["CORRUPT to ~11 o'clock", "Melodies drift, groove holds. Past noon the pattern's skeleton starts dissolving too."], ["HOLD BUFFER (LEDs flash green)", "Pattern saved; short-press recalls it instantly — corrupt fearlessly."], ["CHAIN SEQ · BIT SHIFT+ADVANCE", "16 steps, and a write head offset ahead of playback — edit the future while the present plays."], ["EG TRIG MIX between SEQ1/SEQ2", "Two rhythms fight over one voice's envelopes — articulation migrates without touching either pattern."]]}, {"t": "got", "title": "Labyrinth — three traps", "items": ["The line out hates TRS cables — phase cancellation, weak signal. TS only.", "SEQ AMT knobs quantize only at full clockwise (QTZ) — partial settings sequence un-quantized.", "A \"stuck\" sequencer is often all-bits-OFF: nothing to play. Flip something on."]}]}, {"no": "08", "title": "MI MARBLES", "idline": "A random sampler: the t half rolls rhythms, the X half rolls voltages — and DEJA VU decides whether the dice are fresh, looped, or shuffled. A Turing Machine that learned manners.", "dev": "marbles", "blocks": [{"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 120\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <path d=\"M60 90 A70 70 0 0 1 200 90\" stroke=\"#2A313C\" stroke-width=\"10\" fill=\"none\"/>\n  <path d=\"M60 90 A70 70 0 0 1 130 20\" stroke=\"#45D6BE\" stroke-width=\"10\" fill=\"none\"/>\n  <path d=\"M130 20 A70 70 0 0 1 200 90\" stroke=\"#A78BFA\" stroke-width=\"10\" fill=\"none\"/>\n  <text x=\"34\" y=\"108\" fill=\"#45D6BE\">7:00 fresh dice</text>\n  <text x=\"108\" y=\"12\" fill=\"#E9E4D6\">12:00 SEALED LOOP</text>\n  <text x=\"176\" y=\"108\" fill=\"#A78BFA\">5:00 shuffled loop</text>\n  <text x=\"300\" y=\"34\" fill=\"#8B93A1\" font-size=\"9.5\">left of noon: probability of RECYCLING past values (buttons blink at lock)</text>\n  <text x=\"300\" y=\"52\" fill=\"#8B93A1\" font-size=\"9.5\">right of noon: probability of JUMPING within the sealed loop</text>\n  <text x=\"300\" y=\"78\" fill=\"#E8C154\" font-size=\"9.5\">LENGTH: 1–16, with 5 / 7 / 10 / 14 hiding between the printed marks</text>\n  <text x=\"300\" y=\"96\" fill=\"#5A6270\" font-size=\"9.5\">STEPS clockwise: quantize → strip the scale note by note → root only</text>\n</svg>", "cap": "The DEJA VU arc — one knob, two probabilities. Everything else on the panel shapes what the loop contains."}, {"t": "tab", "rows": [["DEJA VU to 12 o'clock", "The loop seals — no fresh randomness, t/X buttons blink. Nudge below noon to leak new values in; push past noon to shuffle the order."], ["SPREAD fully clockwise", "Only min and max voltages remain — X1–X3 become random GATES. (CCW: constant → bell → uniform → extremes.)"], ["X BIAS off center", "The ODDS skew high or low — a probabilistic offset that never transposes wrongly."], ["t BIAS · JITTER", "Gate length 1–99% · timing from metronomic to fully random. The drummer's two dials."], ["X MODE second setting", "X2 follows the panel; X1 and X3 take opposite values — three flavors of random from one generator."]]}, {"t": "got", "title": "Marbles — three traps", "items": ["Blinking t/X buttons mean DEJA VU is at lock — \"it stopped being random\" is a setting, not a fault.", "STEPS fully clockwise outputs only the ROOT — a \"stuck\" melody is a stripped quantizer.", "X is clocked by the t outputs by default — mute t and the voltages stop moving too."]}]}, {"no": "09", "title": "MI PLAITS", "idline": "Sixteen synthesizers wearing one panel: two banks of eight models (the red bank is percussion and noise), three macro knobs whose meaning each engine redefines, and a trigger input that turns the oscillator into an instrument.", "dev": "plaits", "blocks": [{"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 100\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <rect x=\"14\" y=\"30\" width=\"110\" height=\"34\" rx=\"8\" fill=\"#1A1F27\" stroke=\"#FF8A3D\"/>\n  <text x=\"69\" y=\"51\" fill=\"#FF8A3D\" text-anchor=\"middle\">TRIG patched</text>\n  <g stroke=\"#45D6BE\" stroke-width=\"1.6\" fill=\"none\">\n    <path d=\"M124 38 C170 26 200 24 240 24\"/><path d=\"M124 46 C170 44 200 44 240 44\"/>\n    <path d=\"M124 54 C170 62 200 64 240 64\"/><path d=\"M124 60 C170 78 200 82 240 82\"/>\n  </g>\n  <g fill=\"#E9E4D6\" font-size=\"9.5\">\n    <text x=\"248\" y=\"27\">fires the internal decaying envelope</text>\n    <text x=\"248\" y=\"47\">excites the physical / percussive models</text>\n    <text x=\"248\" y=\"67\">strikes the internal LPG (unless LEVEL is patched)</text>\n    <text x=\"248\" y=\"85\">samples &amp; holds modulation</text>\n  </g>\n  <text x=\"330\" y=\"12\" fill=\"#E8C154\" font-size=\"9.5\">…and every EMPTY CV jack's attenuverter becomes an internal-envelope amount. Noon = off.</text>\n</svg>", "cap": "One cable, four jobs — and the attenuverter trap that ships with it, warning straight from the manual."}, {"t": "tab", "rows": [["Patch TRIG, leave a CV jack empty", "That attenuverter now routes the INTERNAL envelope — reset to 12 o'clock or the envelope animates the knob for you."], ["Patch LEVEL", "External CV takes over the low-pass gate — your envelope owns dynamics and brightness; TRIG's strike bows out."], ["Modulate MODEL CV", "Steady LED = playing now; blinking LED = the center the buttons still steer, live."], ["Narrow FREQUENCY to 14 semitones", "The 8-octave explorer becomes a musician's fine-tune — set once on melodic voices."], ["Mult OUT and AUX to a crossfader", "Every model's main voice against its variant — a free extra timbral axis."]]}, {"t": "got", "title": "Plaits — three traps", "items": ["A parameter moving \"by itself\" = the internal envelope via an off-noon attenuverter with TRIG patched.", "The three knobs mean different things per model — muscle memory transfers, meanings don't.", "Red-bank percussion wants TRIG, not a gate into LEVEL — let the internal strike do its job first."]}]}, {"no": "10", "title": "MI BEADS", "idline": "A granular texture synthesizer: audio enters a buffer, grains replay it — TIME chooses where, SIZE/SHAPE how, PITCH at what transposition, DENSITY how often — then feedback, dry/wet, and a reverb finish the weather.", "dev": "beads", "blocks": [{"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 96\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\">\n    <rect x=\"10\" y=\"30\" width=\"70\" height=\"30\" rx=\"6\"/><rect x=\"112\" y=\"30\" width=\"90\" height=\"30\" rx=\"6\"/>\n    <rect x=\"234\" y=\"30\" width=\"96\" height=\"30\" rx=\"6\"/><rect x=\"362\" y=\"30\" width=\"80\" height=\"30\" rx=\"6\"/>\n    <rect x=\"474\" y=\"30\" width=\"80\" height=\"30\" rx=\"6\"/>\n  </g>\n  <g stroke=\"#45D6BE\" stroke-width=\"2\"><path d=\"M80 45 H112\"/><path d=\"M202 45 H234\"/><path d=\"M330 45 H362\"/><path d=\"M442 45 H474\"/></g>\n  <g fill=\"#E9E4D6\" text-anchor=\"middle\" font-size=\"9.5\">\n    <text x=\"45\" y=\"48\">INPUT</text><text x=\"157\" y=\"44\">BUFFER</text><text x=\"157\" y=\"56\" fill=\"#5A6270\" font-size=\"8.5\">freeze &gt;10 s = saved</text>\n    <text x=\"282\" y=\"44\">GRAINS</text><text x=\"282\" y=\"56\" fill=\"#5A6270\" font-size=\"8.5\">time·size·shape·pitch·density</text>\n    <text x=\"402\" y=\"44\">FEEDBACK</text><text x=\"402\" y=\"56\" fill=\"#5A6270\" font-size=\"8.5\">flavored by quality</text>\n    <text x=\"514\" y=\"44\">WET + VERB</text><text x=\"514\" y=\"56\" fill=\"#5A6270\" font-size=\"8.5\">→ stereo out</text>\n  </g>\n  <text x=\"330\" y=\"16\" fill=\"#E8C154\" text-anchor=\"middle\" font-size=\"9.5\">no inputs for 10 seconds → Beads granularizes internal Plaits wavetables: the effect becomes a synth</text>\n  <text x=\"330\" y=\"88\" fill=\"#5A6270\" text-anchor=\"middle\" font-size=\"9\">SEED input: your pulses fire the grains · hold the quality button: re-calibrate input gain</text>\n</svg>", "cap": "The chain — with the two documented surprises: the ten-second orchestra and the freeze that survives power-off."}, {"t": "tab", "rows": [["Hold the quality button, play", "Auto input-gain re-calibrates to YOUR level — the clarinet sound-check ritual."], ["FREEZE for more than 10 s", "The buffer is backed up and RESTORED at next power-on — an heirloom drone."], ["Unpatch both inputs, wait 10 s", "Internal Plaits wavetables get granularized — a standalone playable synth."], ["Push FEEDBACK per quality mode", "Clean brickwall limiting at high fidelity; tape-style saturation at low. Quality = character, not just resolution."], ["Randomize grain parameters (stereo out)", "Pan randomizes with them — wider chaos, wider image. (L alone carries the mono sum.)"]]}, {"t": "got", "title": "Beads — three traps", "items": ["Weak or distorted grains after swapping instruments = stale auto-gain; hold the quality button and re-play.", "\"It's making sound with nothing patched\" is the documented wavetable mode, not a fault.", "Feedback behaves differently per quality setting — a patch that purred in one mode can snarl in another."]}]}, {"no": "11", "title": "MI RINGS", "idline": "A resonator with three physics — modal, sympathetic strings, inharmonic string — and a normalization chain so smart that one CV cable is a complete performance: missing inputs are replaced by intelligence.", "dev": "rings", "blocks": [{"t": "tab", "rows": [["Patch ONLY a CV into V/OCT", "Note changes strum the module; an internal pulse/noise burst excites it. The manual's own take-home message."], ["Polyphony → 4, strum fast", "Voices rotate per strum and tails overlap — chords from rapid sequences (harmonics thin slightly to pay for it)."], ["POSITION to dead center", "Even harmonics cancel by symmetry — hollow, square-like. Sweep it for physical-modeling PWM."], ["FREQUENCY attenuverter, jack empty", "A ±1-semitone fine-tune — the input is normalized to 1/12 V."], ["Patch only ODD out", "The full mix. Add EVEN and the signal splits by partial (or by voice, in polyphony) — a stereo ensemble from one resonator."], ["BRIGHTNESS low → high · DAMPING", "Wood/nylon → glass/steel · ring time from &lt;100 ms to ~10 s. Material and duration, separately."]]}, {"t": "got", "title": "Rings — three traps", "items": ["Patching STRUM or IN disables the corresponding intelligence — silence after adding a cable means you took over a job and didn't do it.", "STRUCTURE means different physics per model — plate/bar/string ratios, string tunings, or detune amount.", "Audio into IN wants modular levels — a quiet source barely tickles the modes."]}]}, {"no": "12", "title": "MI ELEMENTS", "idline": "A complete modal voice: three simultaneous exciters (BOW friction · BLOW air · STRIKE percussion) driving a resonator whose GEOMETRY runs plates → strings → bars → bells — with a SPACE knob that ends in a freezable cathedral. Shown in two rows: exciter above, resonator below.", "dev": "elements", "blocks": [{"t": "tab", "rows": [["Raise BOW + BLOW + STRIKE together", "All three exciters run at once — a breathy bowed attack with a mallet transient. Impossible instruments, three knobs."], ["Sweep MALLET · LFO into FLOW", "Hammers → mallet models → plectrums → bouncing particles · a wavetable scan through colors of noise — turbulent air."], ["SPACE fully counter-clockwise", "A component SPLIT: exciter on one output, resonator on the other — route the halves to different processors."], ["SPACE past noon", "Algorithmic reverb grows on the resonator (below noon it's stereo-mic width)."], ["SPACE at max + high CV into it", "The tail FREEZES — overdub notes into standing chords, release the CV to let the hall empty. Documented, performable."], ["Clarinet → BLOW EXT IN, internal levels zeroed", "Your breath excites the physics — the horn plays a body chosen by GEOMETRY and BRIGHTNESS."]]}, {"t": "got", "title": "Elements — three traps", "items": ["SPACE at minimum is a SPLIT, not silence — \"mono and weird\" usually means you're hearing one component.", "External audio competes with the internal exciters — zero BOW/BLOW/STRIKE when your instrument should be the only voice.", "The frozen reverb holds until the CV drops — a \"stuck\" wash is a held freeze, not a crash."]}]}, {"no": "13", "title": "RIG DOCTRINE — ONE CLOCK, WARPED ON PURPOSE", "idline": "", "dev": null, "blocks": [{"t": "fig", "svg": "<svg style=\"width:100%;height:auto\" viewBox=\"0 0 660 190\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"IBM Plex Mono,monospace\" font-size=\"10\">\n  <rect x=\"270\" y=\"12\" width=\"120\" height=\"34\" rx=\"8\" fill=\"#1A1F27\" stroke=\"#FF8A3D\"/>\n  <text x=\"330\" y=\"33\" fill=\"#FF8A3D\" text-anchor=\"middle\">M8 · MASTER</text>\n  <g stroke=\"#8B93A1\" stroke-width=\"1.6\" fill=\"none\" stroke-dasharray=\"5 4\">\n    <path d=\"M300 46 C230 70 160 70 120 88\"/>\n    <path d=\"M360 46 C430 70 500 70 540 88\"/>\n    <path d=\"M330 46 V88\"/>\n  </g>\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\">\n    <rect x=\"52\" y=\"88\" width=\"136\" height=\"32\" rx=\"7\"/><rect x=\"262\" y=\"88\" width=\"136\" height=\"32\" rx=\"7\"/><rect x=\"472\" y=\"88\" width=\"136\" height=\"32\" rx=\"7\"/>\n  </g>\n  <g fill=\"#E9E4D6\" text-anchor=\"middle\" font-size=\"9.5\">\n    <text x=\"120\" y=\"108\">MATRIARCH · MIDI</text><text x=\"330\" y=\"108\">MOTHER-32 · MIDI</text><text x=\"540\" y=\"108\">MICROCOSM · MIDI</text>\n  </g>\n  <g stroke=\"#45D6BE\" stroke-width=\"2\" fill=\"none\"><path d=\"M330 120 V140\"/><path d=\"M330 156 H240 M330 156 H420\"/><path d=\"M330 140 V156\"/><path d=\"M240 156 V170 M420 156 V170\"/></g>\n  <g fill=\"#1A1F27\" stroke=\"#2A313C\"><rect x=\"186\" y=\"168\" width=\"108\" height=\"20\" rx=\"6\"/><rect x=\"366\" y=\"168\" width=\"108\" height=\"20\" rx=\"6\"/></g>\n  <g fill=\"#E9E4D6\" text-anchor=\"middle\" font-size=\"9.5\"><text x=\"240\" y=\"182\">MATHS (warp)</text><text x=\"420\" y=\"182\">DFAM · ADV/CLOCK</text></g>\n  <text x=\"330\" y=\"134\" fill=\"#45D6BE\" font-size=\"8.5\" text-anchor=\"middle\">gate / clock out — the CV bridge</text>\n  <g fill=\"#5A6270\" font-size=\"8.5\" text-anchor=\"middle\">\n    <text x=\"120\" y=\"132\">arp/seq subdivides · SHIFT = triplets</text>\n    <text x=\"540\" y=\"132\">grid + quantized loops</text>\n  </g>\n</svg>", "cap": "Dashed = MIDI clock, solid = CV. One brain; a bridge into voltage; elasticity inserted in the middle where you want it."}, {"t": "tab", "rows": [["Pick ONE master clock", "Everything else follows. Two conductors = drift and phantom flams you didn't write."], ["Insert Maths between clock and drums", "Division, pulse delay, or a modulated cycling EOC — straight groove in, drunken drums out. Elasticity is a device you insert, not a setting."], ["Burst fast triggers → DFAM ADV/CLOCK", "It sprints through steps — a ratchet fill made of sequence itself. The DFAM never argues; it just reads faster."], ["Leave the Microcosm unclocked (ambient)", "Its patterns float free of the grid — texture instead of rhythm. Tight vs loose is a choice, not an accident."]]}]}];
+
+const CORE_DEVICES = [
+  {
+    id: "matriarch",
+    name: "Moog Matriarch",
+    maker: "Moog",
+    kind: "Semi-modular",
+    items: [
+      {
+        id: "loc-m-osc", kind: "locate", zone: "osc", tags: [],
+        q: "Tap where you'd reach to detune oscillator 2 against oscillator 1.",
+        why: "Fourth section from the left: four oscillator columns, each with OCTAVE, FREQUENCY, and WAVEFORM. Osc 2–4's frequency knobs offset against osc 1 — beating drones start right here.",
+      },
+      {
+        id: "loc-m-filter", kind: "locate", zone: "filter", tags: [],
+        q: "Tap where you'd reach to darken the entire voice.",
+        why: "Dead center of the panel: the dual ladder filter with its big CUTOFF knob, two RESONANCE knobs, and SPACING. The most-grabbed knob on the instrument sits mid-panel where your hand naturally rests.",
+      },
+      {
+        id: "loc-m-env", kind: "locate", zone: "env", tags: [],
+        q: "Tap where you'd reach to make notes swell in slowly instead of snapping on.",
+        why: "The ENVELOPES section — two ADSR columns side by side, labeled FILTER (left) and AMPLITUDE (right). The AMPLITUDE column's ATTACK is the front edge of every note's loudness.",
+      },
+      {
+        id: "loc-m-delay", kind: "locate", zone: "delay", tags: ["ambient"],
+        q: "Tap where you'd reach to smear the voice out into space.",
+        why: "Second-to-last section on the right: the stereo analog delay, just before OUTPUT. The panel reads left-to-right like the signal flows — sources on the left, space at the end.",
+      },
+      {
+        id: "loc-m-lfo", kind: "locate", zone: "mod", tags: [],
+        q: "Tap the section that supplies the main LFO to the rest of the panel.",
+        why: "MODULATION, second from the left: the primary LFO with six waveforms, plus the NOISE and S/H outputs. (A second, simpler LFO hides in the UTIL 2 strip mid-panel.)",
+      },
+      {
+        id: "loc-m-arp", kind: "locate", zone: "arpseq", tags: [],
+        q: "Tap where you'd reach to set the built-in 256-step sequencer running.",
+        why: "Far left: ARP/SEQ — rate, direction, and pattern controls, with transport buttons down on the left-hand controller by the wheels. Sequencing lives at the very start of the panel.",
+      },
+      {
+        id: "m1", kind: "mc", zone: "osc", tags: [],
+        q: "With no cables patched, how many notes can the Matriarch play at once — and how?",
+        options: [
+          "4-note paraphonic — four oscillators share one filter/VCA path",
+          "4-voice polyphonic — each oscillator has its own filter and VCA",
+          "2-note duophonic — oscillators split into fixed pairs of two",
+          "Monophonic — all four oscillators always stack on one note",
+        ],
+        a: 0,
+        why: "The Matriarch is 4-note paraphonic. All four oscillators pass through the same filter and VCA path, which is why held chords swell and articulate together. Paraphony can be set to MONO, DUO, or QUAD allocation.",
+      },
+      {
+        id: "m2", kind: "mc", zone: null, tags: [],
+        q: "What does inserting a patch cable into most Matriarch input jacks do?",
+        options: [
+          "Breaks that jack's normalled connection and substitutes your signal",
+          "Sums your signal with the internal one at unity gain",
+          "Nothing until the corresponding routing switch is flipped",
+          "Mutes that section until a matching output is also patched",
+        ],
+        a: 0,
+        why: "The core semi-modular rule: inputs are pre-wired internally ('normalled'), and a cable interrupts that wiring. Unpatch to restore stock behavior. When a sound mysteriously changes, audit your cables first.",
+      },
+      {
+        id: "m3", kind: "mc", zone: "env", tags: [],
+        q: "The two ADSR columns are labeled FILTER and AMPLITUDE. With nothing patched, which one opens the VCAs when you play a note?",
+        options: [
+          "AMPLITUDE — the right column is normalled to both VCAs",
+          "FILTER — the left column handles cutoff and loudness together",
+          "Neither — the raw gate opens the VCAs directly",
+          "Both — the two envelopes sum before reaching the VCAs",
+        ],
+        a: 0,
+        why: "Each envelope owns one job: FILTER sweeps the cutoff, AMPLITUDE shapes loudness through the VCAs. Knowing which column you're touching tells you which ATTACK knob you're actually hearing. (Bonus: in SPLIT VCA mode, the Filter EG drives VCA 1 / left and the Amplitude EG drives VCA 2 / right.)",
+      },
+      {
+        id: "m4", kind: "mc", zone: "filter", tags: [],
+        q: "Setting the filter MODE to SERIES routes the two filters how?",
+        options: [
+          "High-pass into low-pass — the overlap forms a band-pass",
+          "Low-pass into low-pass — a steeper 8-pole slope",
+          "Low-pass into high-pass — a notch where they overlap",
+          "Each filter feeds its own oscillator pair independently",
+        ],
+        a: 0,
+        why: "SERIES chains the HP filter into the LP filter. The overlap of the two cutoffs forms a band-pass — sweep them together (SPACING sets their offset) for vocal, hollow midrange tones one ladder can't make alone.",
+      },
+      {
+        id: "m5", kind: "mc", zone: "filter", tags: [],
+        q: "Crank RESONANCE all the way up. What does the ladder filter do?",
+        options: [
+          "Self-oscillates — a sine tone that tracks the cutoff knob",
+          "Hard-clips into a square wave at the cutoff frequency",
+          "Flips into high-pass mode above three o'clock",
+          "Feeds white noise back into the resonant peak",
+        ],
+        a: 0,
+        why: "At maximum resonance a ladder filter sings on its own. With KB TRACKING up, cutoff follows the keyboard and the filter becomes a playable extra sine voice — whistles and sub-melodies for free.",
+      },
+      {
+        id: "m6", kind: "mc", zone: "delay", tags: ["ambient"],
+        q: "Delay TIME near minimum with high feedback gives you…",
+        options: [
+          "Metallic comb-filter textures — repeats fuse into a ringing timbre",
+          "A tight slapback with one clean, distinct repeat",
+          "Silence — sub-35 ms settings cancel the dry signal",
+          "An octave-up shimmer from the short-time aliasing",
+        ],
+        a: 0,
+        why: "Very short delay times stack repeats so densely they fuse into a resonant, ringing timbre. The stereo delay doubles as a tone-mangler, not just an echo — a go-to for drone color.",
+      },
+      {
+        id: "m7", kind: "mc", zone: "mod", tags: [],
+        q: "The S/H OUT jack in the MODULATION section gives you random steps — but what's the catch?",
+        options: [
+          "It has no internal routing — patch it out or it does nothing",
+          "It only runs while the arpeggiator or sequencer is playing",
+          "It needs an external noise source patched into its input first",
+          "It outputs audio-rate noise, not usable control voltage",
+        ],
+        a: 0,
+        why: "S/H samples the internal noise generator at the start of every modulation cycle — random values for free — but Moog left it fully unrouted. Patch S/H OUT to cutoff or pitch to hear it. Pro move: a gate into SYNC IN steps the S/H manually, so every key press rolls new dice.",
+      },
+      {
+        id: "m8", kind: "mc", zone: "util1", tags: [],
+        q: "The 4-jack MULT in each utilities strip exists to…",
+        options: [
+          "Copy one signal to several destinations without mixing",
+          "Sum up to four signals into one balanced output",
+          "Boost weak CV to full modular level before routing",
+          "Convert incoming audio into a usable control voltage",
+        ],
+        a: 0,
+        why: "Mults are splitters. One LFO can wobble cutoff AND pitch AND delay time at once. They don't mix — patching two outputs into a mult invites signals to fight.",
+      },
+      {
+        id: "m9", kind: "mc", zone: "util1", tags: [],
+        q: "The three ATTENUATORS (two in UTIL 1, one in UTIL 2) are most often used to…",
+        options: [
+          "Scale — or fully invert — a modulation source before its destination",
+          "Boost line-level external gear up to modular level",
+          "Split one signal four ways like the mults do",
+          "Slew incoming voltages for portamento-style glide",
+        ],
+        a: 0,
+        why: "They're bipolar (inverting) attenuators: fully counter-clockwise flips a signal upside down. A full-range LFO into cutoff is seasickness, not music — modulation depth control IS the patch.",
+      },
+      {
+        id: "m10", kind: "mc", zone: "filter", tags: [],
+        q: "Your LFO-to-cutoff wobble vanished right after you patched a cable near the filter. Most likely cause?",
+        options: [
+          "A cable broke a normalled mod path — restore it or re-patch the LFO",
+          "The LFO resets to zero depth whenever a cable is inserted",
+          "Low resonance is masking the modulation audibly",
+          "The delay's feedback loop is absorbing the LFO signal",
+        ],
+        a: 0,
+        why: "Normalization strikes again: a cable in a filter-area input replaces whatever was internally routed there. Either restore the normal by unpatching, or take the job over explicitly with your own cable.",
+      },
+      {
+        id: "m11", kind: "mc", zone: "delay", tags: ["ambient"],
+        q: "Fastest route to an ambient bed using the Matriarch alone?",
+        options: [
+          "QUAD drone, slow LFO on cutoff, long stereo delay with feedback",
+          "MONO stack, fast attack, delay bypassed for maximum punch",
+          "DUO mode, max resonance, fast square-wave LFO on pitch",
+          "QUAD mode with both envelopes set to instant attack and decay",
+        ],
+        a: 0,
+        why: "Hold a four-oscillator chord, let a barely-moving LFO breathe through the filter, and let the stereo delay smear it wide. The Matriarch is a self-contained ambient instrument before a single module wakes up.",
+      },
+      {
+        id: "m12", kind: "mc", zone: "osc", tags: [],
+        q: "In DUO paraphony mode, the four oscillators are allocated…",
+        options: [
+          "In pairs — each of two held notes gets two oscillators",
+          "One oscillator per note, spread across four held notes",
+          "All four oscillators follow only the lowest held note",
+          "Randomly reassigned to notes on every new key press",
+        ],
+        a: 0,
+        why: "DUO splits the pool: thick two-note counterpoint, each note backed by two detunable oscillators. QUAD gives four thinner notes; MONO stacks all four on one. Related trick: the mod PITCH routing can target oscillators 1&3 or 2&4 only — vibrato on one layer of a paraphonic chord.",
+      },
+      {
+        id: "ms1", kind: "mc", zone: "arpseq", tags: [],
+        q: "The Matriarch sequencer stores…",
+        options: [
+          "12 sequences × 256 steps, up to four notes per step",
+          "64 sequences × 32 steps, strictly one note per step",
+          "8 sequences × 64 steps, chords collapsed to their root",
+          "One 999-step sequence that clears at power-off",
+        ],
+        a: 0,
+        why: "It's a paraphonic sequencer: every step can carry a full four-note chord, plus rests, ties, and ratchets — and all 12 sequences survive power-off. Most people treat it as a monosynth sequencer and never touch the chord-per-step depth.",
+      },
+      {
+        id: "ms2", kind: "mc", zone: "arpseq", tags: ["idm"],
+        q: "While recording a sequence, the REST, TIE, and RATCHET buttons let you enter…",
+        options: [
+          "Silent steps, legato ties across steps, and step-repeats",
+          "Octave jumps, velocity levels, and per-step swing",
+          "Random steps, reversed steps, and half-time steps",
+          "Step mutes, pattern chains, and fill triggers",
+        ],
+        a: 0,
+        why: "REST (blue) writes silence, TIE (green) strings steps together legato, RATCHET fires a step multiple times. Groove lives in these three buttons — a sequence of the SAME note with rests, ties, and ratchets is already a drum-machine-style pattern for the filter to chew on.",
+      },
+      {
+        id: "ms3", kind: "mc", zone: "arpseq", tags: [],
+        q: "MODE is set to SEQ and you press PLAY. What does the key you strike do?",
+        options: [
+          "Sets the key — the whole pattern transposes from that note",
+          "Nothing — playback ignores the keyboard entirely",
+          "Overwrites step one with the pressed note immediately",
+          "Toggles between the pattern's stored key and concert C",
+        ],
+        a: 0,
+        why: "The pressed note transposes the whole pattern — the sequencer is an instrument you PLAY, walking one pattern through chord changes live. DIRECTION reshuffles it further: ORD as recorded, FW/BW ping-pong (the endpoints repeat!), RND rolls dice per step.",
+      },
+      {
+        id: "ms4", kind: "mc", zone: "arpseq", tags: ["idm"],
+        q: "Matriarch is synced to your M8's MIDI clock. What does the RATE knob do now?",
+        options: [
+          "Selects subdivisions of the external tempo — SHIFT adds triplets",
+          "Detunes against the clock for controlled drift effects",
+          "Nothing — the knob is locked out while synced",
+          "Scales swing amount from straight up to full shuffle",
+        ],
+        a: 0,
+        why: "Free-running, RATE is 20–280 BPM. Synced (MIDI, external clock, or TAP tempo), it becomes a subdivision selector — eighths to sixteenths to triplets with SHIFT held. One knob turn re-grids the arp against the beat: an instant fill move.",
+      },
+      {
+        id: "mh1", kind: "recall", zone: "filter", tags: [],
+        q: "Free recall: name all three FILTER MODE positions and what each routing actually does.",
+        ans: "HP/LP SERIES — VCF 1 becomes a high-pass feeding VCF 2's low-pass: a band-pass. LP/LP STEREO — two independent low-passes, VCF 1 → VCA 1 (left), VCF 2 → VCA 2 (right): a true-stereo path. HP/LP PARALLEL — high-pass and low-pass run side by side, summed to mono into both VCAs: the foundation of a notch filter.",
+        why: "SPACING only offsets VCF 1's cutoff — so in STEREO it detunes the left ear's filter against the right (instant width), and in PARALLEL it sets how wide the notch sits. One knob, three different meanings depending on the mode switch.",
+      },
+      {
+        id: "mh2", kind: "mc", hard: true, zone: "env", tags: ["ambient"],
+        q: "VCA MODE is on SPLIT. The left channel swells in slowly but the right snaps on instantly. Which ATTACK evens them out?",
+        options: [
+          "The FILTER envelope's — in SPLIT it drives VCA 1, the left channel",
+          "The AMPLITUDE envelope's — it keeps both VCAs in every mode",
+          "The LFO's rate — SPLIT reassigns modulation to the left side",
+          "Neither — SPLIT bypasses the envelopes and follows the gate",
+        ],
+        a: 0,
+        why: "The counterintuitive routing straight from the manual: SPLIT hands VCA 1/left to the FILTER envelope and VCA 2/right to the AMPLITUDE envelope. So the 'wrong' ADSR column shapes your left ear. Once you know it, you can compose stereo call-and-response with nothing but the two envelopes.",
+      },
+      {
+        id: "mh3", kind: "mc", hard: true, zone: "mod", tags: [],
+        q: "You want a FRESH random S/H value on every key press — not free-running. The manual's trick:",
+        options: [
+          "Gate ARP/SEQ GATE OUT into SYNC IN with the mod RATE at minimum",
+          "Patch S/H OUT back into its own input to freeze between notes",
+          "Hold SHIFT while playing so each key re-rolls the generator",
+          "Set the LFO to Staircase — it samples fresh noise per key",
+        ],
+        a: 0,
+        why: "SYNC IN resets the modulation oscillator to the start of its cycle — and the S/H samples noise at every cycle start. Gate the sync, floor the rate, and your keyboard becomes the dice-roller: one new random value per note, landing exactly with the attack. Aim it at cutoff for random filter stabs that never smear.",
+      },
+      {
+        id: "mh4", kind: "recall", zone: "arpseq", tags: ["idm"],
+        q: "Free recall: the three DIRECTION settings — and the FW/BW quirk that trips people up.",
+        ans: "ORD plays notes in the order entered. FW/BW plays the pattern forward then backward — and the endpoints repeat: the last note of the forward pass replays as the first note of the backward pass, and vice versa. RND plays steps in random order — including rests, ties, and ratchets, so patterns can go beautifully strange.",
+        why: "The endpoint doubling means a FW/BW phrase audibly 'leans' on its top and bottom notes. If a ping-pong arp feels like it stutters at the turnaround — that's not a bug, that's the documented behavior, and you can write patterns that exploit it.",
+      },
+      {
+        id: "mh5", kind: "mc", hard: true, zone: "mixer", tags: [],
+        q: "You patched Plaits into a MIXER oscillator input. In QUAD paraphonic mode it keeps cutting out mid-phrase. Why?",
+        options: [
+          "Paraphonic mix gates — external inputs mute per note allocation",
+          "The cable broke the mixer channel's normalled connection",
+          "Plaits' output is too quiet to open the mixer channel",
+          "The noise generator overrides external audio at high levels",
+        ],
+        a: 0,
+        why: "Buried performance note: mix gates live on oscillator channels 1–4, so in 2- and 4-note modes external sources are dynamically muted just as the oscillators would be. Escape hatch: route external audio through NOISE IN instead — it replaces the noise generator, the NOISE knob becomes its level, and it sits outside the voice allocation entirely.",
+      },
+    ],
+  },
+  {
+    id: "maths",
+    name: "Make Noise Maths",
+    maker: "Make Noise",
+    kind: "Module",
+    items: [
+      {
+        id: "loc-a-ch1", kind: "locate", zone: "ch1", tags: [],
+        q: "Tap where you'd set a slow RISE for a blooming envelope on channel 1.",
+        why: "Channel 1 owns the left side: RISE and FALL knobs stacked mid-panel, the LOG–EXP response knob below, CYCLE button and LED at the top corner. Channel 4 mirrors it all on the right.",
+      },
+      {
+        id: "loc-a-out", kind: "locate", zone: "out", tags: [],
+        q: "Tap where you'd grab the SUM of everything Maths is doing.",
+        why: "The bottom rows are the harvest: channel outs 1–4, then OR · SUM · INV beneath them, with EOR in the bottom-left corner and EOC bottom-right. Everything above funnels down to here.",
+      },
+      {
+        id: "loc-a-in", kind: "locate", zone: "in", tags: [],
+        q: "Tap where a sequencer's gate should land to fire channel 1's function.",
+        why: "Inputs run along the top: channel 1's SIGNAL and TRIG at top-left, channels 2/3 inputs mid-top, channel 4's at top-right. Top in, bottom out — Maths reads like water flowing downhill.",
+      },
+      {
+        id: "a1", kind: "mc", zone: null, tags: [],
+        q: "What are the roles of Maths' four channels?",
+        options: [
+          "1 & 4 generate functions; 2 & 3 attenuvert and offset",
+          "1 & 2 generate functions; 3 & 4 attenuvert and offset",
+          "All four are identical function generators with shared timing",
+          "1–3 are CV mixers; channel 4 is the master clock",
+        ],
+        a: 0,
+        why: "Channels 1 and 4 generate voltage functions (rise/fall shapes). Channels 2 and 3 scale, invert, and offset. Most 'Maths is confusing' moments come from forgetting which kind of channel you're touching.",
+      },
+      {
+        id: "a2", kind: "mc", zone: "ch2", tags: [],
+        q: "Channel 2's knob sits at 12 o'clock. Its output is…",
+        options: [
+          "Zero — attenuverters output nothing at their center position",
+          "Half the input signal at normal, positive polarity",
+          "The input at full strength, exactly as it entered",
+          "The input at full strength, but inverted in polarity",
+        ],
+        a: 0,
+        why: "The number-one Maths gotcha. Attenuverters pass nothing at noon, full-positive clockwise, full-negative counter-clockwise. 'Why is there no signal?' — check for knobs at 12 first, every time.",
+      },
+      {
+        id: "a3", kind: "mc", zone: "ch1", tags: [],
+        q: "The CYCLE button, when lit, makes a function channel…",
+        options: [
+          "Loop continuously — the function becomes an LFO",
+          "Fire once, then hold its peak until re-triggered",
+          "Jump straight to audio rate regardless of knob settings",
+          "Re-trigger only on each incoming clock at TRIG",
+        ],
+        a: 0,
+        why: "Cycle on = the function retriggers itself forever: an LFO with fully shapeable rise and fall. Cycle off = a one-shot AD envelope waiting for a trigger. Same circuit, two identities. (There's also a CYCLE jack — a gate can switch cycling on remotely.)",
+      },
+      {
+        id: "a4", kind: "mc", zone: "ch1", tags: [],
+        q: "The LOG–EXP response knob changes…",
+        options: [
+          "The function's curve, from logarithmic through linear to exponential",
+          "The function's total length, from milliseconds to minutes",
+          "The trigger threshold, from sensitive to gate-only",
+          "The output range, from ±5 volts up to ±10 volts",
+        ],
+        a: 0,
+        why: "Curve shape is feel: expo decays snap like plucks, log rises bloom like bowed swells, linear is even glide. Two envelopes with identical times but different curves are different instruments.",
+      },
+      {
+        id: "a5", kind: "mc", zone: "out", tags: [],
+        q: "EOR (bottom-left) and EOC (bottom-right) output…",
+        options: [
+          "Gates at End Of Rise and End Of Cycle — event triggers",
+          "Buffered copies of each channel's audio input signal",
+          "Inverted duplicates of channels 1 and 4's functions",
+          "Clock-divided pitch CV derived from the cycle rate",
+        ],
+        a: 0,
+        why: "These corners are how Maths sequences events: when channel 1 finishes rising (EOR) or channel 4 ends a cycle (EOC), a gate fires. Patch EOR into channel 4's trigger and functions start playing each other.",
+      },
+      {
+        id: "a6", kind: "mc", zone: "out", tags: [],
+        q: "What's the difference between the SUM and OR outputs?",
+        options: [
+          "SUM adds all channels; OR passes only the highest voltage",
+          "SUM averages the channels; OR adds them with clipping",
+          "SUM carries audio only; OR carries control voltages only",
+          "OR outputs SUM's signal with the polarity reversed",
+        ],
+        a: 0,
+        why: "SUM adds the four channels (with polarity from the attenuverters). OR is an analog maximum — whichever channel is highest wins. OR-ing two LFOs makes a third, stranger shape neither could make alone. INV hands you the SUM flipped.",
+      },
+      {
+        id: "a7", kind: "mc", zone: "in", tags: [],
+        q: "A gate into channel 1's SIGNAL input, with slow Rise and Fall set, produces…",
+        options: [
+          "An ASR — rises, sustains while the gate holds, falls on release",
+          "A full rise-and-fall shot regardless of the gate's length",
+          "Nothing — SIGNAL is AC-coupled and rejects gates",
+          "A square wave locked to the incoming gate's rate",
+        ],
+        a: 0,
+        why: "The SIGNAL input slews whatever enters. A gate becomes Attack-Sustain-Release; stepped CV becomes portamento; wiggled voltage becomes lag. Slew is Maths' deepest identity.",
+      },
+      {
+        id: "a8", kind: "mc", zone: "in", tags: [],
+        q: "The same gate into the TRIG input instead produces…",
+        options: [
+          "A complete rise-then-fall every time, whatever the gate length",
+          "A sustaining envelope held for the full gate duration",
+          "Nothing unless CYCLE is engaged on that channel",
+          "A slewed copy of the gate with rounded edges",
+        ],
+        a: 0,
+        why: "TRIG fires the full function no matter how short the pulse — a percussive AD hit. SIGNAL follows the gate; TRIG ignores its length. Choosing between those two jacks is choosing your articulation.",
+      },
+      {
+        id: "a9", kind: "mc", zone: "ch1", tags: [],
+        q: "Shrink Rise and Fall until the cycling gets very fast. Maths becomes…",
+        options: [
+          "An oscillator — the cycle reaches audio rate, curve shapes timbre",
+          "A noise source — cycling collapses into random voltage",
+          "Unstable — it mutes itself above roughly 200 Hz",
+          "A clock divider — fast cycles subdivide incoming triggers",
+        ],
+        a: 0,
+        why: "Cycle fast enough and an LFO is a VCO — the manual rates it from 25-minute cycles up to 1 kHz. It won't track a keyboard like your DPO, but as a drone or FM partner it's fully legitimate.",
+      },
+      {
+        id: "a10", kind: "mc", zone: "ch4", tags: ["ambient"],
+        q: "Patch channel 4's output into channel 1's Rise CV while both cycle. Result?",
+        options: [
+          "Cross-modulated quasi-chaos — organic motion that never repeats",
+          "Phase-locked LFOs running at a perfect fixed ratio",
+          "Both channels stall — the feedback loop cancels itself",
+          "Clean audio-rate FM with a stable carrier and modulator",
+        ],
+        a: 0,
+        why: "Self-patching is the Maths endgame: each function warps the other's timing, and the motion stops repeating. Send the SUM to a filter or Beads and the patch breathes on its own — the heart of generative ambient.",
+      },
+      {
+        id: "a11", kind: "mc", zone: "in", tags: ["ambient"],
+        q: "Marbles' stepped pitch → Maths SIGNAL in (slow slew) → Rings' V/OCT gives you…",
+        options: [
+          "Random melodies smeared into glissandi — gliding, not stepping",
+          "Quantized arpeggios locked hard to the incoming clock",
+          "Sample-and-hold steps sharpened into square transitions",
+          "Nothing — Rings' V/OCT rejects slewed control voltage",
+        ],
+        a: 0,
+        why: "Slew between random notes turns dice-rolls into a singer. Combination thinking: Marbles decides, Maths interprets, Rings speaks. The module in the middle changes the meaning of both neighbors.",
+      },
+      {
+        id: "a12", kind: "mc", zone: "out", tags: ["idm"],
+        q: "Modulate channel 4's Rise/Fall while its EOC clocks the DFAM's ADV/CLOCK input. The drums…",
+        options: [
+          "Drums that warp in tempo — accelerating, dragging, drunken",
+          "Drums locked tighter to the grid as the function shortens",
+          "Drums that stop advancing whenever the function inverts",
+          "Drums transposed in pitch as the clock rate changes",
+        ],
+        a: 0,
+        why: "EOC fires each time the function completes — so bending the function's length bends the clock itself. Elastic, humanized-to-broken drum timing is an IDM signature, and it's two cables away.",
+      },
+      {
+        id: "as1", kind: "mc", zone: "in", tags: ["idm"],
+        q: "Straight from the manual: a steady clock into channel 1's TRIG, with Rise set LONGER than the gap between pulses, turns Maths into…",
+        options: [
+          "A voltage-controlled clock divider — it ignores triggers mid-function",
+          "A clock multiplier — extra pulses fire during each rise",
+          "A random gate generator seeded by the incoming clock",
+          "A swing processor that delays every alternate pulse",
+        ],
+        a: 0,
+        why: "A function in progress ignores new triggers — so long Rise = only every Nth pulse gets through. Rise sets the divisor (and it's CV-able: a voltage-controlled divider). Fall sets the output clock's width — too wide and it sticks high. Same trick, musical translation: note division and flams.",
+      },
+      {
+        id: "as2", kind: "mc", zone: "in", tags: [],
+        q: "You need a trigger delayed by ~200ms (a flam, an echo hit). With one Maths channel you…",
+        options: [
+          "Gate into SIGNAL, Rise sets the delay, take the gate from EOR",
+          "Loop the gate through SUM twice for propagation delay",
+          "Gate into TRIG with Fall at maximum for a late echo",
+          "Use the OR output — it lags SUM by a fixed interval",
+        ],
+        a: 0,
+        why: "Rise is literally the delay: EOR fires only when the rise completes, so gate-in → slow rise → EOR-out is a delayed copy of your trigger. The manual calls it pulse delay. Fall then sets the derived gate's width. Delay + division = Maths is a rhythm computer wearing an envelope costume.",
+      },
+      {
+        id: "as4", kind: "mc", zone: "ch4", tags: ["ambient", "idm"],
+        q: "No sequencer powered on — can Maths be the master clock for the whole rack?",
+        options: [
+          "Yes — cycle channel 4 and take EOC; Rise + Fall set the tempo",
+          "Yes — but only via the dedicated CLOCK jack on the bus row",
+          "No — its gates are too short to clock other sequencers",
+          "Only at audio rate, where EOC pulses fast enough to count",
+        ],
+        a: 0,
+        why: "A cycling function's EOC fires once per loop — that IS a clock, with hands-on tempo (Rise+Fall) and shapeable feel. Send it to Rene, the DFAM, Marbles. Then modulate the function's length and the whole rack's sense of time goes elastic. Master clocks don't have to be squares.",
+      },
+      {
+        id: "lf-a-trig", kind: "locate", fine: true, zone: "trig1", tags: [],
+        q: "Precision: tap channel 1's TRIG input — the jack that fires a complete function no matter how short the pulse.",
+        why: "Top-left corner, the big labeled TRIG jack beside channel 1's SIGNAL input. TRIG = full rise-and-fall every pulse; SIGNAL = follow-the-gate. Two jacks, two articulations.",
+      },
+      {
+        id: "lf-a-sum", kind: "locate", fine: true, zone: "sum", tags: [],
+        q: "Precision: tap the SUM jack itself.",
+        why: "Bottom row, dead center — OR on its left, INV on its right. SUM mixes all four channels with the attenuverters' polarity. The three-jack row under the channel outs is the whole mixing bus.",
+      },
+      {
+        id: "lf-a-cyc", kind: "locate", fine: true, zone: "cycjack1", tags: ["ambient"],
+        q: "Precision: tap the jack where an external GATE can switch channel 1's cycling on remotely.",
+        why: "Left edge, bottom of the CV stack: below Rise CV, BOTH, and Fall CV sits the CYCLE jack — gate high = looping, gate low = one-shot. A sequencer deciding WHEN Maths self-cycles is arrangement-level control.",
+      },
+      {
+        id: "lf-a-resp", kind: "locate", fine: true, zone: "resp1", tags: [],
+        q: "Precision: tap channel 1's LOG–EXP response knob.",
+        why: "Below the Rise and Fall knobs, with that angular Make Noise LOG and EXP silkscreen flanking it. Full left = blooming log curves, full right = snapping exponential — the feel knob.",
+      },
+      {
+        id: "lf-a-eoc", kind: "locate", fine: true, zone: "eoc", tags: ["idm"],
+        q: "Precision: tap EOC — the gate that fires when channel 4 completes a cycle.",
+        why: "Bottom-right corner, mirroring EOR bottom-left. EOC is your clock output, your event chain, your drum trigger. If your finger knows this corner blind, half of Maths sequencing is muscle memory.",
+      },
+      {
+        id: "ah1", kind: "mc", hard: true, zone: "out", tags: ["ambient"],
+        q: "Two cycling LFOs: channel 1 normal, channel 4 inverted at its attenuverter. How do SUM and OR differ?",
+        options: [
+          "SUM dips where they cancel; OR ignores negatives and rides peaks",
+          "They match — both outputs always see the same four channels",
+          "OR averages the pair; SUM clips their overlap at zero volts",
+          "SUM stays positive-only; OR swings the full negative range",
+        ],
+        a: 0,
+        why: "OR is an analog maximum — negative excursions simply lose the vote, so it rides the peaks. SUM is honest arithmetic, cancellations and all. Rhythmic translation: OR of two gate streams is the union of their pulses; SUM of the same streams is a stepped staircase. Same jacks, different philosophies.",
+      },
+      {
+        id: "ah2", kind: "recall", zone: "in", tags: ["idm"],
+        q: "Free recall: the manual's clock-divider recipe — which input, which knob sets the divisor, which sets width, and the failure mode.",
+        ans: "Clock into channel 1 or 4's TRIG input. RISE sets the divisor — longer rise, bigger division, and it's CV-controllable. FALL sets the output pulse width at EOR/EOC. Failure mode: if the width exceeds the division time, the output just sticks high.",
+        why: "It divides because a function in progress ignores fresh triggers. That one behavior — 'busy means deaf' — is also your note-division and flam machine when you aim it at musical material instead of clocks.",
+      },
+      {
+        id: "ah3", kind: "mc", hard: true, zone: "ch1", tags: ["ambient"],
+        q: "How SLOW can a single Maths function officially go, end to end?",
+        options: [
+          "About 25 minutes end to end",
+          "About 25 seconds end to end",
+          "About 2.5 minutes end to end",
+          "About 4 hours end to end",
+        ],
+        a: 0,
+        why: "The spec is 25 minutes to 1 kHz — five orders of magnitude on the same two knobs. Practical use: one 25-minute function patched to Beads' density or QPAS cutoff is an entire ambient set's structure, evolving too slowly to hear moving but too surely to ignore.",
+      },
+      {
+        id: "ah4", kind: "mc", hard: true, zone: "ch2", tags: [],
+        q: "Nothing patched into channels 2 or 3 — what do their knobs output, and which channel is which?",
+        options: [
+          "Fixed offsets — ±10 V on channel 2, ±5 V on channel 3",
+          "Fixed offsets — ±5 V on channel 2, ±10 V on channel 3",
+          "Nothing — attenuverters require an input to produce output",
+          "Low-level noise scaled by the knob position on both",
+        ],
+        a: 0,
+        why: "Unpatched, an attenuverter's knob dials a constant voltage — instant transposition for a V/OCT line, bias for a filter, manual 'macro' control. The asymmetry is deliberate: ch 2's ±10V covers huge sweeps, ch 3's ±5V gives you finer resolution across a more musical range. Pick your channel to match your target.",
+      },
+      {
+        id: "ah5", kind: "recall", zone: "ch4", tags: ["ambient"],
+        q: "Free recall: your generative-chaos recipe — cross-patch two cycling functions so the motion never repeats, and name where you'd tap the result.",
+        ans: "Set channels 1 and 4 cycling. Patch channel 4's output into channel 1's Rise or Fall CV — and optionally channel 1's output back into channel 4's timing. Each function now warps the other's length, so the composite never repeats. Tap SUM for the blended voltage, the individual channel outs for related-but-different motion, or EOR/EOC for chaotic gates.",
+        why: "Cross-modulation is the difference between an LFO and a weather system. Ride the attenuverters on the feedback paths to sit anywhere between gentle drift and broken clock — that one gesture is most of a generative ambient performance.",
+      },
+    ],
+  },
+  {
+    id: "microcosm",
+    name: "Hologram Microcosm",
+    maker: "Hologram Electronics",
+    kind: "Pedal",
+    items: [
+      {
+        id: "loc-c-act", kind: "locate", zone: "knobs1", tags: [],
+        q: "Tap the knob row you'd reach for to make the effect busier and denser.",
+        why: "Top row: ACTIVITY · SHAPE · FILTER · MIX. Activity is the 'how much is happening' macro. The gray print under each knob is its shift-function: Shape hides Mod Freq, Filter hides Resonance, Mix hides Effect Volume.",
+      },
+      {
+        id: "loc-c-tap", kind: "locate", zone: "foot", tags: ["idm"],
+        q: "Tap where your foot goes to lock the pedal to the band's tempo.",
+        why: "Bottom row: the left footswitch is TAP (and looper REC/PLAY/DUB), center is bypass, right is HOLD. Tempo is a performance control on this pedal — you set it standing up, mid-song.",
+      },
+      {
+        id: "c1", kind: "mc", zone: "preset", tags: [],
+        q: "The Microcosm's effects are organized into which four families?",
+        options: [
+          "Micro Loop, Granules, Glitch, Multidelay",
+          "Reverb, Delay, Granular, Looper",
+          "Haze, Tunnel, Mosaic, Warp",
+          "Texture, Pattern, Freeze, Echo",
+        ],
+        a: 0,
+        why: "Eleven effects across four families, four presets (A–D) each — Micro Loop: Mosaic/Seq/Glide, Granules: Haze/Tunnel/Strum, Glitch: Blocks/Interrupt/Arp, Multidelay: Pattern/Warp. The family tells you what a preset will do before you hear it: loop, granulate, chop, or echo.",
+      },
+      {
+        id: "c2", kind: "mc", zone: "knobs1", tags: [],
+        q: "The ACTIVITY knob controls…",
+        options: [
+          "Density and complexity of the effect — meaning shifts per preset",
+          "Input sensitivity — how hard your signal drives the engine",
+          "Pattern length — from single grains to full-bar phrases",
+          "Envelope speed — how quickly each fragment fades in",
+        ],
+        a: 0,
+        why: "Activity is the 'how much is happening' macro: clockwise adds complexity and variety. It works in tandem with REPEATS — Activity sets how much each preset does, Repeats sets how long it goes on. First knobs to reach for when a preset feels too busy or too subtle.",
+      },
+      {
+        id: "c3", kind: "mc", zone: "knobs1", tags: ["ambient"],
+        q: "The FILTER knob applies…",
+        options: [
+          "A low-pass on the effect signal — darkening grains and repeats",
+          "A high-pass on the dry path — thinning your source signal",
+          "A band-pass sweep tied to the modulation section",
+          "Bit-depth reduction from clean down to crunchy",
+        ],
+        a: 0,
+        why: "Darkening the wet signal is how you seat an effect behind the source instead of on top of it. Bright grains grab attention; filtered grains become atmosphere. Its shift-function is Resonance — a peak at the cutoff for extra focus.",
+      },
+      {
+        id: "c4", kind: "mc", zone: "knobs2", tags: [],
+        q: "The SPACE knob…",
+        options: [
+          "Reverb and delay mixed onto the effect — full clockwise is 100% wet",
+          "Stereo width, from mono up to an exaggerated wide field",
+          "Pre-delay on the dry path before the effect engine",
+          "A pitch-shimmer layer added above the wet signal",
+        ],
+        a: 0,
+        why: "Space is the glue stage: reverberation and delay dissolve the edges of grains and glitches into one atmosphere. Its shift-function sets Reverb Time — so you often don't need another reverb after the Microcosm unless you want Rooms doing something bigger.",
+      },
+      {
+        id: "c5", kind: "mc", zone: "mode", tags: ["idm"],
+        q: "To lock the Microcosm's rhythmic subdivisions to your OP-Z or M8 groove, you…",
+        options: [
+          "Sync via tap tempo or MIDI clock — TIME then picks subdivisions",
+          "Match TIME by ear against the groove and lock it with SHIFT",
+          "Set ACTIVITY to zero so the pattern follows the input rhythm",
+          "Use the looper's quantize — it clocks the whole pedal",
+        ],
+        a: 0,
+        why: "The SELECT button toggles the TIME knob between Subdivision and Global Tempo modes. Clocked to the sequencer, the glitch and delay families' chops become part of the beat — unclocked they float free, which suits ambient more than jungle.",
+      },
+      {
+        id: "c6", kind: "mc", zone: "knobs2", tags: [],
+        q: "The REPEATS knob governs…",
+        options: [
+          "Effect duration and persistence — how long material carries on",
+          "The count of parallel grain voices, from one to eight",
+          "Looper record length, from two seconds up to sixty",
+          "The stereo ping-pong rate of the delay families",
+        ],
+        a: 0,
+        why: "Repeats is lifespan, working in tandem with Activity. Low: gestures decay politely. High: material accumulates toward self-sustaining wash — ride it live like a mixer fader. Its shift-function sets Mod Depth.",
+      },
+      {
+        id: "c7", kind: "mc", zone: "looper", tags: ["ambient"],
+        q: "The built-in phrase looper offers…",
+        options: [
+          "60 seconds, with reverse, speed change, and pre/post-FX routing",
+          "30 seconds, forward-only, always placed after the effects",
+          "60 seconds, four independent tracks with separate levels",
+          "Unlimited length, but cleared whenever presets change",
+        ],
+        a: 0,
+        why: "A minute of loop with reverse, shift+Time speed mangling, and a PRE-FX mode that routes the loop through the effects — a Frippertronics station. Layer clarinet or modular phrases, flip them backwards, granulate the result.",
+      },
+      {
+        id: "c8", kind: "mc", zone: "knobs1", tags: ["jazz"],
+        q: "Clarinet (ribbon mic → clean preamp) into a Granules preset — MIX ~40%, FILTER dark, SPACE high — yields…",
+        options: [
+          "The dry phrase up front with a granular halo blooming behind",
+          "A fully wet, synthetic replacement of the clarinet's tone",
+          "Runaway feedback as the grains re-enter the ribbon mic",
+          "Almost no effect — acoustic sources barely excite Granules",
+        ],
+        a: 0,
+        why: "Parallel thinking: your articulation stays legible while grains shadow it. Ribbon care: they want lots of clean gain, and vintage-style ribbons can be damaged by phantom power — keep +48V off.",
+      },
+      {
+        id: "c9", kind: "mc", zone: "knobs1", tags: ["jazz"],
+        q: "For jazz settings, why keep MIX below roughly half?",
+        options: [
+          "It preserves articulation — the effect accompanies, not replaces",
+          "Higher settings overload the pedal's input stage audibly",
+          "The looper disengages whenever MIX passes the halfway point",
+          "Above half, the modulation section detunes acoustic sources",
+        ],
+        a: 0,
+        why: "In improvised music the effect is a second musician, not a costume. Fully clockwise is 100% effected signal; below ~50% wet, dynamics and tonguing survive and the Microcosm answers your phrases instead of erasing them.",
+      },
+      {
+        id: "c10", kind: "mc", zone: "foot", tags: ["ambient", "jazz"],
+        q: "The right footswitch, HOLD, does what?",
+        options: [
+          "Freezes a recent slice of playing into a continuous cycle",
+          "Bypasses the pedal while held, for dry-signal checks",
+          "Punches the looper into overdub for as long as it's held",
+          "Latches the current preset against encoder changes",
+        ],
+        a: 0,
+        why: "HOLD grabs a moment you just played and sustains it — a drone floor under your next phrase, no looper setup required. For clarinet: land a rich long tone, stamp HOLD, and improvise over yourself. (Hold it down to stop/erase loop playback.)",
+      },
+      {
+        id: "cs1", kind: "mc", zone: "knobs2", tags: ["idm"],
+        q: "In SUBDIV mode, the TIME knob's ring runs 1/4 → 1/2 → up to 8X. That means…",
+        options: [
+          "Pattern speed from quarter-time up to eight-times the tempo",
+          "Reverb decay from a quarter-second up to eight seconds",
+          "Preset morphing across eight neighboring variations",
+          "Looper playback speed from quarter up to eight-times",
+        ],
+        a: 0,
+        why: "One tempo, many grids: tap the tempo once, then ride TIME to re-grid the effect from half-time haze to double-time stutter mid-phrase. In TEMPO mode the same knob sweeps global BPM instead — smooth accelerandos, with subdivision pinned to quarters.",
+      },
+      {
+        id: "cs2", kind: "mc", zone: "looper", tags: ["idm", "jazz"],
+        q: "The looper's QUANTIZE mode…",
+        options: [
+          "Trims the loop to the nearest beat so loop and effects lock",
+          "Pitch-corrects the loop to the nearest semitone on capture",
+          "Snaps every knob to stepped values while a loop plays",
+          "Limits loops to whole bars of exactly four beats",
+        ],
+        a: 0,
+        why: "Quantize makes the looper a sequencer citizen: your captured phrase gets trimmed to the beat grid, so glitch chops and delay taps land ON it, not against it. You can still change subdivisions freely while a quantized loop runs. Unquantized remains right for rubato clarinet.",
+      },
+      {
+        id: "cs3", kind: "mc", zone: "preset", tags: ["idm"],
+        q: "Which presets make the Microcosm itself act like a sequencer of your playing?",
+        options: [
+          "Glitch — Arp fires sequenced runs; Blocks triggers on your audio",
+          "Multidelay — Pattern re-orders taps into melodic sequences",
+          "Micro Loop — Glide re-pitches loops along a stored scale",
+          "Granules — Strum quantizes grains to the global tempo",
+        ],
+        a: 0,
+        why: "ARP literally 'rearranges your playing and adds bursts of sequenced runs of recent notes' — the pedal composes with your last phrase. Feed it sparse clarinet lines or a Matriarch arp and it answers with patterns you didn't play. Sequencing isn't only CV and MIDI.",
+      },
+      {
+        id: "lf-c-time", kind: "locate", fine: true, zone: "time", tags: [],
+        q: "Precision: tap the TIME knob — the one with the subdivision ring.",
+        why: "Bottom-left of the knob field, the big one with 1/4–8X printed around it and the SUBDIV/TEMPO lights beneath. Its size on the panel matches its importance: it's the rhythm brain.",
+      },
+      {
+        id: "lf-c-quant", kind: "locate", fine: true, zone: "quantize", tags: ["idm"],
+        q: "Precision: tap QUANTIZE — the looper's beat-lock button.",
+        why: "In the Phrase Looper cluster, right column under BURST. Small button, big consequence: it decides whether your loop is a free-floating phrase or the rhythmic foundation everything else grids to.",
+      },
+      {
+        id: "lf-c-hold", kind: "locate", fine: true, zone: "holdf", tags: ["ambient", "jazz"],
+        q: "Precision: tap the HOLD footswitch.",
+        why: "Far right of the footswitch row — STOP/ERASE printed under it. Right foot = freeze. Center = bypass. Left = tap/rec. Three switches, three reflexes worth training before a gig.",
+      },
+      {
+        id: "chh1", kind: "mc", hard: true, zone: "looper", tags: ["idm", "jazz"],
+        q: "A QUANTIZED loop is running under your set. Which move is safe mid-song, per the manual?",
+        options: [
+          "SUBDIV changes are safe; a global tempo change desyncs the loop",
+          "Tempo changes are safe; subdivision is what locks to the loop",
+          "Neither — every timing control freezes while a loop plays",
+          "Both — quantize re-conforms the loop after any timing change",
+        ],
+        a: 0,
+        why: "Subdivision changes re-grid the effects against a loop that keeps its length — safe, and a great arrangement move. A global tempo change pulls the grid out from under audio that's already recorded. Set logic: lock the tempo BEFORE you capture the foundation loop, then treat SUBDIV as your live variable.",
+      },
+      {
+        id: "chh2", kind: "recall", zone: "preset", tags: [],
+        q: "Free recall: all eleven effects, by family.",
+        ans: "Micro Loop: Mosaic, Seq, Glide. Granules: Haze, Tunnel, Strum. Glitch: Blocks, Interrupt, Arp. Multidelay: Pattern, Warp. Plus the User bank for your saved presets.",
+        why: "Naming them cold is the difference between scrolling the encoder hoping, and going straight to the sound you're hearing in your head. Four families, and the family alone predicts the behavior: loop it, granulate it, chop it, or echo it.",
+      },
+      {
+        id: "chh3", kind: "mc", hard: true, zone: "mode", tags: [],
+        q: "Mid-song you need the effect's master volume — a gray-label secondary function. The mechanic:",
+        options: [
+          "Hold SELECT — it becomes SHIFT — and turn the target knob",
+          "Double-tap the knob quickly, then turn within two seconds",
+          "Press and hold the preset encoder while turning the knob",
+          "Hold the center footswitch and turn — bypass unlocks them",
+        ],
+        a: 0,
+        why: "One held button turns the entire knob field into a second panel: Mod Freq under Shape, Resonance under Filter, Effect Volume under Mix, Mod Depth under Repeats, Reverb Time under Space, Fade Time under Loop Level — and Shift+Time sets looper playback speed. Twelve controls hiding under eight knobs.",
+      },
+    ],
+  },
+  {
+    id: "mother32",
+    name: "Moog Mother-32",
+    maker: "Moog",
+    kind: "Semi-modular",
+    items: [
+      {
+        id: "loc-t-bay", kind: "locate", zone: "bay", tags: [],
+        q: "Tap where the Mother-32 stops being a mono synth and becomes a modular citizen.",
+        why: "The right-hand block: 32 points, 18 inputs and 14 outputs — the boxed labels are the outputs. Every internal signal worth having is exposed here.",
+      },
+      {
+        id: "loc-t-seq", kind: "locate", zone: "seq", tags: ["idm"],
+        q: "Tap where patterns are built, muted, and transposed.",
+        why: "The bottom strip: step buttons 1–8 with group selectors up to 32, KB and STEP mode arrows, and the SHIFT combos that unlock everything else.",
+      },
+      {
+        id: "loc-t-mix", kind: "locate", zone: "mix", tags: [],
+        q: "Tap the knob that blends the oscillator against noise — or an external signal.",
+        why: "MIX is a crossfader, not a pair of levels: VCO one way, NOISE/EXT the other. And noise is normalled to the EXT AUDIO jack — plug anything in and it takes noise's seat.",
+      },
+      {
+        id: "lf-t-assign", kind: "locate", fine: true, zone: "assignO", tags: [],
+        q: "Precision: tap ASSIGN — the output that can be twelve different things.",
+        why: "Row six, far right. Setup mode reprograms it: clock, clock÷2, clock÷4, accent pulses, a fresh random voltage every step, a step-1 trigger, MIDI velocity and more. One jack, a dozen jobs.",
+      },
+      {
+        id: "lf-t-noise", kind: "locate", fine: true, zone: "noiseO", tags: [],
+        q: "Precision: tap the NOISE output.",
+        why: "Row two, far left — a boxed (output) label. White noise for percussion, S&H food for Maths, or wind under a drone. Its twin lives inside the MIX knob's normalled path.",
+      },
+      {
+        id: "t1", kind: "mc", zone: "osc", tags: [],
+        q: "The VCO WAVE switch offers which two shapes — and which one does PULSE WIDTH affect?",
+        options: [
+          "Saw and pulse — PULSE WIDTH shapes only the pulse wave",
+          "Saw and triangle — PULSE WIDTH morphs between the two",
+          "Square and sine — PULSE WIDTH detunes the sine slightly",
+          "Saw and pulse — PULSE WIDTH thins both waves equally",
+        ],
+        a: 0,
+        why: "One oscillator, two personalities: buzzy full-spectrum saw, or a pulse whose width you can sweep — by hand or via the VCO MOD path with DEST on PULSE WIDTH — for that hollow, moving PWM thickness.",
+      },
+      {
+        id: "t2", kind: "mc", zone: "mix", tags: [],
+        q: "Plug Plaits into EXT AUDIO. What happens to the MIX knob's noise side?",
+        options: [
+          "Noise is replaced — MIX now crossfades VCO against Plaits",
+          "Plaits blends with the noise at a fixed internal ratio",
+          "Nothing until the VCO MOD SOURCE switch is set to EXT",
+          "The VCO side of the crossfade mutes to make headroom",
+        ],
+        a: 0,
+        why: "White noise is normalled into EXT AUDIO; a cable takes its seat. Suddenly the Mother-32 is a Moog ladder-filter processor for anything you own — the MIX knob rides your source against the internal VCO.",
+      },
+      {
+        id: "t3", kind: "mc", zone: "filter", tags: [],
+        q: "The 'PLAY THE FILTER' trick works because the ladder filter…",
+        options: [
+          "Self-oscillates at high resonance — KB into CUTOFF makes it track",
+          "Contains a dedicated sine oscillator behind the cutoff knob",
+          "Rings only in HI PASS mode, where feedback is stronger",
+          "Tracks the keyboard by default, no patching required",
+        ],
+        a: 0,
+        why: "Classic Moog move, and the manual ships it as a preset: crank RESONANCE, feed CUTOFF the keyboard CV from the patchbay, and the filter is a playable sine voice. The VCF MODE switch flips the whole character between LOW PASS and HI PASS.",
+      },
+      {
+        id: "t4", kind: "mc", zone: "env", tags: [],
+        q: "SUSTAIN switch OFF turns the envelope into…",
+        options: [
+          "A percussive AD shape that ignores how long you hold the gate",
+          "A drone — the envelope never closes once triggered",
+          "A looping envelope that retriggers at the LFO's rate",
+          "A reversed envelope — decay first, then the attack",
+        ],
+        a: 0,
+        why: "OFF = pluck machine: every note gets the same AD shape regardless of gate length. ON = the envelope holds at full while the gate is high, and DECAY becomes your release. One switch, two articulations — the Maths SIGNAL/TRIG choice in switch form.",
+      },
+      {
+        id: "t5", kind: "mc", zone: "seq", tags: ["idm"],
+        q: "The Mother-32 sequencer stores…",
+        options: [
+          "64 patterns across 8 banks, each up to 32 steps",
+          "32 patterns across 4 banks, each up to 64 steps",
+          "12 patterns of 256 steps with four-note chords per step",
+          "8 patterns of 16 steps, cleared whenever power is lost",
+        ],
+        a: 0,
+        why: "Sixty-four slots is a whole live set. KB mode (SHIFT+KB) plays, records, and transposes; STEP mode (SHIFT+STEP) enables, mutes, and edits steps — even while the pattern runs.",
+      },
+      {
+        id: "t6", kind: "mc", zone: "seq", tags: ["idm"],
+        q: "Marking a step with ACCENT does what, exactly?",
+        options: [
+          "Routes a fixed boost to VCF and VCA together — louder and brighter",
+          "Raises only the VCA level by an adjustable panel amount",
+          "Transposes the step up an octave for extra emphasis",
+          "Doubles the gate length so accented notes ring longer",
+        ],
+        a: 0,
+        why: "Accent is wired to filter and amp together at a fixed level — the classic acid 'bark.' Combined with per-step GLIDE and RATCHET (1–4 repeats), three buttons hold most of the groove vocabulary.",
+      },
+      {
+        id: "t7", kind: "mc", zone: "lfo", tags: ["idm"],
+        q: "The TEMPO knob's three lives:",
+        options: [
+          "Tempo · per-step gate length · swing amount with SHIFT held",
+          "Tempo · master tune · MIDI clock divisor with SHIFT held",
+          "Tempo · pattern length · ratchet count with SHIFT held",
+          "Tempo only — the other functions live in Setup mode",
+        ],
+        a: 0,
+        why: "One knob: how fast, how long each note holds within its step, and how far the offbeats lean (SHIFT+rotate, 50% = straight). Gate length per step is half of what makes a bassline talk.",
+      },
+      {
+        id: "t8", kind: "mc", zone: "bay", tags: [],
+        q: "You want a fresh random voltage on every sequencer step, from the panel, no extra modules. The move:",
+        options: [
+          "Setup mode: ASSIGN → STEP RANDOM, a fresh ±5 V per step",
+          "Patch NOISE OUT into GATE IN so pulses sample the noise",
+          "Patch LFO SQ into MULT and take the divided copies",
+          "Hold SHIFT + RESET — the sequencer emits random CV",
+        ],
+        a: 0,
+        why: "The assignable jack's hidden gem: a new bipolar random value each step, in perfect time. Send it to VCF CUTOFF for stepped filter dice, or out to the rack. Clock, ÷2, ÷4, accent, step-1 trigger and the MIDI CV sources live in the same menu.",
+      },
+      {
+        id: "t9", kind: "mc", zone: "env", tags: ["ambient"],
+        q: "VC MIX with two signals at MIX 1 and MIX 2, plus a slow LFO into VC MIX CTRL, gives you…",
+        options: [
+          "A voltage-controlled crossfade — the LFO morphs between sources",
+          "A ring modulator — the two inputs multiply into sidebands",
+          "A stereo spread — MIX 1 left, MIX 2 right at the output",
+          "A clock-synced switch that alternates sources per step",
+        ],
+        a: 0,
+        why: "An automated hand on a blend knob: two textures, one voltage deciding who speaks. Crossfade two drones, two modulators, or dry-vs-processed — it's a composition tool hiding in the corner of the panel.",
+      },
+      {
+        id: "t10", kind: "mc", zone: "seq", tags: [],
+        q: "KB mode vs STEP mode — the split:",
+        options: [
+          "KB plays, records, transposes; STEP enables, mutes, edits steps",
+          "KB handles MIDI input; STEP handles the CV patchbay",
+          "KB is live-only; STEP works only with playback stopped",
+          "KB writes pitch; STEP writes accent, glide, and ratchet",
+        ],
+        a: 0,
+        why: "SHIFT+KB and SHIFT+STEP, switchable any time. The performance insight: STEP mode's live mute/unmute of steps is an arrangement tool — thin the pattern for a breakdown, refill it for the drop.",
+      },
+      {
+        id: "th1", kind: "mc", hard: true, zone: "glide", tags: [],
+        q: "Per-step glide: which half of it is actually per-step?",
+        options: [
+          "On/off is per step; the glide RATE itself is global",
+          "Both the on/off and the rate are stored per step",
+          "Rate is per step; the on/off switch is a global toggle",
+          "Neither — glide always applies to every step equally",
+        ],
+        a: 0,
+        why: "The documented trap: rotate GLIDE clockwise while editing a step and that step slides (LED 5 confirms); fully CCW turns it off. But every gliding step shares the one panel rate. Write 303-style lines accordingly — choose WHICH notes slide, then set one speed for all of them.",
+      },
+      {
+        id: "tr1", kind: "recall", zone: "bay", tags: ["idm"],
+        q: "Free recall: the ASSIGN output sources you'd actually reach for, live.",
+        ans: "CLOCK (default, one pulse per step) · CLOCK÷2 and CLOCK÷4 · ACCENT (pulse on accented steps only) · STEP RANDOM (fresh ±5V each step) · STEP 1 TRIGGER (downbeat pulse) — plus MIDI velocity, aftertouch, and pitch-bend as CV.",
+        why: "One reprogrammable jack is the Mother-32's whole 'rig conductor' story: it clocks the DFAM, accents Maths, randomizes a filter, or marks bar one for a reset — you just have to remember it's there and what it's currently set to.",
+      },
+    ],
+  },
+  {
+    id: "dfam",
+    name: "Moog DFAM",
+    maker: "Moog",
+    kind: "Semi-modular",
+    items: [
+      {
+        id: "loc-d-vel", kind: "locate", zone: "velrow", tags: ["idm"],
+        q: "Tap the row that decides each step's volume, punch, AND decay feel.",
+        why: "The bottom knob row. Velocity feeds the VCA's amplitude and the VCA envelope's decay time — so it's not just 'how loud' but 'how long and how hard.' This row IS the groove.",
+      },
+      {
+        id: "loc-d-pitch", kind: "locate", zone: "pitchrow", tags: [],
+        q: "Tap the row that tunes each of the eight steps.",
+        why: "The upper knob row — huge range per knob, routed to the oscillators by the SEQ PITCH MOD switch. Tiny moves are musical; big moves are percussion design.",
+      },
+      {
+        id: "lf-d-adv", kind: "locate", fine: true, zone: "advclock", tags: ["idm"],
+        q: "Precision: tap ADV/CLOCK — where an external pulse marches the sequencer forward.",
+        why: "Patchbay row seven, right column. One step per pulse, no questions asked. The manual name-drops the Mother-32 as the clock source; Maths bending that clock is the Elastic Engine patch.",
+      },
+      {
+        id: "lf-d-pitchout", kind: "locate", fine: true, zone: "pitchO", tags: [],
+        q: "Precision: tap the PITCH output — the row's CV, offered to the outside world.",
+        why: "Bottom-right corner of the bay, next to TRIGGER and VELOCITY outs. The eight pitch knobs are a CV sequencer for the whole rack, not just for the DFAM's own oscillators.",
+      },
+      {
+        id: "d1", kind: "mc", zone: "pitchmods", tags: [],
+        q: "Flip HARD SYNC to ON and sweep VCO 2 FREQUENCY. You hear…",
+        options: [
+          "Timbre morphs while VCO 2's pitch stays chained to VCO 1",
+          "The oscillators drift apart faster as the knob moves",
+          "VCO 2 mutes — sync gates it off below the master",
+          "A slow phaser sweep as the two waves beat against sync",
+        ],
+        a: 0,
+        why: "Same physics as the Matriarch: the synced oscillator resets with every master cycle, so its frequency knob sculpts waveshape instead of pitch. Same trap, too — tune VCO 2 below VCO 1 and it can't finish a cycle: little to no sound.",
+      },
+      {
+        id: "d2", kind: "mc", zone: "pitchmods", tags: [],
+        q: "SEQ PITCH MOD has three positions. What does VCO 2 (only) unlock?",
+        options: [
+          "The pitch row plays VCO 2 while VCO 1 holds its tuning",
+          "The sequence reverses direction on oscillator 2 only",
+          "VCO 2 doubles the row's pitches an octave higher",
+          "VCO 1 mutes so the melody line stands alone",
+        ],
+        a: 0,
+        why: "VCO 1&2 = both oscillators follow the row. OFF = the row lets go of the oscillators entirely. VCO 2 = the split-brain setting: a stable fundamental under a sequenced harmony line. Percussion synth, secretly a duophonic composer.",
+      },
+      {
+        id: "d3", kind: "mc", zone: "vca", tags: [],
+        q: "The VCA EG switch: FAST vs SLOW is precisely…",
+        options: [
+          "1 ms versus 100 ms attack time on the VCA envelope",
+          "Two decay curves — exponential fast, linear slow",
+          "1 ms versus 10 ms attack across all three envelopes",
+          "Snappy versus soft resonance behavior in the filter",
+        ],
+        a: 0,
+        why: "Exact numbers from the manual — and 1 ms is the same attack the VCO and VCF envelopes always use. The documented bonus: SLOW on a sequenced bass subtly fakes glide. One switch moves the DFAM between drum machine and melodic voice.",
+      },
+      {
+        id: "d4", kind: "mc", zone: "velrow", tags: ["idm"],
+        q: "Turning a step's VELOCITY knob down does what, beyond volume?",
+        options: [
+          "It also shortens the VCA envelope's decay — tighter, not just softer",
+          "Nothing further — velocity maps purely to loudness",
+          "It detunes that step downward in proportion to the level",
+          "It closes the filter for that step by a fixed amount",
+        ],
+        a: 0,
+        why: "Velocity feeds both the VCA's amplitude and the VCA EG's decay time. That coupling is why the row shapes 'rhythm and feel,' in the manual's own words — ghost notes come out short AND quiet, accents long AND loud, like a real drummer's hand.",
+      },
+      {
+        id: "d5", kind: "mc", zone: "transport", tags: [],
+        q: "Sequencer stopped. ADVANCE vs TRIGGER:",
+        options: [
+          "ADVANCE steps silently; TRIGGER fires the current step's sound",
+          "ADVANCE fires the step it lands on; TRIGGER is silent",
+          "Both fire their steps — ADVANCE just moves first",
+          "ADVANCE erases the current step; TRIGGER re-records it",
+        ],
+        a: 0,
+        why: "The sound-design loop: ADVANCE to the step you want, dial its pitch and velocity, TRIGGER to audition, repeat. Eight steps tuned in a minute without the pattern ever running.",
+      },
+      {
+        id: "d6", kind: "mc", zone: "filter", tags: [],
+        q: "VCF EG AMOUNT turned counter-clockwise from center does…",
+        options: [
+          "A negative envelope — the filter ducks on each hit",
+          "Nothing — the knob's range begins at its center detent",
+          "An inverted audio phase through the filter stage",
+          "A slower decay applied only to accented steps",
+        ],
+        a: 0,
+        why: "The (−)/(+) markings mean bipolar: positive = the classic opening sweep, negative = a darkening bite that swallows the attack. The VCO EG AMOUNTs are bipolar too — downward pitch drops are how kicks get made.",
+      },
+      {
+        id: "d7", kind: "mc", zone: "mixer", tags: [],
+        q: "The NOISE/EXT LEVEL knob controls…",
+        options: [
+          "White noise in the mix — or an external source once patched",
+          "A noise gate threshold on the final output stage",
+          "The filter's self-noise level at high resonance",
+          "Random timing jitter applied to the sequencer clock",
+        ],
+        a: 0,
+        why: "Same Moog normalling pattern as the Mother-32: noise holds the seat until a cable claims it. Snares and hats live on this knob — or route the Matriarch in and the DFAM's envelopes chop IT per step.",
+      },
+      {
+        id: "d8", kind: "mc", zone: "transport", tags: ["ambient"],
+        q: "Tempo way down, VCA EG on SLOW, long VCA decay, gentle pitch row: the DFAM is now…",
+        options: [
+          "A melodic eight-note pattern instrument — mallets, bells, pulses",
+          "Unstable — the envelopes need fast settings to close",
+          "A drone box — the sequencer disengages at slow tempos",
+          "A sample-and-hold voice clocked by its own trigger row",
+        ],
+        a: 0,
+        why: "Nothing about the architecture says 'drums' except the presets you imagine. Two oscillators, a ladder filter, three envelopes, and an eight-step brain make a gorgeous slow arpeggiator — the ambient quest hiding inside the percussion box.",
+      },
+      {
+        id: "dh1", kind: "mc", hard: true, zone: "bay", tags: ["idm"],
+        q: "SEQ PITCH MOD set to OFF. The pitch row is now useless — true or what?",
+        options: [
+          "False — PITCH OUT still carries the row's stepped CV",
+          "True — OFF disconnects the row everywhere including the jack",
+          "False — but only VELOCITY OUT stays live, not PITCH",
+          "True unless an external clock is driving ADV/CLOCK",
+        ],
+        a: 0,
+        why: "The manual's own calibration note relies on this: OFF (or VCO 2) decouples the row from VCO 1 for clean external control. Flip it around and the row becomes pure output — PITCH, VELOCITY, and TRIGGER jacks turn the DFAM into a knob-per-step sequencer for Rings, the Matriarch, anything.",
+      },
+      {
+        id: "dr1", kind: "recall", zone: "filter", tags: [],
+        q: "Free recall: the DFAM's three envelopes — what each DECAY knob shapes, and the attack rule.",
+        ans: "VCO EG → pitch sweep (depth set per-oscillator by the bipolar EG AMOUNT knobs, time by VCO DECAY). VCF EG → brightness contour (bipolar VCF EG AMOUNT, time by VCF DECAY). VCA EG → loudness (VCA DECAY, also scaled per step by velocity). Attacks are all fixed at 1 ms — except the VCA EG's switchable 100 ms SLOW mode.",
+        why: "Three decays is the whole percussion voice: pitch-drop length is the 'knock,' filter decay is the 'snap,' amp decay is the 'ring.' Once those map to your hands, you can dial a kick, a tom, or a zap in seconds without hunting.",
+      },
+    ],
+  },
+  {
+    id: "subh",
+    name: "Moog Subharmonicon",
+    maker: "Moog",
+    kind: "Semi-modular",
+    items: [
+      {
+        id: "loc-sh-rhythm", kind: "locate", zone: "rhythm", tags: ["ambient"],
+        q: "Tap where the polyrhythms are born.",
+        why: "The POLYRHYTHM section: four rhythm generators, each dividing the master clock by 1–16, each assignable to Sequencer 1, Sequencer 2, or both via the buttons beneath. This little block is the Rhythmicon's ghost.",
+      },
+      {
+        id: "loc-sh-quant", kind: "locate", zone: "oscs", tags: [],
+        q: "Tap the section holding the button that can retune the whole instrument into just intonation.",
+        why: "QUANTIZE sits mid-panel among the oscillators: 12-ET · 8-ET · 12-JI · 8-JI. The JI modes tune scale steps to pure integer ratios — the same math the subharmonics already speak.",
+      },
+      {
+        id: "lf-sh-clk", kind: "locate", fine: true, zone: "sseq1clk", tags: ["idm"],
+        q: "Precision: tap SEQ 1 CLK — the pulse that fires whenever sequencer 1 advances.",
+        why: "Patchbay row seven. Because a sequencer here can be advanced by multiple rhythm generators at once, this jack emits the polyrhythm itself — a clock no ordinary divider could produce. Send it to the DFAM or Maths.",
+      },
+      {
+        id: "sh1", kind: "mc", zone: "oscs", tags: [],
+        q: "Each SUB FREQ knob tunes its subharmonic oscillator by…",
+        options: [
+          "Dividing the parent VCO's frequency by an integer, 1 to 16",
+          "Multiplying the parent VCO's frequency by an integer harmonic",
+          "Detuning in equal-tempered semitones below the parent",
+          "Selecting fixed chord tones from the quantizer's scale",
+        ],
+        a: 0,
+        why: "Subharmonics are the undertone series: VCO÷2 is an octave down, ÷3 a twelfth below, ÷4 two octaves. Because the subs are locked integer divisions of their parent, chords built from them are automatically, physically in tune with it.",
+      },
+      {
+        id: "sh2", kind: "mc", zone: "oscs", tags: ["ambient"],
+        q: "Why do the JI (just intonation) quantize modes suit this instrument so unusually well?",
+        options: [
+          "JI uses the same integer ratios the subharmonic dividers already do",
+          "JI runs the rhythm generators at mathematically exact divisions",
+          "JI widens the SEQ OCT range for bigger melodic leaps",
+          "It doesn't — ET keeps the subs from drifting over time",
+        ],
+        a: 0,
+        why: "The subs are ratios by construction; 12-ET's tempered intervals beat gently against them. Flip to 12-JI or 8-JI and the sequenced pitches land on the same pure ratios — chords fuse into single, organ-like tones. It's the instrument agreeing with itself.",
+      },
+      {
+        id: "sh3", kind: "mc", zone: "rhythm", tags: ["idm"],
+        q: "Assign RHYTHM 1 (÷2) and RHYTHM 2 (÷3) both to Sequencer 1. The sequencer now advances…",
+        options: [
+          "On the union of both pulse streams — a 2-against-3 pattern",
+          "Only on pulses where both rhythms coincide exactly",
+          "At the average of the two division rates, smoothed",
+          "On rhythm 1 only — the lower-numbered generator wins",
+        ],
+        a: 0,
+        why: "Every assigned rhythm generator's pulse advances the sequencer, so overlapping divisions interleave into patterns with a long repeat cycle. Four steps of pitch, stepped by compound time — melody and rhythm stop being separate decisions.",
+      },
+      {
+        id: "sh4", kind: "mc", zone: "oscs", tags: [],
+        q: "The SEQ ASSIGN buttons under each sequencer decide…",
+        options: [
+          "Which oscillators that sequencer's pitch drives — VCO, SUB 1, SUB 2",
+          "Which rhythm generators are allowed to advance that sequencer",
+          "Whether the sequencer runs forward, backward, or pendulum",
+          "Which envelope each sequencer step re-triggers on advance",
+        ],
+        a: 0,
+        why: "Sequence just the subs and the fundamental drones while undertones dance beneath it. Sequence only the VCO and the subs ride along as moving ratios. SEQ OCT (±1/±2/±5) sets how far each step knob can reach.",
+      },
+      {
+        id: "sh5", kind: "mc", zone: "envs", tags: [],
+        q: "The Subharmonicon's envelope section is…",
+        options: [
+          "Two Attack/Decay pairs — one for the VCF, one for the VCA",
+          "One shared ADSR routed to filter and amp together",
+          "Three decay-only envelopes, like its sibling the DFAM",
+          "Two ADSRs with a shared attack and independent decays",
+        ],
+        a: 0,
+        why: "Twin AD envelopes fire on every sequencer trigger. VCF EG AMT is bipolar — negative values duck the filter per note, the same reverse-bite trick as the DFAM. Long attacks at slow tempos turn the whole machine into swelling chords.",
+      },
+      {
+        id: "shh1", kind: "mc", hard: true, zone: "oscs", tags: [],
+        q: "The VCO WAVE switch's MIDDLE position is a documented special case. What happens there?",
+        options: [
+          "SUB 1 and SUB 2 both switch to sawtooth output",
+          "The VCO mutes, leaving only the two subs sounding",
+          "Both subs double to the parent oscillator's octave",
+          "The subs swap waveforms with the parent oscillator",
+        ],
+        a: 0,
+        why: "The outer positions set the family's waves conventionally; the middle sneaks both subs into sawtooth — brighter, buzzier undertones under the fundamental. A three-position switch hiding a third timbre most owners never find.",
+      },
+      {
+        id: "sh6", kind: "mc", zone: "bay", tags: ["ambient"],
+        q: "SEQ 1/2 CV and CLK outputs on the patchbay mean the Subharmonicon can…",
+        options: [
+          "Export its polyrhythmic clock and quantized pitch to other gear",
+          "Receive external sequences that override its own steps",
+          "Sync its rhythm generators to incoming MIDI only",
+          "Mirror the VCO outputs for external filtering chains",
+        ],
+        a: 0,
+        why: "The rarest thing this box makes isn't a sound — it's TIME. SEQ CLK pulses carry the union-of-divisions rhythm; SEQ CV carries quantized pitch. Aim them at Rings or the DFAM and the whole rack starts thinking in ratios.",
+      },
+      {
+        id: "shr1", kind: "recall", zone: "rhythm", tags: ["ambient", "idm"],
+        q: "Free recall: the polyrhythm recipe, start to finish.",
+        ans: "Set two (or more) RHYTHM generators to different divisions of the clock (÷1–÷16). Assign them to the same sequencer — it advances on the union of their pulses. Set QUANTIZE to a JI mode so the stepped pitches lock with the subharmonic ratios. Then perform: re-assign rhythms live, RESET on the downbeat, ride the sub levels.",
+        why: "The manual itself frames this as a performance instrument: changing rhythm assignments and mix levels in real time IS the piece. The architecture generates the complexity; you steer it.",
+      },
+    ],
+  },
+  {
+    id: "labyrinth",
+    name: "Moog Labyrinth",
+    maker: "Moog",
+    kind: "Semi-modular",
+    items: [
+      {
+        id: "loc-l-seq", kind: "locate", zone: "seq", tags: ["ambient"],
+        q: "Tap where patterns live, mutate, and get rescued.",
+        why: "The bottom strip: two 8-bit sequencers with BIT FLIP and BIT SHIFT, the CORRUPT knobs that mutate them, CHAIN SEQ for 16 steps, and BUFFER — the save/recall lifeline.",
+      },
+      {
+        id: "loc-l-folder", kind: "locate", zone: "folder", tags: [],
+        q: "Tap the West-Coast stage — where a pure sine grows teeth.",
+        why: "The wavefolder: VCW FOLD creases the wave into new harmonics, VCW BIAS skews the folds asymmetric, and the ORDER switch decides whether folding happens before, after, or beside the filter.",
+      },
+      {
+        id: "lf-l-order", kind: "locate", fine: true, zone: "order", tags: [],
+        q: "Precision: tap ORDER — the three-position architecture switch.",
+        why: "Between folder and filter: VCW→VCF (fold then smooth), VCF→VCW (filter then crease — the filter's output gets folded), or PARALLEL (both paths side by side, resolved by BLEND). One switch, three different instruments.",
+      },
+      {
+        id: "l1", kind: "mc", zone: "oscs", tags: [],
+        q: "Labyrinth's two oscillators are…",
+        options: [
+          "A sine VCO (20 Hz–5 kHz) and a triangle Mod VCO (LO–1.3 kHz)",
+          "Two matched sawtooth VCOs a fixed fifth apart",
+          "A square VCO with a dedicated sub-octave divider",
+          "A triangle VCO plus a digital wavetable modulator",
+        ],
+        a: 0,
+        why: "A deliberately pure pair: the sine has nothing to hide until the folder gives it harmonics; the triangle Mod VCO reaches from LFO territory into audio-rate FM (MOD→VCO FM AMT). Turn a SEQ AMT fully up to QTZ and that oscillator's sequence snaps to the quantizer's scale.",
+      },
+      {
+        id: "l2", kind: "mc", zone: "folder", tags: [],
+        q: "Why does a wavefolder pair so well with a sine oscillator specifically?",
+        options: [
+          "A sine has no harmonics — folding creates them from nothing",
+          "Sines carry more energy, so folds stay louder and cleaner",
+          "The folder's diodes conduct only on smooth waveforms",
+          "It doesn't — saws fold into richer spectra than sines",
+        ],
+        a: 0,
+        why: "Folding creases the waveform back on itself, minting new harmonics as it goes — the West Coast answer to filtering's East Coast subtraction. VCW BIAS offsets the fold asymmetrically for even harmonics; EG1/CV AMT is bipolar, so envelopes can fold OR un-fold per note.",
+      },
+      {
+        id: "l3", kind: "mc", zone: "filter", tags: [],
+        q: "The FILTER MODE knob does what — and what's unusual about it?",
+        options: [
+          "It morphs continuously between low-pass and band-pass — a state-variable",
+          "It switches LP/HP in two steps, like the Mother-32's ladder",
+          "It selects among four ladder slopes, 6 to 24 dB per octave",
+          "It cross-fades the filter against the wavefolder's output",
+        ],
+        a: 0,
+        why: "Labyrinth breaks the family tradition: a state-variable filter whose response is a knob position, not a switch — and it's CV-able territory between vowels. Halfway settings are where the interesting animals live.",
+      },
+      {
+        id: "l4", kind: "mc", zone: "blendout", tags: ["ambient"],
+        q: "BLEND, with ORDER set to PARALLEL, crossfades between…",
+        options: [
+          "The wavefolder path against the filter path — two parallel voices",
+          "The left output against the right for stereo width",
+          "Sequencer 1's voice against sequencer 2's voice",
+          "The dry oscillator mix against the processed signal",
+        ],
+        a: 0,
+        why: "This is the 'parallel generative' in the name: the same material goes down two roads — creased vs. smoothed — and BLEND (a CV input on the bay) decides the mixture moment to moment. Each path has its own VCA; EG-modulated blend is timbre that breathes.",
+      },
+      {
+        id: "l5", kind: "mc", zone: "seq", tags: [],
+        q: "Flipping a bit ON (BIT FLIP at the write head) does what?",
+        options: [
+          "Stores a fresh random −5 to +5 V value in that bit",
+          "Writes the current quantizer root note into that bit",
+          "Copies the previous bit's voltage forward one slot",
+          "Mutes that bit — flipping ON is how rests are made",
+        ],
+        a: 0,
+        why: "Each SEQ is 8 bits; ON bits hold random voltages, OFF bits are rests. A red LED write head chases the play head — BIT FLIP edits wherever it currently sits, and BIT SHIFT rotates the whole pattern. You don't write notes; you cultivate them.",
+      },
+      {
+        id: "l6", kind: "mc", zone: "seq", tags: ["ambient"],
+        q: "The CORRUPT knob's noon position is a documented boundary. Below vs above:",
+        options: [
+          "Below noon only voltages mutate; above noon bits also flip",
+          "Below noon SEQ 1 mutates; above noon SEQ 2 joins in",
+          "Below noon changes are reversible; above noon they commit",
+          "Below noon is off entirely; above noon randomizes everything",
+        ],
+        a: 0,
+        why: "The most elegant probability control in the rig: you can let melodies drift while the groove holds (below noon), or let the pattern's very skeleton dissolve (above). Generative music with a seatbelt — and the seatbelt has two notches.",
+      },
+      {
+        id: "l7", kind: "mc", zone: "seq", tags: ["ambient"],
+        q: "You've corrupted your way into a beautiful pattern and fear losing it. The BUFFER button…",
+        options: [
+          "Hold to save the pattern; short-press to recall it instantly",
+          "Short-press to save; hold three seconds to clear memory",
+          "Hold to freeze corruption; short-press to re-seed the bits",
+          "Hold to copy SEQ 1 into SEQ 2; short-press to swap them",
+        ],
+        a: 0,
+        why: "Save the keeper, then push CORRUPT as far as you dare — one tap teleports back. This save/mutate/recall loop is the intended performance: the manual walks it as the core workflow, not a rescue feature.",
+      },
+      {
+        id: "l8", kind: "mc", zone: "seq", tags: ["idm"],
+        q: "CHAIN SEQ plus the BIT SHIFT + ADVANCE combo give you…",
+        options: [
+          "A 16-step chained sequence, with the write head offset from playback",
+          "Two synced 8-step loops that trade bars automatically",
+          "A 16-step sequence that plays forward then backward",
+          "An 8-step loop whose write head follows one step behind",
+        ],
+        a: 0,
+        why: "Chaining welds both 8-bit SEQs into 16 steps. Offsetting the write head means your flips land N steps ahead of what's sounding — you compose a bar into the future, live. Time travel, four buttons wide.",
+      },
+      {
+        id: "lh1", kind: "mc", hard: true, zone: "seq", tags: [],
+        q: "Why does turning SEQ CV RANGE never push the pattern out of key?",
+        options: [
+          "Range attenuates BEFORE the quantizer — output stays in scale",
+          "The knob steps in octaves, so intervals stay diatonic",
+          "It does drift out of key once range passes three o'clock",
+          "The quantizer re-tunes the oscillators, not the sequence",
+        ],
+        a: 0,
+        why: "Attenuate-then-quantize is the documented signal order: RANGE sets how far the random voltages reach, the quantizer folds every result into scale. Wide range = dramatic leaps, narrow = close intervals — always in key. Set the quantize scale via the button combos.",
+      },
+      {
+        id: "l9", kind: "mc", zone: "egs", tags: ["idm"],
+        q: "EG TRIG MIX, swept between SEQ1 and SEQ2, controls…",
+        options: [
+          "Which sequencer's triggers fire the envelopes — and the blend between",
+          "The balance of EG1's output against EG2's at the VCAs",
+          "Attack-versus-decay weighting shared by both envelopes",
+          "How strongly incoming MIDI velocity scales the envelopes",
+        ],
+        a: 0,
+        why: "The two SEQs can run different lengths, shifts, and corruption — TRIG MIX decides whose pulse animates the voice. Ride it live and the articulation migrates between two rhythmic worlds without touching either pattern.",
+      },
+      {
+        id: "lr1", kind: "recall", zone: "seq", tags: ["ambient"],
+        q: "Free recall: the Labyrinth generative loop, as a repeatable ritual.",
+        ans: "Flip a few bits ON in each SEQ (random voltages land in them). Set SEQ CV RANGE and the quantize scale — output stays in key regardless of range. Raise CORRUPT below noon: melodies drift, rhythm holds. Hear a keeper? HOLD BUFFER to save. Push CORRUPT past noon to dissolve the rhythm too — then short-press BUFFER to come home.",
+        why: "Cultivate, constrain, corrupt, capture, return. That five-verb loop is the whole instrument — everything else on the panel is timbre for whatever the loop grows.",
+      },
+    ],
+  },
+  {
+    id: "marbles",
+    name: "MI Marbles",
+    maker: "Mutable Instruments",
+    kind: "Random sampler",
+    items: [
+      {
+        id: "loc-mb-outs", kind: "locate", zone: "outs", tags: ["ambient"],
+        q: "Tap the row where all seven of the module's decisions leave for the rack.",
+        why: "The bottom strip: t1–t3 (random gates), Y (a free slow random voltage), and X1–X3 (random CVs). Everything above this row exists to shape what these seven jacks say.",
+      },
+      {
+        id: "loc-mb-dv", kind: "locate", zone: "dejavuK", tags: ["ambient"],
+        q: "Tap the knob that turns raw randomness into a loop — and a loop back into randomness.",
+        why: "DEJA VU, top center. It's the module's soul: the probability of recycling past decisions instead of rolling new ones. Marbles is a Turing Machine that learned manners.",
+      },
+      {
+        id: "mb1", kind: "mc", zone: "rate", tags: ["idm"],
+        q: "The t section generates random rhythms. What do t BIAS and JITTER control there?",
+        options: [
+          "BIAS sets gate length 1–99%; JITTER runs timing from deterministic to fully random",
+          "BIAS pans gates between outputs; JITTER adds swing up to 75%",
+          "BIAS sets clock division; JITTER detunes the master rate",
+          "BIAS mutes t1 or t3; JITTER doubles pulses at random"
+        ],
+        a: 0,
+        why: "One knob for how LONG events hold, one for how HUMAN the timing is. At low JITTER it's a metronome section; wide open it's a drummer losing an argument. The manual name-checks Grids and Branches as the modules this half replaces.",
+      },
+      {
+        id: "mb2", kind: "mc", hard: true, zone: "dejavuK", tags: ["ambient"],
+        q: "DEJA VU at exactly 12 o'clock does what — and how do you know?",
+        options: [
+          "Locks the loop completely — no fresh randomness — and the t/X buttons blink",
+          "Splits behavior — t locked, X still random — shown by one lit button",
+          "Sets a 50% chance of recycling any value, LEDs steady",
+          "Resets the loop to step one and holds, LEDs dark"
+        ],
+        a: 0,
+        why: "The knob is two instruments: 7-to-12 o'clock raises recycle probability from 0 to 1 (noon = a sealed loop, buttons blinking to tell you). Past noon, a second probability grows: random JUMPS within the locked loop, until 5 o'clock plays pure permutations of your material. Order, then order shuffled.",
+      },
+      {
+        id: "mb3", kind: "mc", zone: "length", tags: [],
+        q: "The LENGTH knob's printed loop sizes — and the trick between them:",
+        options: [
+          "1 to 16 steps, with 5, 7, 10 and 14 hiding between the graduations",
+          "2 to 32 steps in powers of two only",
+          "1 to 8 steps, doubled by holding the DEJA VU button",
+          "4 to 64 steps, halved when externally clocked"
+        ],
+        a: 0,
+        why: "The odd lengths are the point: a 7-step loop of locked randomness against 4/4 material phases like a Reich piece. Set LENGTH between the printed numbers deliberately — the manual documents exactly which in-between values exist.",
+      },
+      {
+        id: "mb4", kind: "mc", zone: "spread", tags: [],
+        q: "SPREAD fully clockwise turns X1–X3 into…",
+        options: [
+          "Random GATES — only the minimum and maximum voltages remain possible",
+          "A single repeated constant voltage on all three outputs",
+          "Perfectly uniform noise across the whole range",
+          "Copies of the Y output at three phases"
+        ],
+        a: 0,
+        why: "The full journey: fully CCW a constant voltage; noon a bell curve; 2 o'clock uniform across the range; then extremes grow likelier until, fully CW, only min and max exist — CV outputs become coin-flip gates. One knob from drone to Bernoulli.",
+      },
+      {
+        id: "mb5", kind: "mc", hard: true, zone: "steps", tags: ["ambient"],
+        q: "STEPS turned clockwise from noon does something unusual for a 'smoothness' knob:",
+        options: [
+          "Quantizes to a scale, then progressively strips notes until only the root remains",
+          "Adds portamento between steps, longest at full clockwise",
+          "Doubles the step rate against the incoming clock",
+          "Freezes the current voltage and ignores new clocks"
+        ],
+        a: 0,
+        why: "Noon is classic S&H steps; counter-clockwise melts toward smooth random curves. But clockwise enters the quantizer — and keeps going, thinning the scale note by note. Full CW, every output is the root: a knob that sweeps from melody to modulation to monotone.",
+      },
+      {
+        id: "mb6", kind: "mc", zone: "xbias", tags: [],
+        q: "X BIAS is described as 'the probabilistic equivalent of an offset.' Meaning:",
+        options: [
+          "It skews the ODDS toward low or high voltages — it doesn't shift outputs",
+          "It adds a fixed DC offset summed after the quantizer",
+          "It transposes the quantizer's root note up or down",
+          "It compresses the range symmetrically toward center"
+        ],
+        a: 0,
+        why: "A regular offset moves every value; BIAS moves the dice. The range stays the same — high outcomes just become more (or less) likely. Modulate it slowly and a melody's center of gravity drifts without a single 'wrong' transposition.",
+      },
+      {
+        id: "mb7", kind: "mc", zone: "xmode", tags: [],
+        q: "The X MODE button changes how X1, X2 and X3 relate. One documented mode:",
+        options: [
+          "X2 follows the panel while X1 and X3 take OPPOSITE values",
+          "X1 leads and X2/X3 echo it two steps late",
+          "All three average together onto X2 only",
+          "The outputs rotate roles on every loop restart"
+        ],
+        a: 0,
+        why: "The manual's example: with STEPS fully clockwise, X2 goes smooth while X1 and X3 stay stepped — 'different flavors of random from the 3 outputs. Diversity is fun!' One generator, three personalities, zero extra modules.",
+      },
+      {
+        id: "mb8", kind: "mc", zone: "cvrow", tags: ["idm"],
+        q: "What clocks the X voltages?",
+        options: [
+          "The t section's own outputs — or a common external clock",
+          "Only an external clock; X is unclocked otherwise",
+          "A fixed internal timer independent of everything",
+          "The DEJA VU CV input's rising edges"
+        ],
+        a: 0,
+        why: "By default the random rhythms clock the random voltages — the two halves are married, so gates and their pitches share one sense of time. Patch the X CLOCK input and you can divorce them: steady pitches under chaotic gates, or vice versa.",
+      },
+      {
+        id: "mbr1", kind: "recall", zone: "dejavuK", tags: ["ambient"],
+        q: "Free recall: the Marbles loop ritual — from fresh dice to a mutating melody you control.",
+        ans: "Let it roll fresh (DEJA VU fully CCW). Hear something promising? Sweep DEJA VU to 12 o'clock — the loop seals (buttons blink). Set LENGTH, including the odd in-betweens like 7. To evolve it: nudge BELOW noon so occasional fresh values leak in, then return to noon to re-seal. Push PAST noon to shuffle the loop's order without new material. STEPS clockwise keeps everything in scale throughout.",
+        why: "It's the Labyrinth's corrupt-and-buffer philosophy with knobs instead of buttons: leak, listen, lock. The module never needed you to write a melody — it needed you to recognize one.",
+      },
+    ],
+  },
+  {
+    id: "plaits",
+    name: "MI Plaits",
+    maker: "Mutable Instruments",
+    kind: "Macro-oscillator",
+    items: [
+      {
+        id: "loc-p-models", kind: "locate", zone: "models", tags: [],
+        q: "Tap where you choose which of sixteen synthesizers this module is today.",
+        why: "The center LED column and its two buttons: each button cycles a bank of eight models. Green bank: pitched synthesis. The second bank — red — is noise and percussion.",
+      },
+      {
+        id: "lf-p-aux", kind: "locate", fine: true, zone: "auxj", tags: [],
+        q: "Precision: tap AUX — the output that isn't the main one.",
+        why: "Bottom right, beside OUT. Every model renders a VARIANT here — a different mix, a sub-product, a related signal. Two simultaneous flavors of the same voice; running both into a crossfader is a free extra dimension.",
+      },
+      {
+        id: "p1", kind: "mc", zone: "models", tags: [],
+        q: "Plaits' model banks are organized as:",
+        options: [
+          "Two banks of eight — the second bank focused on noisy and percussive sounds",
+          "Four banks of four, grouped by synthesis era",
+          "One bank of sixteen, scrolled with a long press",
+          "Three banks of eight unlocked by firmware level"
+        ],
+        a: 0,
+        why: "Sixteen engines, one module: virtual-analog through speech through modal physics in green; kicks, snares, hats, particles and noise in red. The macro-oscillator premise: many synthesizers, three knobs each.",
+      },
+      {
+        id: "p2", kind: "mc", zone: "freq", tags: [],
+        q: "The FREQUENCY knob's range is:",
+        options: [
+          "8 octaves by default — narrowable to 14 semitones for precision",
+          "2 octaves fixed, extended only by V/OCT",
+          "8 octaves fixed, with no alternative range",
+          "±7 semitones around a center set by V/OCT"
+        ],
+        a: 0,
+        why: "Eight octaves is for exploring; fourteen semitones is for TUNING. The narrow mode turns a twitchy full-range knob into a musician's fine-tune — worth setting once and forgetting on a melodic voice.",
+      },
+      {
+        id: "p3", kind: "mc", zone: "io", tags: [],
+        q: "The manual lists TRIG's 'four percussive purposes.' Three of them are:",
+        options: [
+          "Fires the internal envelope, excites the physical models, strikes the internal low-pass gate",
+          "Resets the oscillator phase, mutes AUX, latches the model",
+          "Advances the model bank, gates OUT, samples FREQUENCY",
+          "Syncs to MIDI, resets MORPH, opens the LEVEL input"
+        ],
+        a: 0,
+        why: "One jack turns an oscillator into an instrument: envelope, excitation, and LPG strike all at once (the fourth job is a sample-and-hold of modulation). The LPG strike steps aside if LEVEL is patched — external dynamics take over.",
+      },
+      {
+        id: "p4", kind: "mc", hard: true, zone: "attens", tags: [],
+        q: "TRIG is patched. The TIMBRE CV jack is empty. What is the TIMBRE attenuverter now doing?",
+        options: [
+          "Setting how much the INTERNAL envelope modulates timbre — reset it to noon or the envelope takes over",
+          "Nothing — attenuverters are inert without a cable",
+          "Acting as a fine-tune for the FREQUENCY knob",
+          "Scaling the trigger's velocity into loudness"
+        ],
+        a: 0,
+        why: "Straight from the manual, warning included: with TRIG patched, unpatched attenuverters route the internal decaying envelope to their parameter. Forget this and a 'dead' knob mysteriously animates your sound — or your sound refuses to sit still. Noon is off.",
+      },
+      {
+        id: "p5", kind: "mc", zone: "io", tags: [],
+        q: "Patching the LEVEL input changes what?",
+        options: [
+          "External CV takes over the internal low-pass gate — your envelope, your dynamics",
+          "It sets the output volume of AUX only",
+          "It becomes a second V/OCT summed with the first",
+          "It gates the model-selection CV"
+        ],
+        a: 0,
+        why: "LEVEL is the handoff jack: TRIG's built-in strike bows out and whatever you patch — a Maths function, a sequencer's velocity lane — shapes loudness and brightness together, LPG-style. Plaits stops being self-contained and joins the rack.",
+      },
+      {
+        id: "p6", kind: "mc", zone: "cvins", tags: [],
+        q: "While MODEL CV is being modulated, the LED column shows:",
+        options: [
+          "Steady = the model playing now; slow-blinking = the center the buttons still adjust",
+          "A bargraph of the incoming CV's voltage",
+          "All banks flashing until the CV stops",
+          "Only the destination model, buttons locked out"
+        ],
+        a: 0,
+        why: "Two LEDs, two truths: where the CV has taken you, and where home is. The buttons keep moving the blinking center even mid-modulation — so you can steer WHICH neighborhood the CV explores, live.",
+      },
+      {
+        id: "p7", kind: "mc", zone: "harm", tags: [],
+        q: "HARMONICS, TIMBRE and MORPH mean…",
+        options: [
+          "Different things per model — three macro axes whose roles the engine defines",
+          "Fixed roles: overtone level, filter cutoff, wavetable position",
+          "The same three filter parameters on every model",
+          "Coarse, medium and fine versions of one timbre control"
+        ],
+        a: 0,
+        why: "The macro-oscillator contract: every engine exposes its three most musical dimensions on the same three knobs. Chords voicing on one model, bow pressure on another, formants on a third. Learning Plaits = learning what the trio means SIXTEEN times.",
+      },
+      {
+        id: "pr1", kind: "recall", zone: "io", tags: [],
+        q: "Free recall: TRIG's four jobs, and the attenuverter trap that comes with patching it.",
+        ans: "TRIG fires the internal decaying envelope, excites the physical/percussive models, strikes the internal low-pass gate (unless LEVEL is patched), and samples-and-holds modulation. The trap: once TRIG is patched, any attenuverter whose CV jack is EMPTY becomes an internal-envelope amount — leave one off noon and the envelope silently modulates that parameter. Reset to 12 o'clock to disarm.",
+        why: "One cable changes the meaning of three knobs. That's either a bug that haunts you or the fastest percussion-design workflow in the rack — depending entirely on whether you can recite this card.",
+      },
+    ],
+  },
+  {
+    id: "beads",
+    name: "MI Beads",
+    maker: "Mutable Instruments",
+    kind: "Granular processor",
+    items: [
+      {
+        id: "loc-bd-seed", kind: "locate", fine: true, zone: "seedj", tags: ["idm"],
+        q: "Precision: tap SEED — where your pulses become grain generation.",
+        why: "Bottom row, beside FREEZE. Patch triggers here and grains fire on YOUR rhythm instead of the internal timer — Marbles t1 into this jack is randomness granulating audio in time with itself.",
+      },
+      {
+        id: "loc-bd-freeze", kind: "locate", fine: true, zone: "freezej", tags: ["ambient"],
+        q: "Precision: tap the FREEZE gate input.",
+        why: "Bottom row. A gate here does what the button does — hold the buffer — which means an envelope, a sequencer, or a Matriarch ENV END OUT can decide when time stops. Freezing under CV control is an arrangement tool.",
+      },
+      {
+        id: "bd1", kind: "mc", zone: "quality", tags: [],
+        q: "Press-and-HOLD the quality selector button does what?",
+        options: [
+          "Restarts the automatic input-gain calibration",
+          "Cycles through the three buffer lengths",
+          "Erases the recording buffer instantly",
+          "Locks the current quality against CV changes"
+        ],
+        a: 0,
+        why: "Beads listens and sets its own input gain — hold the button to make it re-listen after you change instruments or levels. For your clarinet chain: hold A, play a healthy phrase at performance volume, and the module calibrates to YOU. That's the sound-check.",
+      },
+      {
+        id: "bd2", kind: "mc", hard: true, zone: "freeze", tags: ["ambient"],
+        q: "You FREEZE a gorgeous chord and leave it frozen for over ten seconds. Documented consequence:",
+        options: [
+          "The buffer is backed up — and restored the next time the module powers on",
+          "The freeze slowly degrades, tape-style, until silence",
+          "The buffer clears to protect the converters",
+          "Nothing special — freeze has no time-dependent behavior"
+        ],
+        a: 0,
+        why: "A ten-second freeze is a save command: power the rack down, come back tomorrow, and the chord is still there waiting. Your best frozen moment can open the next session — an heirloom drone.",
+      },
+      {
+        id: "bd3", kind: "mc", zone: "mixrow", tags: [],
+        q: "The three small mix controls are:",
+        options: [
+          "FEEDBACK (limiting flavored by the quality setting) · DRY/WET · REVERB",
+          "INPUT GAIN · OUTPUT LEVEL · STEREO WIDTH",
+          "FEEDBACK · DELAY TIME · SHIMMER",
+          "DRY/WET · TONE · NOISE GATE"
+        ],
+        a: 0,
+        why: "Feedback's character changes WITH the quality mode — clean brickwall limiting at high fidelity, tape-style saturation at low. So the quality button isn't just resolution: it decides how the module misbehaves when you push it. The reverb glues whatever survives.",
+      },
+      {
+        id: "bd4", kind: "mc", hard: true, zone: "iorow", tags: ["ambient"],
+        q: "Leave BOTH audio inputs unpatched for ten seconds. Beads…",
+        options: [
+          "Granularizes internally stored Plaits wavetable buffers — it becomes a standalone synth",
+          "Mutes its outputs and blinks, waiting for signal",
+          "Self-patches feedback into the buffer as a drone",
+          "Plays a calibration sine at 1 kHz"
+        ],
+        a: 0,
+        why: "The documented easter egg: 'Beads loses patience' and grains a collection of raw Plaits wavetables. No input, no problem — TIME scrubs the wavetable set, PITCH plays it, and the granular processor reveals it was an instrument all along.",
+      },
+      {
+        id: "bd5", kind: "mc", zone: "iorow", tags: [],
+        q: "Only the L output is patched. What happens — and what randomizes the stereo field when both are used?",
+        options: [
+          "L carries the mono sum; randomized grain parameters also randomize each grain's PAN",
+          "R's signal is lost; pan is always center",
+          "The module halves its grain count to save DSP",
+          "L carries dry only, wet requires the R jack"
+        ],
+        a: 0,
+        why: "Mono-safe by design — and in stereo, chaos is spatial: any randomness in a grain's parameters spreads it across the field. The wider your randomization, the wider your image, for free.",
+      },
+      {
+        id: "bdr1", kind: "recall", zone: "quality", tags: ["jazz", "ambient"],
+        q: "Free recall: the Beads clarinet ritual — from sound-check to a bed you can play over.",
+        ans: "Hold the quality button and play at performance volume — auto-gain calibrates to you. Choose the quality for its feedback character (clean limiting vs tape grit). Play a rich phrase, FREEZE at the bloom; hold the freeze past ten seconds if it deserves to survive power-off. Balance DRY/WET so the horn leads, add REVERB to glue, and ride FEEDBACK for how long the past keeps singing.",
+        why: "Calibrate, choose your flavor of misbehavior, capture, balance. Ten minutes of this and Beads stops being an effect and starts being the other musician — the same promise as the Microcosm's HOLD, one layer deeper in the rack.",
+      },
+    ],
+  },
+  {
+    id: "rings",
+    name: "MI Rings",
+    maker: "Mutable Instruments",
+    kind: "Resonator",
+    items: [
+      {
+        id: "loc-rg-io", kind: "locate", zone: "iorow", tags: ["ambient"],
+        q: "Tap the row where one cable can be an entire performance.",
+        why: "STRUM, V/OCT, IN, ODD, EVEN. The manual's own take-home: patch just a CV into V/OCT and Rings strums itself on every note change, using its internal exciter — a complete voice from a single connection.",
+      },
+      {
+        id: "loc-rg-model", kind: "locate", zone: "model", tags: [],
+        q: "Tap the button that chooses which physics you're playing.",
+        why: "Top right: modal resonance (band-pass modes of plates and bars), sympathetic strings (comb-filter strings that answer each other, sitar-style), and the modulated/inharmonic string.",
+      },
+      {
+        id: "rg1", kind: "mc", zone: "iorow", tags: ["ambient"],
+        q: "Nothing patched into IN, nothing into STRUM. What happens when your sequencer changes notes at V/OCT?",
+        options: [
+          "Rings detects the note change, strums itself, and synthesizes its own excitation",
+          "Silence — Rings needs at least an audio input to resonate",
+          "A drone at the new pitch, with no attack at all",
+          "Only every other note sounds, alternating voices"
+        ],
+        a: 0,
+        why: "The normalization chain: no STRUM → note changes (or IN transients) trigger strums; no IN → a filtered pulse or noise burst is synthesized per resonator type. The design goal was explicit — playable from one CV cable.",
+      },
+      {
+        id: "rg2", kind: "mc", zone: "poly", tags: [],
+        q: "Setting polyphony to 4 means…",
+        options: [
+          "Four sequential notes overlap without cutting each other's tails — chords come from strumming fast",
+          "Four CV inputs activate for true four-note control",
+          "The resonator splits into four detuned copies",
+          "Latency increases fourfold for the extra voices"
+        ],
+        a: 0,
+        why: "No hidden jacks appear — voices rotate per strum, so rapid note sequences ring together like a strummed chord (the manual name-checks Braids' PLUK lineage). Trade-off: harmonics may thin at higher polyphony to fit the DSP budget.",
+      },
+      {
+        id: "rg3", kind: "mc", zone: "struct", tags: [],
+        q: "STRUCTURE with the modal resonator controls…",
+        options: [
+          "The frequency ratios between partials — the perceived material: plate, bar, string",
+          "The number of active voices, one to four",
+          "Stereo width between ODD and EVEN outputs",
+          "The attack sharpness of the internal exciter"
+        ],
+        a: 0,
+        why: "One knob reshapes the physics: with sympathetic strings it retunes the string ratios (with notches at octaves and fifths); with the inharmonic string it dials modulation and detune. Same knob, three different laws of nature.",
+      },
+      {
+        id: "rg4", kind: "mc", zone: "pos", tags: [],
+        q: "POSITION at dead center produces a distinctly 'hollow' tone because…",
+        options: [
+          "Even harmonics cancel by symmetry — the physical-modeling cousin of a square wave's PWM",
+          "The exciter is muted at center",
+          "Both outputs phase-invert against each other",
+          "The damping filter peaks at that setting"
+        ],
+        a: 0,
+        why: "Strike a string exactly at its middle and the even modes can't form. Sweep POSITION and you get the phaser-like comb of a pick sliding along a string — modulation destination number one on this module.",
+      },
+      {
+        id: "rg5", kind: "mc", hard: true, zone: "attens", tags: [],
+        q: "The FREQUENCY attenuverter with nothing patched into its CV jack is secretly…",
+        options: [
+          "A fine-tune — the input is normalized to 1/12 V, so the attenuverter sweeps ±1 semitone",
+          "Inactive, like any unpatched attenuverter",
+          "A coarse transpose in octave steps",
+          "The internal exciter's level control"
+        ],
+        a: 0,
+        why: "Documented normalization: 1/12 V sits at the jack, so the attenuverter scales within a semitone — the fine-tune the panel doesn't otherwise have. (During calibration you insert a half-patched cable specifically to defeat this.)",
+      },
+      {
+        id: "rg6", kind: "mc", zone: "iorow", tags: [],
+        q: "Only the ODD output is patched. You hear…",
+        options: [
+          "Everything — with one jack, both signals mix into it; two jacks split odd/even",
+          "Only half the harmonics, permanently",
+          "Nothing until EVEN is also patched",
+          "The dry exciter signal alone"
+        ],
+        a: 0,
+        why: "Mono-safe like Beads. With both patched: odd vs even partials (modal) or dephased components (strings) — and in polyphony, odd- vs even-numbered voices. Two jacks turn one resonator into a stereo ensemble.",
+      },
+      {
+        id: "rg7", kind: "mc", zone: "bright", tags: ["ambient"],
+        q: "BRIGHTNESS low versus high simulates…",
+        options: [
+          "Wood or nylon versus glass or steel",
+          "Small rooms versus cathedrals",
+          "Slow strums versus fast strums",
+          "Old strings versus new strings"
+        ],
+        a: 0,
+        why: "It's two filters in one sweep: a low-pass on the exciter (closed at 8 o'clock, open by noon), then the damping of the high modes across the rest. DAMPING sets how LONG it rings — under 100 ms to about 10 seconds; BRIGHTNESS sets what it's MADE of.",
+      },
+      {
+        id: "rgr1", kind: "recall", zone: "iorow", tags: ["ambient"],
+        q: "Free recall: the one-cable Rings performance, and what each normalization is doing for you.",
+        ans: "Patch a single CV — Marbles X1, a sequencer lane — into V/OCT. Rings detects each note change and strums itself (STRUM's normalization), and synthesizes a pulse or noise burst as the excitation (IN's normalization). Set polyphony to 2 or 4 so tails overlap; strum fast for chords. Both output jacks for stereo; one for the mono mix. FREQUENCY attenuverter = fine-tune while its jack is empty.",
+        why: "The whole module is designed around graceful degradation: every missing cable is replaced by intelligence. Know the chain and you know exactly which cable to ADD when you want manual control back.",
+      },
+    ],
+  },
+  {
+    id: "elements",
+    name: "MI Elements",
+    maker: "Mutable Instruments",
+    kind: "Modal voice",
+    items: [
+      {
+        id: "loc-el-space", kind: "locate", zone: "space", tags: ["ambient"],
+        q: "Tap the knob that ends in a frozen cathedral.",
+        why: "SPACE, bottom right of the resonator row: from split outputs, through widening stereo miking, into algorithmic reverb — and at maximum, a high CV freezes the tail entirely. One knob from mono to infinity.",
+      },
+      {
+        id: "loc-el-ext", kind: "locate", fine: true, zone: "blowin", tags: ["jazz"],
+        q: "Precision: tap the BLOW external input — where your clarinet enters the physics.",
+        why: "Left column, below GATE. External audio here joins the excitation path: your breath and articulation become what strikes and bows the virtual structure. The resonator plays whatever you feed it.",
+      },
+      {
+        id: "el1", kind: "mc", zone: "bow", tags: [],
+        q: "Elements' three exciter families are…",
+        options: [
+          "BOW (friction), BLOW (air/noise), STRIKE (percussion) — mixed by their level knobs",
+          "PLUCK, HAMMER, SCRAPE — selected one at a time",
+          "SINE, SAW, NOISE — classic oscillator sources",
+          "TAPE, GRAIN, IMPULSE — sample-based excitation"
+        ],
+        a: 0,
+        why: "Modal synthesis splits sound into HOW you excite and WHAT resonates. The three exciters run simultaneously — a breathy bowed attack with a mallet transient is just three knobs up at once. Physical impossibilities welcome.",
+      },
+      {
+        id: "el2", kind: "mc", zone: "mallet", tags: [],
+        q: "Sweeping the MALLET knob morphs through…",
+        options: [
+          "Hammer/mallet/stick samples, physical mallet models, plectrums, then bouncing particles",
+          "Sixteen velocity curves for the strike",
+          "Room sizes for the strike's ambience",
+          "Metal, wood, rubber and felt EQ presets"
+        ],
+        a: 0,
+        why: "One knob is an entire percussion cabinet — and it ends in physics-simulated particles raining on the surface. FLOW does the equivalent for BLOW: a wavetable scan through colors of noise (LFO it for turbulent air).",
+      },
+      {
+        id: "el3", kind: "mc", zone: "geo", tags: [],
+        q: "GEOMETRY travels through which structures, in order?",
+        options: [
+          "Plates → strings → bars/tubes → bells/bowls",
+          "Strings → plates → springs → membranes",
+          "Small → large versions of one plate",
+          "Harmonic → subharmonic → chaotic tunings"
+        ],
+        a: 0,
+        why: "The essential resonator parameter: geometry and stiffness of the vibrating structure. Pair it with BRIGHTNESS (wood/nylon ↔ glass/steel) and you're choosing an instrument that has never existed, per note if you CV it.",
+      },
+      {
+        id: "el4", kind: "mc", hard: true, zone: "space", tags: ["ambient"],
+        q: "SPACE at maximum, then a very high CV into its input. Documented result:",
+        options: [
+          "The reverb tail FREEZES — it stops decaying, so you can overdub layers into chords",
+          "The output hard-clips as a warning",
+          "The stereo field collapses to mono",
+          "The resonator re-tunes an octave down"
+        ],
+        a: 0,
+        why: "The manual's own suggestion: freeze the cathedral, keep playing, and notes pile into standing chords. Gate that CV rhythmically and you have a performable infinite-hold — the Microcosm's HOLD move, grown into architecture.",
+      },
+      {
+        id: "el5", kind: "mc", zone: "space", tags: [],
+        q: "SPACE at its MINIMUM does something unexpected for a 'reverb' knob:",
+        options: [
+          "One output carries the exciter, the other the resonator — a component split for external mixing",
+          "It mutes the wet path entirely, dry only",
+          "It sums everything to the left output",
+          "It bypasses the resonator completely"
+        ],
+        a: 0,
+        why: "Fully CCW isn't 'no space' — it's a patch point: raw excitation on one jack, pure resonance on the other. Send the exciter to Beads and the resonator to Rooms and one voice becomes two instruments.",
+      },
+      {
+        id: "el6", kind: "mc", zone: "extins", tags: ["jazz"],
+        q: "Feeding your clarinet into the EXT INs means…",
+        options: [
+          "Your playing becomes the excitation — the modal structure resonates to your breath and articulation",
+          "The clarinet is mixed dry alongside the synth voice",
+          "Elements auto-tunes itself to the clarinet's pitch",
+          "The internal exciters get louder to compete"
+        ],
+        a: 0,
+        why: "This is Elements' second life: a resonator you play THROUGH. Long tones bloom into bowed glass; staccato tonguing strikes the bar. GEOMETRY chooses what instrument your horn is wearing tonight.",
+      },
+      {
+        id: "el7", kind: "mc", zone: "contour", tags: [],
+        q: "CONTOUR shapes…",
+        options: [
+          "The envelope of the exciter gesture — how the bow/blow/strike energy rises and falls per gate",
+          "The master output EQ tilt",
+          "The reverb's early reflections",
+          "The pitch envelope of each note"
+        ],
+        a: 0,
+        why: "The gesture knob: percussive stabs at one end, slow swelling bows at the other. With GATE and STRENGTH patched from the rack, CONTOUR is the difference between a struck bell and a bowed one — same structure, different hand.",
+      },
+      {
+        id: "elr1", kind: "recall", zone: "geo", tags: ["jazz", "ambient"],
+        q: "Free recall: the clarinet-into-Elements ritual — horn to frozen cathedral.",
+        ans: "Clarinet → preamp → BLOW EXT IN (phantom off for the ribbon). Zero the internal BOW/BLOW/STRIKE levels so only your audio excites. Choose the instrument: GEOMETRY for structure, BRIGHTNESS for material, DAMPING for ring. Play — long tones bloom, articulation strikes. SPACE past noon for the hall; at maximum, hit its CV input hard and the tail freezes: overdub yourself into a chord, then release.",
+        why: "It's the deepest version of the accompanist idea in your rig: not an effect ON the clarinet but a body the clarinet inhabits. The freeze turns one horn into a choir of its own past.",
+      },
+    ],
+  },
+];
+
+const COMBO_DEVICE = {
+  id: "combos",
+  name: "Combinations & Genres",
+  maker: "Your rig",
+  kind: "Signal-chain studies",
+  items: [
+    {
+      id: "x1", kind: "mc", zone: null, tags: ["ambient"],
+      q: "For dub-flavored ambient, why place Strega BEFORE Mimeophon in the chain?",
+      options: [
+          "Each echo repeats an already-textured tone as a clean, decaying copy",
+          "Strega's output level is too hot for the Mimeophon's input",
+          "The Mimeophon needs a drive stage ahead of it to repeat cleanly",
+          "Order is cosmetic — series audio chains commute either way",
+        ],
+      a: 0,
+      why: "Dirt-before-time keeps repeats intelligible: the Mimeophon echoes an already-finished sound. Time-before-dirt re-processes every repeat, piling texture on texture — sometimes exactly the swamp you want. Order is a composition decision.",
+    },
+    {
+      id: "x2", kind: "mc", zone: null, tags: ["ambient"],
+      q: "Beads → Rooms, versus Rooms → Beads: which gives a cohesive, glued wash?",
+      options: [
+          "Beads → Rooms — the grains fuse inside one shared space",
+          "Rooms → Beads — reverb must precede granular by convention",
+          "Either — both orders glue identically once levels match",
+          "Neither — granular into reverb feeds back uncontrollably",
+        ],
+      a: 0,
+      why: "Granulate first, then bathe everything in one room: cohesion. The reverse — granulating the reverb tail itself — shatters the space into icy clouds. Both are valid; knowing which is which lets you choose on purpose.",
+    },
+    {
+      id: "x3", kind: "mc", zone: null, tags: ["idm"],
+      q: "To make the DFAM march in time with the Mother-32, patch…",
+      options: [
+          "An M32 clock source — like ASSIGN set to clock — into ADV/CLOCK",
+          "M32 GATE OUT into the DFAM's TRIGGER input, one gate per hit",
+          "MIDI from the M32's THRU port into the DFAM's MIDI input",
+          "The DFAM's TEMPO CV input fed from the M32's KB output",
+        ],
+      a: 0,
+      why: "The DFAM has no MIDI: its sequencer advances one step per pulse at ADV/CLOCK. Feed it any steady pulse from the M32 and they lock; feed it ratcheting or divided pulses and the drums start doing arithmetic.",
+    },
+    {
+      id: "x4", kind: "mc", zone: null, tags: ["idm"],
+      q: "Channeling Four Tet: where do the chopped melodic fragments come from in your rig?",
+      options: [
+          "OP-1 Field or M8 slicing a sampled loop, resequenced loosely",
+          "The DPO's second oscillator, sequenced by Rene in loops",
+          "The Microcosm's Micro Loop family chopping the drum bus",
+          "The Matriarch's arpeggiator run through Beads' grains",
+        ],
+      a: 0,
+      why: "That style is a sampler art: harp/vocal/keys loops sliced and replayed just off-grid so they sing against the drums. The M8 and OP-1 Field are purpose-built for it — chop, then let the sequencer stumble beautifully.",
+    },
+    {
+      id: "ch1", kind: "chain", zone: null, tags: ["ambient"],
+      target: "Self-playing ambient: a random voice, granulated, sitting in one shared space.",
+      hint: "Control source first, then voice, then texture, then space.",
+      pool: ["Marbles", "Plaits", "Beads", "Rooms", "DFAM"],
+      accept: [["Marbles", "Plaits", "Beads", "Rooms"]],
+      why: "Marbles rolls the dice (gates + pitch), Plaits sings them, Beads shatters the singing into grains, Rooms glues every grain into one hall. The DFAM stays in its case — knowing what to leave out IS rig knowledge.",
+    },
+    {
+      id: "ch2", kind: "chain", zone: null, tags: ["ambient"],
+      target: "Tape collage with a color-shifting echo halo.",
+      hint: "Two devices. Source of spliced material first.",
+      pool: ["Morphagene", "Mimeophon", "DFAM", "Rene"],
+      accept: [["Morphagene", "Mimeophon"]],
+      why: "Morphagene is your tape machine — splice, vari-speed, genes. The Mimeophon's Color and Halo tint each repeat differently, so echoes drift away from the source like generations of tape copies.",
+    },
+    {
+      id: "ch3", kind: "chain", zone: null, tags: ["jazz"],
+      target: "Clarinet up front and articulate, with an ambient bed blooming behind it.",
+      hint: "Capture, then gain, then texture, then space.",
+      pool: ["Ribbon mic", "Mic preamp", "Microcosm", "Rooms", "DFAM"],
+      accept: [["Ribbon mic", "Mic preamp", "Microcosm", "Rooms"]],
+      why: "Ribbon → plenty of clean gain (no phantom for vintage-style ribbons) → Microcosm at conservative mix for the granular shadow → Rooms to seat everything in one space. The horn leads; electronics answer.",
+    },
+    {
+      id: "ch4", kind: "chain", zone: null, tags: ["idm"],
+      target: "A chopped melodic sample smeared at the edges, mixed live over a break.",
+      hint: "Sample player, then smear, then the mixer.",
+      pool: ["OP-1 Field", "Mood MkII", "TX-6", "Rooms", "Maths"],
+      accept: [["OP-1 Field", "Mood MkII", "TX-6"]],
+      why: "OP-1 Field chops and replays the loop, the Mood clips and smears its tails into instant texture, and the TX-6 is your performance mixer — ride the sample against M8 drums by hand. Four Tet is a mixing style as much as a sound.",
+    },
+    {
+      id: "xs1", kind: "mc", zone: null, tags: ["idm"],
+      q: "Live set with M8, Microcosm, Matriarch, and modular: what's the golden rule of clocking?",
+      options: [
+          "ONE master clock — MIDI to the synths, gates bridged into CV",
+          "Each device free-running — analog drift reads as human feel",
+          "Two masters — one for MIDI gear, one for the CV side",
+          "The fastest device leads so nothing ever lags behind it",
+        ],
+      a: 0,
+      why: "Two masters = permanent drift and flams you didn't write. Pick one brain (the M8 is built for it), send MIDI clock to the Matriarch and Microcosm, and bridge into CV-land with a gate or clock output. Then 'tight' and 'loose' become choices you make, not accidents.",
+    },
+    {
+      id: "xs2", kind: "mc", zone: null, tags: ["idm"],
+      q: "Send a BURST of fast triggers into the DFAM's ADV/CLOCK mid-pattern. It…",
+      options: [
+          "It sprints through several steps — a ratchet made of sequence",
+          "It ignores everything after the first trigger per step window",
+          "It resets to step one and holds until the burst passes",
+          "It transposes the pattern up for the duration of the burst",
+        ],
+      a: 0,
+      why: "ADV/CLOCK advances one step per pulse, no questions asked — so a trigger burst IS a fill. Maths makes the burst: a fast-cycling channel, gated open for a beat (that CYCLE jack again). The DFAM never breaks tempo; it just briefly reads faster. Pure IDM drum grammar.",
+    },
+    {
+      id: "chs1", kind: "chain", zone: null, tags: ["idm"],
+      target: "One steady groove, bent into drunken drums: master pulse → warped clock → percussion.",
+      hint: "Steady source first. The middle device bends time. Three devices.",
+      pool: ["Mother-32", "Maths", "DFAM", "Microcosm", "Rings"],
+      accept: [["Mother-32", "Maths", "DFAM"]],
+      why: "The M32's sequencer supplies the honest pulse, Maths re-times it (division, delay, or a modulated cycling function via EOC), and the DFAM steps wherever the warped clock lands. Straight in, drunk out — the elasticity lives in the middle device.",
+    },
+    {
+      id: "xh1", kind: "recall", zone: null, tags: ["idm"],
+      q: "Free recall: design your beat-locked jungle rig — name the master clock, two MIDI followers, and the bridge into CV land.",
+      ans: "M8 as master — its sequencer is the song brain. MIDI clock out to the Matriarch (arp/seq rides subdivisions of it) and the Microcosm (glitch grid plus quantized loops). Bridge into CV via the Mother-32: it takes the MIDI clock in and hands gates/clock out to Maths and the DFAM.",
+      why: "One brain, everyone follows — the moment two devices both believe they're the conductor, you get drift and phantom flams. The bridge device matters as much as the master: it's where the digital grid becomes voltage the modular can feel.",
+    },
+    {
+      id: "j1", kind: "judgment", zone: null, tags: ["jazz"],
+      q: "Clarinet gig, ONE pedal allowed on the floor. Which goes in the bag?",
+      options: [
+        "Microcosm — looper, HOLD freeze, and a granular halo: a duet partner",
+        "Chroma Console — character, texture, and tape wobble: a better tone",
+        "Rooms — one great reverb beats every clever effect on a horn",
+      ],
+      take: "Microcosm. On a solo horn gig the scarce resource isn't tone color — it's a second musician. HOLD gives you an instant pad to play against and the looper builds arrangements; Chroma makes you sound better, but the Microcosm makes there be MORE of you. Bring Chroma when there's a band covering the space.",
+    },
+    {
+      id: "j2", kind: "judgment", zone: null, tags: ["ambient"],
+      q: "Live generative ambient set: who is the master clock?",
+      options: [
+        "Nobody — leave it unclocked and let Maths cycle free",
+        "Maths EOC as a loose analog conductor everything follows",
+        "The M8, clocking everything tightly like the jungle set",
+      ],
+      take: "Nobody. Ambient breathes because events almost-align and drift apart — that tension IS the genre. A clock, even a warped one, makes the almost into an exactly. Free-run Maths and the Subharmonicon, let the Microcosm float unclocked, and reserve tight sync for the music that's about the grid.",
+    },
+    {
+      id: "j3", kind: "judgment", zone: null, tags: ["ambient"],
+      q: "The Matriarch's FILTER MODE home position — where does yours live?",
+      options: [
+        "LP/LP STEREO — width is this instrument's superpower",
+        "HP/LP SERIES — the band-pass is the most sculptable voice",
+        "HP/LP PARALLEL — the notch is the rarest color, so default to it",
+      ],
+      take: "STEREO, for this rig. You bought a synth whose signal path goes true-stereo at the filters and stays that way through dual delay lines — parking it in a mono mode wastes its rarest gift. SERIES earns its keep when the Matriarch must cut through a mix; at home, alone, making beds: width wins.",
+    },
+    {
+      id: "j4", kind: "judgment", zone: null, tags: ["idm"],
+      q: "Jungle set conductor: M8 or OP-Z?",
+      options: [
+        "M8 — the deep sequencer and sampler is the song's brain",
+        "OP-Z — the performance shortcuts and step components ARE jungle",
+      ],
+      take: "M8. Jungle lives and dies on break-chopping depth, and the M8's sampler plus per-step FX runs deeper than the OP-Z's components. The OP-Z is the better instrument to PLAY — so let it be a performer inside the set, sending its part while the M8 owns the clock and the arrangement.",
+    },
+    {
+      id: "j5", kind: "judgment", zone: null, tags: ["ambient"],
+      q: "Subharmonicon QUANTIZE: where should it live by default?",
+      options: [
+        "A JI mode — the instrument's own integer math, fused and beatless",
+        "12-ET — plays nicely with every other instrument you own",
+      ],
+      take: "JI at home, ET on loan. Solo, the Subharmonicon in just intonation is the whole point — undertones and sequences speaking one pure-ratio language, chords fusing into organ tones. The moment it has to share pitch with the Matriarch or M8, 12-ET stops the arguments. Default to the magic; switch for the ensemble.",
+    },
+    {
+      id: "j6", kind: "judgment", zone: null, tags: ["ambient"],
+      q: "Labyrinth CORRUPT: parked or performed?",
+      options: [
+        "Performed — ride it live; BUFFER is the seatbelt, so use the car",
+        "Parked below noon — set a drift rate and let the piece evolve alone",
+        "Zero except on transitions — corruption as an event, not a state",
+      ],
+      take: "Ride it. The below-noon/above-noon boundary is a performance instrument: melody-drift on one side, rhythm-dissolve on the other, and BUFFER means no mistake is fatal. Parking it makes the Labyrinth a screensaver; performing it makes the mutation itself the composition. Save often, push far.",
+    },
+    {
+      id: "j7", kind: "judgment", zone: null, tags: [],
+      q: "Maths owns many jobs in this rig. Which is its HIGHEST calling?",
+      options: [
+        "Slew — turning Marbles' dice into glissandi is the rig's signature voice",
+        "Master clock warping — elastic time is what nothing else here does",
+        "Chaos LFOs — cross-patched cycling is generative motion incarnate",
+      ],
+      take: "Slew. Clock-warping and chaos are spectacular, but other things in the rig can approximate them. Nothing else turns stepped randomness into SINGING — the Marbles-through-Maths-into-Rings glissando is the sound that makes people ask what that instrument was. The rarest job wins the channel.",
+    },
+    {
+      id: "j8", kind: "judgment", zone: null, tags: ["jazz"],
+      q: "Microcosm looper for clarinet work: PRE-FX or post-FX as the default?",
+      options: [
+        "Post-FX — a clean loop bed you improvise over with live granular on top",
+        "PRE-FX — the loop feeds the engine and mutates forever; that's the magic",
+      ],
+      take: "Post-FX as default. On a horn, the loop is usually your accompanist — you want it stable while YOUR live line wears the effects, and a clean bed also survives preset scrolling. PRE-FX is the deeper rabbit hole, and exactly the right one for Loop Séance nights — a deliberate mode, not the resting state.",
+    },
+  ],
+};
+
+/* ============================================================
+   PATCH BUILDS — sequential, signal-flow-ordered sessions
+   ============================================================ */
+const BUILDS = [
+  {
+    id: "b-matriarch-voice",
+    title: "Matriarch: First Voice",
+    device: "matriarch",
+    desc: "Walk the whole signal path — oscillators to output, left to right across the real panel.",
+    steps: [
+      { lead: "Every patch starts at the sound source. Find it on the panel.", ref: "loc-m-osc" },
+      { lead: "Four oscillators, one voice — decide how they share it.", ref: "m1" },
+      { lead: "Your drone is running. Next stage in the flow: sculpt the tone.", ref: "loc-m-filter" },
+      { lead: "Two ladder filters — choose how they team up.", ref: "m4" },
+      { lead: "Push the filter until it sings.", ref: "m5" },
+      { lead: "Now give each note its shape in time.", ref: "m3" },
+      { lead: "The note breathes. Last stage: space.", ref: "loc-m-delay" },
+      { lead: "Make the delay a texture, not an echo.", ref: "m6" },
+    ],
+    outro: "Oscillators → mixer → dual filter → envelopes → delay → output. That left-to-right walk IS the Matriarch panel. Next time you sit down, your hands already know the route.",
+  },
+  {
+    id: "b-maths-study",
+    title: "Maths: One Function Deep",
+    device: "maths",
+    desc: "One channel, top to bottom, then the bus — ending in self-patching chaos.",
+    steps: [
+      { lead: "Start at channel 1 — the left tower.", ref: "loc-a-ch1" },
+      { lead: "Feed it something to react to.", ref: "loc-a-in" },
+      { lead: "Give the function a life of its own.", ref: "a3" },
+      { lead: "Now shape its personality.", ref: "a4" },
+      { lead: "Route it onward — and dodge the classic trap.", ref: "a2" },
+      { lead: "Blend functions at the bottom of the panel.", ref: "a6" },
+      { lead: "Let functions announce their endings.", ref: "a5" },
+      { lead: "Close the loop: functions playing functions.", ref: "a10" },
+    ],
+    outro: "One channel, then the bus, then self-patching — that's the whole Maths curriculum in one sitting. Everything else is combinations.",
+  },
+  {
+    id: "b-microcosm-jazz",
+    title: "Microcosm: Jazz Set Prep",
+    device: "microcosm",
+    desc: "A pre-gig ritual: mic to loop, in the order you'd actually sound-check.",
+    steps: [
+      { lead: "Sound check. Where does the horn meet the pedal?", ref: "c8" },
+      { lead: "Set the balance philosophy for the whole set.", ref: "c9" },
+      { lead: "Darken the electronics so the horn leads.", ref: "c3" },
+      { lead: "Seat everything in one shared space.", ref: "c4" },
+      { lead: "Capture a phrase to play against.", ref: "c7" },
+      { lead: "One more thing before downbeat — a freeze under your foot.", ref: "c10" },
+    ],
+    outro: "Mic → gain → conservative mix → dark filter → shared space → loop → HOLD. That's a repeatable pre-gig ritual now, not a pile of knobs.",
+  },
+  {
+    id: "b-seq-dojo",
+    title: "Sequencing Dojo",
+    device: null,
+    desc: "Your named weakness, trained across every device: steps, grooves, warped clocks, and beat-locked loops.",
+    steps: [
+      { lead: "Start where sequencing lives on the Matriarch.", ref: "loc-m-arp" },
+      { lead: "Learn what the sequencer actually holds.", ref: "ms1" },
+      { lead: "Rhythm without pitch: the three groove buttons.", ref: "ms2" },
+      { lead: "Now play the sequence like an instrument.", ref: "ms3" },
+      { lead: "Lock it to the band, then re-grid it live.", ref: "ms4" },
+      { lead: "Over to Maths: clocks are just functions.", ref: "as1" },
+      { lead: "Bend a trigger's timing with one channel.", ref: "as2" },
+      { lead: "Now make Maths the conductor.", ref: "as4" },
+      { lead: "Find your clock output blind.", ref: "lf-a-eoc" },
+      { lead: "The pedal wants the groove too.", ref: "cs1" },
+      { lead: "Make the loop a rhythmic citizen.", ref: "cs2" },
+      { lead: "Finale: build the drunken-drum chain.", ref: "chs1" },
+    ],
+    outro: "Steps → groove entry → live transposition → sync. Division → delay → master clock. Subdivision → quantize. One pulse, warped in the middle, drums on the far end. That's sequencing as a rig-wide skill, not a per-device menu.",
+  },
+  {
+    id: "b-moog-semis",
+    title: "Moog Semis: Rhythm Section",
+    device: null,
+    desc: "The new arrivals, in playing order: Mother-32 groove grammar, DFAM feel, then the clock that binds them.",
+    steps: [
+      { lead: "Start where the Mother-32's patterns live.", ref: "loc-t-seq" },
+      { lead: "Learn what the sequencer actually holds.", ref: "t5" },
+      { lead: "The bark button.", ref: "t6" },
+      { lead: "One knob, three jobs.", ref: "t7" },
+      { lead: "The trap inside per-step glide.", ref: "th1" },
+      { lead: "Over to the DFAM: find the feel row.", ref: "loc-d-vel" },
+      { lead: "Why quiet hits get short, not just soft.", ref: "d4" },
+      { lead: "Snap or bloom — the one-switch identity change.", ref: "d3" },
+      { lead: "Where the external clock lands.", ref: "lf-d-adv" },
+      { lead: "Now name the conductor's jack from memory.", ref: "tr1" },
+      { lead: "Finale: bind them into one warped groove.", ref: "chs1" },
+    ],
+    outro: "Pattern grammar → feel row → one clock. ASSIGN → ADV/CLOCK is four centimeters of cable that turns two boxes into a rhythm section — and SHIFT+TEMPO swings them both at once.",
+  },
+  {
+    id: "b-generative-moogs",
+    title: "Generative Moogs: Ratio & Ruin",
+    device: null,
+    desc: "The Labyrinth's mutation loop and the Subharmonicon's ratio brain — the two ways a Moog writes music without you.",
+    steps: [
+      { lead: "Start where the Labyrinth's patterns live.", ref: "loc-l-seq" },
+      { lead: "Learn what a bit actually holds.", ref: "l5" },
+      { lead: "The noon boundary that changes everything.", ref: "l6" },
+      { lead: "The seatbelt.", ref: "l7" },
+      { lead: "Now find the polyrhythm engine.", ref: "loc-sh-rhythm" },
+      { lead: "Two divisions, one sequencer.", ref: "sh3" },
+      { lead: "Why this box loves just intonation.", ref: "sh2" },
+      { lead: "Recite the whole ratio recipe.", ref: "shr1" },
+    ],
+    outro: "Corrupt-and-buffer on one machine, union-of-divisions on the other. Both generate what you couldn't write; your job shifts from author to gardener — which is the whole point of this wing of the rig.",
+  },
+  {
+    id: "b-generative-pack",
+    title: "Generative Pack: Chance Ensemble",
+    device: null,
+    desc: "Marbles decides, Plaits speaks, Beads remembers — the randomness wing, wired into one discipline.",
+    steps: [
+      { lead: "Start at the seven decisions.", ref: "loc-mb-outs" },
+      { lead: "The knob with two personalities.", ref: "mb2" },
+      { lead: "A smoothness knob that's secretly a quantizer.", ref: "mb5" },
+      { lead: "Over to the voice: sixteen synthesizers.", ref: "loc-p-models" },
+      { lead: "The attenuverter trap — learn it before it haunts you.", ref: "p4" },
+      { lead: "One jack, four jobs.", ref: "p3" },
+      { lead: "The processor that's secretly an instrument.", ref: "bd4" },
+      { lead: "The freeze that outlives the power switch.", ref: "bd2" },
+      { lead: "Now recite the whole loop ritual.", ref: "mbr1" },
+    ],
+    outro: "Dice, voice, memory. The generative wing runs on one discipline: let it roll, recognize the keeper, seal the loop — and know which knob is quietly an envelope, a quantizer, or a save button in disguise.",
+  },
+  {
+    id: "b-resonator-wing",
+    title: "Resonators: Bodies & Ghosts",
+    device: null,
+    desc: "Rings' one-cable intelligence and Elements' playable physics — the wing of the rig that turns motion into matter.",
+    steps: [
+      { lead: "Start at the row where one cable is a performance.", ref: "loc-rg-io" },
+      { lead: "What the normalizations are doing for you.", ref: "rg1" },
+      { lead: "The secret fine-tune.", ref: "rg5" },
+      { lead: "PWM, physical-modeling edition.", ref: "rg4" },
+      { lead: "Over to Elements: three exciters at once.", ref: "el1" },
+      { lead: "The knob that ends frozen.", ref: "el4" },
+      { lead: "A 'reverb' knob that's secretly a patch point.", ref: "el5" },
+      { lead: "Your horn enters the physics.", ref: "el6" },
+      { lead: "Recite the one-cable ritual.", ref: "rgr1" },
+    ],
+    outro: "Resonators reward restraint: one good excitation and the physics does the composing. Rings degrades gracefully when cables are missing; Elements opens doors when they're added. Between them, everything in your rig — dice, drums, breath — has a body to live in.",
+  },
+  {
+    id: "b-ambient-rig",
+    title: "Rig Build: Generative Ambient",
+    device: null,
+    desc: "Cross-device: assemble a self-playing patch from control source to final space.",
+    steps: [
+      { lead: "Assemble the core chain first.", ref: "ch1" },
+      { lead: "Make the random melody sing, not step.", ref: "a11" },
+      { lead: "Decide where the space lives.", ref: "x2" },
+      { lead: "Set how busy the clouds get.", ref: "c2" },
+      { lead: "Finally: a drone floor underneath it all.", ref: "m11" },
+    ],
+    outro: "Control → voice → grains → space, with a drone floor underneath. This exact recipe re-scales to any voice in your case — swap Plaits for Rings or the DPO and the architecture holds.",
+  },
+];
+
+/* ============================================================
+   PATCH GUIDES — guided recipes, tagged by gear.
+   gear: canonical device ids (filter chips derive from these,
+   so new gear auto-appears in the filter as guides are added).
+   Step "loc" pins a panel zone; zf + fine:true = precision zone.
+   ============================================================ */
+const PATCH_GUIDES = [
+  {
+    id: "pg-first-light",
+    title: "First Light",
+    gear: ["matriarch"],
+    genres: ["ambient"],
+    diff: 1, time: "5 min",
+    goal: "A self-contained ambient bed from the Matriarch alone — no cables required.",
+    steps: [
+      { do: "Set paraphony to QUAD and hold (or latch) a four-note chord.", why: "All four oscillators light up, one per note — the widest raw canvas the instrument has.", loc: { d: "matriarch", z: "osc" } },
+      { do: "Detune oscs 2–4 a few cents sharp/flat of center.", why: "Slow beating starts — the chord breathes instead of sitting still.", loc: { d: "matriarch", z: "osc" } },
+      { do: "Filter MODE to LP/LP STEREO, SPACING slightly off-center.", why: "The voice splits into a true-stereo path with the left ear's cutoff detuned against the right.", loc: { d: "matriarch", z: "filter" } },
+      { do: "CUTOFF AMT up a touch, LFO on a slow sine, mod wheel up halfway.", why: "The filter pair animates against itself — width that moves. Remember: wheel down = no modulation at all.", loc: { d: "matriarch", z: "mod" } },
+      { do: "Delay TIME long, FEEDBACK high, MIX generous, SPACING off-center.", why: "The stereo BBDs smear everything into wash — and since the delay sits after the VCAs, tails ring on even when you release.", loc: { d: "matriarch", z: "delay" } },
+    ],
+    variations: ["Swap the LFO sine for SMOOTH RANDOM — the breathing stops repeating.", "Max RESONANCE 1 and let the filter whistle over the top of the bed."],
+    listen: "A wide, slowly-beating drone whose left and right ears open and close against each other, dissolving into delay.",
+  },
+  {
+    id: "pg-sync-scream",
+    title: "Sync Scream",
+    gear: ["matriarch"],
+    genres: [],
+    diff: 1, time: "3 min",
+    goal: "The classic tearing hard-sync lead, using only panel controls.",
+    steps: [
+      { do: "Press the main red SYNC ENABLE.", why: "Oscs 2, 3 & 4 now reset their phase with every osc 1 cycle — their pitch locks to the master.", loc: { d: "matriarch", z: "osc" } },
+      { do: "Sweep osc 2's FREQUENCY knob upward (stay ABOVE center).", why: "Timbre tears through metallic/flange territory while pitch holds. Below center the synced osc can't finish a cycle — near silence. Documented, not broken.", loc: { d: "matriarch", z: "osc" } },
+      { do: "PITCH AMT up, mod pitch routing to 2&4, LFO on a slow ramp, wheel up.", why: "Modulation hits only the synced oscillators' pitch — the manual's own tip. The sweep now plays itself.", loc: { d: "matriarch", z: "mod" } },
+      { do: "MONO paraphony, fast AMPLITUDE attack, medium decay.", why: "All four oscillators stack on one note with a plucky front edge — a lead that cuts.", loc: { d: "matriarch", z: "env" } },
+    ],
+    variations: ["Use the FILTER envelope on the sweep instead: per-note screams that follow your playing."],
+    listen: "A locked, aggressive lead whose harmonics rip upward on their own — pitch steady, timbre furious.",
+  },
+  {
+    id: "pg-dice-ladder",
+    title: "Dice & Ladder",
+    gear: ["matriarch"],
+    genres: ["idm"],
+    diff: 2, time: "8 min",
+    goal: "A groove sequence where every step rolls fresh random filter dice.",
+    steps: [
+      { do: "MODE → REC with the sequencer stopped (⚠ this overwrites the current slot). Enter ONE note repeatedly with RESTs, TIEs, and a couple of RATCHETs.", why: "Rhythm without melody — the groove skeleton. Same pitch every step, on purpose.", loc: { d: "matriarch", z: "arpseq" } },
+      { do: "Patch ARP/SEQ GATE OUT → SYNC IN (Modulation section).", why: "Every sequencer gate now resets the LFO's cycle.", loc: { d: "matriarch", z: "mod" } },
+      { do: "Turn the mod RATE to minimum.", why: "The cycle only restarts when a gate arrives — and the S/H samples fresh noise at each restart. The sequencer becomes the dice-roller.", loc: { d: "matriarch", z: "mod" } },
+      { do: "Patch S/H OUT through a UTIL 1 attenuator into the filter's cutoff CV input.", why: "S/H has no internal routing; the attenuator sets how hard the dice hit. Start subtle — fully CCW even inverts them.", loc: { d: "matriarch", z: "util1" } },
+      { do: "MODE → SEQ, press PLAY, strike different keys.", why: "The whole pattern transposes live from whatever key you press — one pattern, every chord change.", loc: { d: "matriarch", z: "arpseq" } },
+    ],
+    variations: ["DIRECTION → RND: generative step order on top of random cutoff.", "Sync to MIDI clock and ride RATE for subdivision fills (SHIFT = triplets)."],
+    listen: "A locked groove whose brightness stutters unpredictably — every ratchet a burst of differently-colored hits.",
+  },
+  {
+    id: "pg-fifth-osc",
+    title: "The Fifth Oscillator",
+    gear: ["matriarch", "maths"],
+    genres: [],
+    diff: 2, time: "10 min",
+    goal: "Maths cycling at audio rate becomes a fifth voice inside the Matriarch's ladder.",
+    steps: [
+      { do: "Cycle Maths channel 4; shrink Rise and Fall until it sings.", why: "A cycling function at audio rate is a VCO — the spec runs to ~1 kHz.", loc: { d: "maths", z: "ch4" } },
+      { do: "Sweep ch 4's LOG–EXP knob.", why: "At audio rate the response curve is a timbre knob — log rounds it, exp buzzes it.", loc: { d: "maths", z: "ch4", fine: true, zf: "resp4" } },
+      { do: "Patch ch 4's output → Matriarch NOISE IN.", why: "NOISE IN replaces the noise generator — Maths now lives inside the voice, and it dodges the paraphonic mix gates that mute ordinary mixer inputs.", loc: { d: "matriarch", z: "mixer" } },
+      { do: "Raise the NOISE knob to taste.", why: "That knob is now the Maths-voice level, mixed pre-filter — the fifth voice gets the full ladder treatment.", loc: { d: "matriarch", z: "mixer" } },
+      { do: "Play normally; slowly nudge Maths' Rise/Fall as you go.", why: "The fifth voice drifts against the four tuned ones — thick, slightly wrong, alive. It won't track the keyboard; that's the charm.", loc: { d: "maths", z: "ch4" } },
+    ],
+    variations: ["Modulate ch 4's Rise from a slow ch 1 function: the fifth voice's pitch wanders on its own.", "Filter MODE → SERIES and sweep the band-pass across the whole blend."],
+    listen: "Four obedient oscillators plus one feral one, all breathing through the same filter.",
+  },
+  {
+    id: "pg-elastic-engine",
+    title: "Elastic Engine",
+    gear: ["mother32", "maths", "dfam"],
+    genres: ["idm"],
+    diff: 2, time: "10 min",
+    goal: "One honest pulse, warped in the middle, drums that lurch on the far end.",
+    steps: [
+      { do: "Run the Mother-32's sequencer; take the clock from ASSIGN (default: one pulse per step).", why: "The honest pulse. One master — everything downstream follows or bends this.", loc: { d: "mother32", z: "bay", fine: true, zf: "assignO" } },
+      { do: "Patch that clock → Maths ch 1 TRIG.", why: "The function fires per pulse — unless it's still busy.", loc: { d: "maths", z: "in", fine: true, zf: "trig1" } },
+      { do: "Lengthen RISE past the gap between pulses.", why: "A busy function ignores triggers: instant clock division. Rise is the divisor, and it's CV-able.", loc: { d: "maths", z: "ch1" } },
+      { do: "Set FALL for output pulse width; take the gate from EOR.", why: "Too wide sticks high — back it off until the pulses separate.", loc: { d: "maths", z: "out", fine: true, zf: "eor" } },
+      { do: "EOR → DFAM ADV/CLOCK.", why: "The DFAM advances one step per pulse, no questions asked — it now marches to the divided, bent clock.", loc: { d: "dfam", z: "bay", fine: true, zf: "advclock" } },
+      { do: "Wiggle Maths RISE (or CV it) while everything runs.", why: "The division ratio shifts live: drums accelerate, drag, stumble — in tempo and out of it at once.", loc: { d: "maths", z: "ch1" } },
+    ],
+    variations: ["Send a trigger BURST into ADV/CLOCK for ratchet fills made of sequence.", "Swap TRIG for SIGNAL + slow rise: the clock gets delayed instead of divided — flamming drums."],
+    listen: "A groove that keeps its skeleton while its joints go rubber — straight in, drunk out.",
+  },
+  {
+    id: "pg-horn-halo",
+    title: "Horn Halo",
+    gear: ["microcosm"],
+    genres: ["jazz"],
+    diff: 1, time: "5 min",
+    goal: "Clarinet up front and articulate, a granular shadow blooming behind — the sound-check ritual.",
+    steps: [
+      { do: "Ribbon mic → clean preamp (plenty of gain, phantom power OFF) → Microcosm input.", why: "Ribbons want gain and vintage-style ones can be damaged by +48V. The pedal wants a healthy line." },
+      { do: "Select a Granules preset (start with Haze A).", why: "Fragments → atmosphere; the family least likely to fight a melodic instrument.", loc: { d: "microcosm", z: "preset" } },
+      { do: "MIX to ~40%.", why: "Below half, tonguing and dynamics survive — the effect accompanies rather than replaces. Full CW is 100% wet: a disappearing act.", loc: { d: "microcosm", z: "knobs1" } },
+      { do: "FILTER dark; hold SELECT and add a touch of Resonance.", why: "Dark grains sit behind the horn; the shift-layer resonance adds focus without brightness.", loc: { d: "microcosm", z: "knobs1" } },
+      { do: "SPACE generous.", why: "Reverb+delay glue the grains into one atmosphere — you likely don't need another reverb after this.", loc: { d: "microcosm", z: "knobs2" } },
+      { do: "Land a rich long tone and stamp HOLD.", why: "The moment freezes into a continuous cycle — an instant pad to improvise over. No looper setup.", loc: { d: "microcosm", z: "foot", fine: true, zf: "holdf" } },
+    ],
+    variations: ["Leave the pedal unclocked — rubato granules float with you instead of gridding.", "Swap to Strum for arpeggiated shimmer behind ballads."],
+    listen: "The horn leads, legible and dry-forward; a dark halo answers a half-beat behind, and one held note becomes the floor.",
+  },
+  {
+    id: "pg-loop-seance",
+    title: "Loop Séance",
+    gear: ["microcosm"],
+    genres: ["ambient"],
+    diff: 2, time: "12 min",
+    goal: "One captured phrase, re-performed by the pedal — reversed, slowed, re-effected, saved.",
+    steps: [
+      { do: "Enable PRE-FX in the Phrase Looper cluster BEFORE recording anything.", why: "The routing decision: pre-FX means the loop feeds the effects and gets re-processed forever after. Check it before capturing, not after.", loc: { d: "microcosm", z: "looper", fine: true, zf: "prefx" } },
+      { do: "Tap the left footswitch to record a short phrase; tap again to play.", why: "Up to 60 seconds. Further taps overdub layers; holding it erases the overdubs back to the initial phrase.", loc: { d: "microcosm", z: "foot", fine: true, zf: "tapf" } },
+      { do: "Hit REVERSE; hold SHIFT and turn TIME down.", why: "Backwards at reduced speed — the phrase becomes a different instrument. Shift+Time is looper playback speed.", loc: { d: "microcosm", z: "looper" } },
+      { do: "Scroll the preset encoder across families while the loop runs.", why: "The same captured audio re-interpreted live: looped, granulated, chopped, echoed. The loop is the performer; presets are its costumes.", loc: { d: "microcosm", z: "preset" } },
+      { do: "Found a keeper? Press-and-hold the encoder.", why: "Settings AND the active loop save into a User slot — the séance becomes repeatable at the gig.", loc: { d: "microcosm", z: "preset", fine: true, zf: "encoder" } },
+    ],
+    variations: ["BURST for confetti micro-loops instead of one long phrase.", "LOOPER ONLY mode: a traditional looper (Space/Filter still color it)."],
+    listen: "A phrase you played once, haunting itself — backwards, slower, wearing a different effect every eight bars.",
+  },
+  {
+    id: "pg-grid-ghost",
+    title: "Grid & Ghost",
+    gear: ["microcosm", "m8"],
+    genres: ["idm"],
+    diff: 2, time: "10 min",
+    goal: "The Microcosm as a beat-locked glitch citizen inside an M8 groove.",
+    steps: [
+      { do: "Send M8 MIDI clock to the Microcosm.", why: "One master. The pedal's chops now know where the grid is." },
+      { do: "Pick a Glitch preset (Blocks or Arp).", why: "Blocks lets your audio trigger the glitches; Arp answers with sequenced runs of your recent notes — the pedal composes with your last phrase.", loc: { d: "microcosm", z: "preset" } },
+      { do: "Enable QUANTIZE, lock your tempo, THEN capture a foundation loop.", why: "The loop trims to the nearest beat — chops land ON it. Tempo changes after capture desync the loop; that's why tempo locks first.", loc: { d: "microcosm", z: "looper", fine: true, zf: "quantize" } },
+      { do: "Perform on the TIME knob in SUBDIV mode: 1/4 → 2× → 8×.", why: "Re-gridding the effect against a steady loop is a legal, powerful fill — half-time haze into double-time stutter.", loc: { d: "microcosm", z: "knobs2", fine: true, zf: "time" } },
+      { do: "Ride ACTIVITY + REPEATS as a pair.", why: "How much happens × how long it persists — the two macro faders of the whole pedal.", loc: { d: "microcosm", z: "knobs1" } },
+    ],
+    variations: ["Feed it a Matriarch arp instead of drums — melodic material glitches beautifully.", "Drop to TEMPO mode for a hand-driven accelerando the whole pedal follows."],
+    listen: "Glitches that land on the one; a ghost arpeggiator answering phrases you played four bars ago.",
+  },
+  {
+    id: "pg-acid-mother",
+    title: "Acid Mother",
+    gear: ["mother32"],
+    genres: ["idm"],
+    diff: 2, time: "10 min",
+    goal: "A talking, squelching bassline from the sequencer's three groove buttons and one filter.",
+    steps: [
+      { do: "SHIFT+KB, record a simple 8–16 step line (a few repeated notes are perfect).", why: "Acid is repetition plus articulation — the notes barely matter yet.", loc: { d: "mother32", z: "seq" } },
+      { do: "Mark two or three steps with ACCENT.", why: "Accent hits the VCF and VCA together at a fixed boost — louder AND brighter, the signature bark.", loc: { d: "mother32", z: "seq" } },
+      { do: "Turn GLIDE clockwise on one or two steps (rate set once on the panel).", why: "On/off is per step, the rate is global — choose WHICH notes slide, then set one speed for all.", loc: { d: "mother32", z: "glide" } },
+      { do: "While programming, set each step's GATE LENGTH with the TEMPO knob.", why: "Short gates chatter, long gates sing — half of what makes a line 'talk' is note length, not pitch.", loc: { d: "mother32", z: "lfo", fine: true, zf: "tempoK" } },
+      { do: "VCF MOD SOURCE → EG, MOD AMOUNT up, RESONANCE pushed, then perform CUTOFF.", why: "The envelope pumps the filter per note; your hand on CUTOFF is the solo. SHIFT+TEMPO adds swing when it needs to lean.", loc: { d: "mother32", z: "mods" } },
+    ],
+    variations: ["Ratchet a step (SHIFT combo, 1–4 repeats) right before the loop point — an automatic fill.", "STEP mode live-muting: thin the pattern to nothing, then refill it. That's an arrangement."],
+    listen: "A one-bar line that keeps changing its mind — barking on accents, slurring into the slides, chattering where the gates are short.",
+  },
+  {
+    id: "pg-velocity-talks",
+    title: "Velocity Talks",
+    gear: ["dfam"],
+    genres: ["idm"],
+    diff: 1, time: "8 min",
+    goal: "The manual's own tour, condensed: one DFAM pattern that grooves because of the velocity row, not the notes.",
+    steps: [
+      { do: "RUN/STOP to start; VCO 1 FREQUENCY down until a deep bass note repeats.", why: "Find the fundamental first — everything else is decoration on this pulse.", loc: { d: "dfam", z: "oscs" } },
+      { do: "All eight VELOCITY knobs to maximum. Listen: every hit identical.", why: "The flat reference. Boring on purpose — now you can hear what the row does.", loc: { d: "dfam", z: "velrow" } },
+      { do: "Sculpt the velocities: a few high, a few low, one near zero.", why: "Velocity feeds VCA level AND decay — low steps get quiet and short (ghost notes), high steps loud and long (accents). The groove appears from nowhere.", loc: { d: "dfam", z: "velrow" } },
+      { do: "SEQ PITCH MOD → VCO 2; tune small intervals on the pitch row.", why: "VCO 1 holds the fundamental while VCO 2 walks a line — the split-brain setting.", loc: { d: "dfam", z: "pitchmods", fine: true, zf: "seqpmod" } },
+      { do: "VCA EG → SLOW, lengthen VCA DECAY a touch.", why: "100 ms attack softens everything toward mallets — and on bass it subtly fakes glide, per the manual's own tip.", loc: { d: "dfam", z: "vca" } },
+    ],
+    variations: ["Pull VCF EG AMOUNT negative: the filter ducks on each hit instead of opening — reverse-snap.", "Stopped-sequencer sound design: ADVANCE to a step, tweak, TRIGGER to audition, repeat."],
+    listen: "Eight knobs of pitch and eight of feel: a pattern that breathes like a drummer even though every step is the same length.",
+  },
+  {
+    id: "pg-rhythm-section",
+    title: "Moog Rhythm Section",
+    gear: ["mother32", "dfam"],
+    genres: ["idm"],
+    diff: 2, time: "12 min",
+    goal: "Bassline and drums from the two semis, locked to one clock — swing included, for free.",
+    steps: [
+      { do: "On the Mother-32, confirm ASSIGN is set to CLOCK (Setup mode; it's the default).", why: "One pulse per sequencer step, at the master tempo — the conductor's baton lives on this jack.", loc: { d: "mother32", z: "bay", fine: true, zf: "assignO" } },
+      { do: "Patch ASSIGN → DFAM ADV/CLOCK.", why: "The DFAM abandons its own tempo and advances one step per Mother-32 pulse. Two brains, one clock.", loc: { d: "dfam", z: "bay", fine: true, zf: "advclock" } },
+      { do: "Run an Acid Mother-style bassline on the M32; build a Velocity Talks pattern on the DFAM.", why: "Each box does what it's best at; the clock keeps them honest.", loc: { d: "mother32", z: "seq" } },
+      { do: "Now hold SHIFT and turn the M32's TEMPO knob — add swing.", why: "The payoff: ASSIGN's clock pulses carry the swing, so the DFAM's drums inherit the lean automatically. One knob swings the whole section.", loc: { d: "mother32", z: "lfo", fine: true, zf: "tempoK" } },
+      { do: "Optional: switch ASSIGN to CLOCK÷2.", why: "The DFAM now runs half-time under the bassline — instant weight without touching its pattern.", loc: { d: "mother32", z: "bay", fine: true, zf: "assignO" } },
+    ],
+    variations: ["ASSIGN → ACCENT instead: the DFAM only advances on accented bass notes — drums that answer the bassline.", "Insert Maths between ASSIGN and ADV/CLOCK and you've rebuilt Elastic Engine with a groove."],
+    listen: "A two-box rhythm section that leans together — swing set once, obeyed everywhere.",
+  },
+  {
+    id: "pg-undertone-choir",
+    title: "Undertone Choir",
+    gear: ["subh"],
+    genres: ["ambient"],
+    diff: 2, time: "12 min",
+    goal: "Just-intonation chords that fuse like an organ, stepped by a rhythm no drummer would write.",
+    steps: [
+      { do: "QUANTIZE → 12-JI (or 8-JI for stranger modes).", why: "Just intonation tunes the sequencers to the same pure ratios the subharmonic dividers already speak — the instrument agrees with itself and beating stops.", loc: { d: "subh", z: "oscs", fine: true, zf: "quantbtn" } },
+      { do: "Tune both VCOs a fifth apart; pull SUB FREQs to ÷2, ÷3, ÷4 territory.", why: "Undertones stack downward: octave, twelfth, double octave below. Six locked voices from two knobs' worth of pitch.", loc: { d: "subh", z: "oscs" } },
+      { do: "Balance the six LEVEL knobs like a choir, subs slightly under the VCOs.", why: "The mixer is your voicing — undertones swallow the mix fast; restraint keeps the fundamental singing.", loc: { d: "subh", z: "levels" } },
+      { do: "RHYTHM 1 → ÷4 on SEQ 1; RHYTHM 2 → ÷6 on SEQ 1 as well. Slow the TEMPO right down.", why: "The sequencer now advances on the union of ÷4 and ÷6 — a 2-against-3 step pattern whose full cycle takes ages to repeat.", loc: { d: "subh", z: "rhythm" } },
+      { do: "Long VCF and VCA ATTACKs, generous DECAYs.", why: "Every polyrhythmic step blooms instead of striking — chords breathing in compound time.", loc: { d: "subh", z: "envs" } },
+    ],
+    variations: ["Send SEQ 1 CLK out to the DFAM's ADV/CLOCK — drums in the choir's impossible meter.", "Re-assign rhythm generators live; the manual calls that the performance."],
+    listen: "A slow organ made of undertones, changing chords on a grid you can feel but can't count.",
+  },
+  {
+    id: "pg-minotaurs-garden",
+    title: "Minotaur's Garden",
+    gear: ["labyrinth"],
+    genres: ["ambient"],
+    diff: 2, time: "15 min",
+    goal: "The full cultivate → corrupt → capture loop: a melody you grow rather than write.",
+    steps: [
+      { do: "Start the clock; BIT FLIP a few bits ON in SEQ 1 (watch the red write-head LED).", why: "Each flipped bit stores a fresh random voltage — you're planting notes, not choosing them.", loc: { d: "labyrinth", z: "seq" } },
+      { do: "Set SEQ 1 CV RANGE narrow and pick a quantize scale (button combos).", why: "Range is attenuated BEFORE the quantizer, so however wild the stored voltages, output stays in key — narrow range = close, singable intervals.", loc: { d: "labyrinth", z: "seq" } },
+      { do: "ORDER → PARALLEL; ride BLEND between the folded and filtered paths.", why: "One melody, two costumes: creased harmonics on one side, smoothed sine on the other. BLEND is the timbral crossfade.", loc: { d: "labyrinth", z: "folder", fine: true, zf: "order" } },
+      { do: "Raise CORRUPT (SEQ 1) to ~10–11 o'clock.", why: "Below noon only the voltages mutate — the melody drifts while the rhythm holds. The garden grows without losing its shape.", loc: { d: "labyrinth", z: "seq", fine: true, zf: "corrupt1" } },
+      { do: "When something beautiful appears, HOLD BUFFER until the LEDs flash green.", why: "Saved. Now push CORRUPT past noon and let even the rhythm dissolve — a short press of BUFFER teleports home anytime.", loc: { d: "labyrinth", z: "seq" } },
+      { do: "Optional: CHAIN SEQ for 16 steps, and offset the write head (BIT SHIFT + ADVANCE).", why: "You're now editing a bar into the future while the present plays — composition as time travel.", loc: { d: "labyrinth", z: "seq" } },
+    ],
+    variations: ["EG TRIG MIX halfway: SEQ 2's triggers start stealing notes from SEQ 1's melody.", "Patch SEQ 2 CV → VCW FOLD on the bay: the second sequencer plays timbre instead of pitch."],
+    listen: "A melody that was never written, wandering in key, holding its groove — until you let the maze take that too.",
+  },
+  {
+    id: "pg-dice-to-voice",
+    title: "Dice to Voice",
+    gear: ["marbles", "plaits", "maths"],
+    genres: ["ambient"],
+    diff: 2, time: "12 min",
+    goal: "Marbles rolls, Maths interprets, Plaits sings — then the loop seals and the melody becomes yours.",
+    steps: [
+      { do: "Marbles t1 → Plaits TRIG; Marbles X1 → Maths ch 1 SIGNAL; ch 1 OUT → Plaits V/OCT.", why: "Random gates strike the voice; random pitches take the slew detour and arrive as glissandi.", loc: { d: "marbles", z: "outs" } },
+      { do: "On Marbles: STEPS clockwise into the quantizer zone.", why: "The dice land in a scale — and further clockwise strips the scale toward its root when you want convergence.", loc: { d: "marbles", z: "steps" } },
+      { do: "On Plaits: pick a green-bank model; set the TIMBRE attenuverter to NOON if its CV jack is empty.", why: "TRIG is patched, so unpatched attenuverters secretly route the internal envelope. Noon = off; anything else = animation you chose on purpose.", loc: { d: "plaits", z: "attens" } },
+      { do: "Ride Maths ch 1's Rise/Fall for the glide amount.", why: "Short = stepped melody; long = one continuous vocal line sliding between the dice.", loc: { d: "maths", z: "ch1" } },
+      { do: "When a phrase lands: DEJA VU to 12 o'clock, set LENGTH (try 7).", why: "The loop seals — buttons blink — and the accident becomes a composition. Past noon shuffles its order without new material.", loc: { d: "marbles", z: "dejavuK" } },
+    ],
+    variations: ["Marbles Y → Plaits MORPH attenuverter input: a free slow drift on the voice's second axis.", "Swap Plaits for Rings: the dice become plucked resonators — the rig's signature move."],
+    listen: "A melody nobody wrote, sliding instead of stepping, that suddenly repeats itself — because you told it to.",
+  },
+  {
+    id: "pg-ten-second-orchestra",
+    title: "Ten-Second Orchestra",
+    gear: ["beads"],
+    genres: ["ambient"],
+    diff: 1, time: "8 min",
+    goal: "Beads with nothing patched into it — the documented easter egg that turns the processor into a synthesizer.",
+    steps: [
+      { do: "Unpatch BOTH audio inputs. Wait ten seconds.", why: "Beads 'loses patience' and begins granularizing internally stored Plaits wavetable buffers. The effect becomes an instrument.", loc: { d: "beads", z: "iorow" } },
+      { do: "Scrub TIME; play PITCH.", why: "TIME moves through the stored wavetable collection; PITCH transposes the grains — a playable granular wavetable synth.", loc: { d: "beads", z: "time" } },
+      { do: "Shape it: DENSITY for grain rate, SIZE and SHAPE for the texture's grain.", why: "Sparse and long = choir swells; dense and tiny = spectral fog.", loc: { d: "beads", z: "size" } },
+      { do: "Raise FEEDBACK — and notice the quality setting flavors HOW it saturates.", why: "Clean brickwall limiting at high fidelity, tape-style grit at low. The quality button is a character choice, not just resolution.", loc: { d: "beads", z: "fbk" } },
+      { do: "FREEZE the best moment and hold it frozen past ten seconds.", why: "The buffer backs up and RESTORES at next power-on — tomorrow's session opens with tonight's best chord.", loc: { d: "beads", z: "freeze" } },
+    ],
+    variations: ["Patch Marbles t1 → SEED: the internal orchestra now phrases on random time.", "Re-patch your clarinet and keep the frozen wavetable bed underneath as a drone."],
+    listen: "An orchestra that was hiding in an effects module — and a chord that survives the power switch.",
+  },
+  {
+    id: "pg-string-theory",
+    title: "String Theory",
+    gear: ["marbles", "maths", "rings"],
+    genres: ["ambient"],
+    diff: 2, time: "10 min",
+    goal: "The rig's signature voice: dice, slewed into glissandi, played on virtual strings — from a single chain of three cables.",
+    steps: [
+      { do: "Marbles X1 → Maths ch 1 SIGNAL; ch 1 OUT → Rings V/OCT. Nothing else into Rings.", why: "One CV is a full performance: Rings strums itself on every note change and synthesizes its own excitation. The manual designed it for exactly this.", loc: { d: "rings", z: "iorow" } },
+      { do: "Rings polyphony → 4.", why: "Tails overlap instead of cutting — the glissandi ring into each other like an open-tuned instrument.", loc: { d: "rings", z: "poly" } },
+      { do: "Maths Rise/Fall medium — then perform them.", why: "Short = plucked steps; long = one voice sliding between the dice. The slew IS the phrasing.", loc: { d: "maths", z: "ch1" } },
+      { do: "Marbles STEPS clockwise into the quantizer; DEJA VU to noon when a phrase lands.", why: "In-scale dice, then a sealed loop — the accident becomes the composition.", loc: { d: "marbles", z: "dejavuK" } },
+      { do: "On Rings: sweep STRUCTURE slowly; patch Marbles Y → POSITION's CV.", why: "The material itself drifts (plate → bar → string) while the free slow-random moves the strike point — comb-like motion for zero extra effort.", loc: { d: "rings", z: "struct" } },
+    ],
+    variations: ["Both ODD and EVEN out to stereo: partials split across the field.", "Feed Rings' output into Beads and freeze the best chord for keeps."],
+    listen: "Strings that were never strung, sliding between notes nobody chose, in a scale you did — the sound people ask about after the set.",
+  },
+  {
+    id: "pg-breath-of-elements",
+    title: "Breath of Elements",
+    gear: ["elements"],
+    genres: ["jazz", "ambient"],
+    diff: 2, time: "15 min",
+    goal: "The clarinet stops wearing effects and starts inhabiting bodies — bowed glass, struck bars, a freezable cathedral.",
+    steps: [
+      { do: "Clarinet → clean preamp (phantom OFF) → BLOW EXT IN. Zero the internal BOW/BLOW/STRIKE levels.", why: "Only your audio excites the structure now — breath and tonguing become the bow and the mallet.", loc: { d: "elements", z: "extins", fine: true, zf: "blowin" } },
+      { do: "Choose tonight's instrument: GEOMETRY for the structure, BRIGHTNESS for the material.", why: "Plates → strings → bars → bells on one knob; wood/nylon ↔ glass/steel on the other. Your horn is now playing something that has never existed.", loc: { d: "elements", z: "geo" } },
+      { do: "Set DAMPING for the ring you want; play long tones vs staccato.", why: "Sustained notes bloom the resonance open; articulated attacks strike it. The structure answers your phrasing, not just your pitch.", loc: { d: "elements", z: "dampE" } },
+      { do: "SPACE past noon for the hall.", why: "Below noon it's stereo miking width; past noon an algorithmic reverb grows on the resonator.", loc: { d: "elements", z: "space" } },
+      { do: "SPACE at max — then hit its CV input with a high gate and hold.", why: "The documented freeze: the tail stops decaying. Overdub phrases into a standing chord of yourself, then release the gate and let the cathedral empty.", loc: { d: "elements", z: "space" } },
+    ],
+    variations: ["SPACE at MINIMUM instead: exciter on one output, resonator on the other — send the halves to different pedals.", "Patch a slow LFO to POSITION: the strike point wanders while you play."],
+    listen: "A clarinet that sounds like it's being played inside a glass bell — and, on command, a frozen chord of every phrase you just played.",
+  },
+  {
+    id: "pg-weather-system",
+    title: "Weather System",
+    gear: ["marbles", "plaits", "maths", "beads", "rooms"],
+    genres: ["ambient"],
+    diff: 3, time: "20 min",
+    goal: "A patch that plays itself: random decisions, smeared into song, dissolved into one space.",
+    steps: [
+      { do: "Marbles t1 → Plaits TRIG; Marbles X1 → Maths ch 1 SIGNAL in.", why: "Marbles decides; the pitch takes a detour through Maths before anyone hears it.", loc: { d: "marbles", z: "outs" } },
+      { do: "Give ch 1 medium Rise/Fall; ch 1 OUT → Plaits V/OCT.", why: "SIGNAL slews whatever enters — the dice become glissandi. Marbles decides, Maths interprets, Plaits speaks.", loc: { d: "maths", z: "ch1" } },
+      { do: "Plaits OUT → Beads IN; set DENSITY and SIZE for haze.", why: "The singing gets shattered into weather.", loc: { d: "beads", z: "density" } },
+      { do: "Beads → Rooms, one shared space (or lean on Beads' own reverb).", why: "Granulate first, THEN reverb: every grain fuses into the same hall. Cohesion is an ordering decision.", loc: { d: "beads", z: "mixrow" } },
+      { do: "Cycle Maths ch 4 very slowly; ch 4 OUT → Beads density (or your most-alive parameter).", why: "A 25-minute-capable function is the piece's structure — too slow to hear moving, too sure to ignore.", loc: { d: "maths", z: "ch4" } },
+      { do: "Optional chaos: cross-patch ch 4's out into ch 1's Fall CV.", why: "The interpreter's timing now drifts with the weather — the glissandi never repeat their curves.", loc: { d: "maths", z: "ch1", fine: true, zf: "fallcv1" } },
+    ],
+    variations: ["Swap Plaits for Rings: dice become plucked resonators.", "Print ten minutes into the OP-1 Field and chop it later — the weather becomes samples."],
+    listen: "Melody with no author, sliding instead of stepping, granulated into fog inside one room — and slowly, structurally, changing.",
+  },
+  {
+    id: "pg-ladder-grains",
+    title: "Duet for Ladder & Grains",
+    gear: ["matriarch", "microcosm"],
+    genres: ["ambient", "jazz"],
+    diff: 2, time: "12 min",
+    goal: "The Matriarch's stereo filter drone through the Microcosm — then freeze it and play over yourself.",
+    steps: [
+      { do: "Build the First Light drone (QUAD, detuned, STEREO filter mode).", why: "The source: wide, breathing, already stereo.", loc: { d: "matriarch", z: "filter" } },
+      { do: "Matriarch stereo out → Microcosm in; pick Granules → Tunnel.", why: "Grains of an already-moving stereo field — depth on depth.", loc: { d: "microcosm", z: "preset" } },
+      { do: "Keep the pedal UNCLOCKED; MIX ~50%, FILTER medium-dark.", why: "No grid — the granules drift against the drone's beating instead of chopping it.", loc: { d: "microcosm", z: "knobs1" } },
+      { do: "Swell a big chord (slow AMPLITUDE attack) and stamp HOLD at the peak.", why: "The freeze grabs the bloom, not the attack — a sustained ghost of your best moment.", loc: { d: "microcosm", z: "foot", fine: true, zf: "holdf" } },
+      { do: "Drop the Matriarch's delay MIX, switch MODE to SEQ, and play a slow line over the frozen bed.", why: "Sequencer transposition means one pattern walks the chords while the freeze holds the floor.", loc: { d: "matriarch", z: "arpseq" } },
+    ],
+    variations: ["RATCHET-heavy sequence + the Glitch family instead: the duet turns rhythmic.", "Feed the self-oscillating filter whistle alone into Haze — sine grains, church-organ air."],
+    listen: "A frozen orchestral swell underneath; a dry, articulate line on top; grains stitching the two into one fabric.",
+  },
+];
+
+/* ============================================================
+   SRS ENGINE
+   ============================================================ */
+const DAY = 24 * 60 * 60 * 1000;
+
+function gradeItem(rec, correct) {
+  const r = rec || { iv: 0, ease: 2.5, reps: 0, lapses: 0, due: 0 };
+  if (!correct) {
+    return { ...r, iv: 0, reps: 0, lapses: r.lapses + 1, ease: Math.max(1.3, r.ease - 0.2), due: Date.now() + 10 * 60 * 1000 };
+  }
+  const iv = r.reps === 0 ? 1 : r.reps === 1 ? 3 : Math.round(r.iv * r.ease);
+  return { ...r, iv, reps: r.reps + 1, ease: Math.min(3.0, r.ease + 0.05), due: Date.now() + iv * DAY };
+}
+
+/* ---------- persistence ---------- */
+const STORE_KEY = "patchdojo-v2"; // same key: v3 progress is compatible
+async function loadState() {
+  try {
+    const res = await window.storage.get(STORE_KEY);
+    if (res && res.value) return JSON.parse(res.value);
+  } catch (e) { /* first run */ }
+  try {
+    const old = await window.storage.get("patchdojo-v1");
+    if (old && old.value) {
+      const s = JSON.parse(old.value);
+      return { srs: s.srs || {}, stats: { ...(s.stats || {}), builds: {} }, customDevices: s.customDevices || [] };
+    }
+  } catch (e) { /* none */ }
+  return null;
+}
+async function saveState(state) {
+  try { await window.storage.set(STORE_KEY, JSON.stringify(state)); } catch (e) { /* in-memory only */ }
+}
+
+/* ---------- helpers ---------- */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function todayKey() { return new Date().toISOString().slice(0, 10); }
+
+const SCHEMA_EXAMPLE = `{
+  "id": "plaits",
+  "name": "Mutable Plaits",
+  "maker": "Mutable Instruments",
+  "kind": "Module",
+  "items": [
+    {
+      "id": "p1",
+      "kind": "mc",
+      "tags": ["ambient"],
+      "q": "Question text?",
+      "options": ["Correct answer", "Wrong", "Wrong", "Wrong"],
+      "a": 0,
+      "why": "Explanation shown after answering."
+    }
+  ]
+}`;
+
+/* ============================================================
+   APP
+   ============================================================ */
+export default function App() {
+  const [tab, setTab] = useState("home");
+  const [srs, setSrs] = useState({});
+  const [stats, setStats] = useState({ streak: 0, lastDay: null, answered: 0, builds: {} });
+  const [customDevices, setCustomDevices] = useState([]);
+  const [userPatches, setUserPatches] = useState([]);
+  const [settings, setSettings] = useState({ panelFit: false });
+  const [opinions, setOpinions] = useState({});
+  const [loaded, setLoaded] = useState(false);
+  const [session, setSession] = useState(null);
+
+  useEffect(() => {
+    (async () => {
+      const s = await loadState();
+      if (s) {
+        setSrs(s.srs || {});
+        setStats({ builds: {}, streak: 0, lastDay: null, answered: 0, ...(s.stats || {}) });
+        setCustomDevices(s.customDevices || []);
+        setUserPatches(s.userPatches || []);
+        setSettings({ panelFit: false, ...(s.settings || {}) });
+        setOpinions(s.opinions || {});
+      }
+      setLoaded(true);
+    })();
+  }, []);
+
+  const persist = (nextSrs, nextStats, nextCustom, nextPatches, nextSettings, nextOpinions) => {
+    saveState({
+      srs: nextSrs ?? srs,
+      stats: nextStats ?? stats,
+      customDevices: nextCustom ?? customDevices,
+      userPatches: nextPatches ?? userPatches,
+      settings: nextSettings ?? settings,
+      opinions: nextOpinions ?? opinions,
+    });
+  };
+  const setPanelFit = (v) => {
+    const next = { ...settings, panelFit: v };
+    setSettings(next);
+    persist(null, null, null, null, next);
+  };
+  const saveOpinion = (itemId, data) => {
+    const next = { ...opinions, [itemId]: data };
+    setOpinions(next);
+    persist(null, null, null, null, null, next);
+  };
+
+  const devices = [...CORE_DEVICES, ...customDevices, COMBO_DEVICE];
+  const allItems = devices.flatMap((d) =>
+    d.items.map((it) => ({ ...it, deviceId: d.id, deviceName: d.name }))
+  );
+  const itemById = Object.fromEntries(allItems.map((it) => [it.id, it]));
+
+  const dueItems = allItems.filter((it) => srs[it.id] && srs[it.id].due <= Date.now());
+  const newItems = allItems.filter((it) => !srs[it.id]);
+
+  function startMix(genre, hardOnly) {
+    let pool = allItems;
+    if (genre) pool = pool.filter((it) => (it.tags || []).includes(genre));
+    if (hardOnly) pool = pool.filter((it) => it.hard || it.kind === "recall");
+    const due = shuffle(pool.filter((it) => srs[it.id] && srs[it.id].due <= Date.now())).slice(0, 12);
+    const fresh = shuffle(pool.filter((it) => !srs[it.id])).slice(0, Math.max(4, 12 - due.length));
+    const queue = shuffle([...due, ...fresh]).slice(0, 12).map((item) => ({ item, lead: null }));
+    if (queue.length === 0) return;
+    setSession({ mode: "mix", queue, idx: 0, results: [], retry: [] });
+    setTab("session");
+  }
+
+  function startBuild(build) {
+    const queue = build.steps
+      .map((s) => ({ item: itemById[s.ref], lead: s.lead }))
+      .filter((s) => s.item);
+    setSession({ mode: "build", build, queue, idx: 0, results: [], retry: [] });
+    setTab("session");
+  }
+
+  function finishSession(nextStats, nextSrs, buildId) {
+    const tk = todayKey();
+    let streak = nextStats.streak;
+    if (nextStats.lastDay !== tk) {
+      const yest = new Date(Date.now() - DAY).toISOString().slice(0, 10);
+      streak = nextStats.lastDay === yest ? streak + 1 : 1;
+    }
+    const builds = buildId ? { ...nextStats.builds, [buildId]: true } : nextStats.builds;
+    const done = { ...nextStats, streak, lastDay: tk, builds };
+    setStats(done);
+    persist(nextSrs, done, null);
+  }
+
+  function answer(correct) {
+    const step = session.queue[session.idx];
+    const nextSrs = { ...srs, [step.item.id]: gradeItem(srs[step.item.id], correct) };
+    setSrs(nextSrs);
+    const nextStats = { ...stats, answered: stats.answered + 1 };
+    setStats(nextStats);
+    persist(nextSrs, nextStats, null);
+
+    const isBuild = session.mode === "build";
+    const retry = correct || isBuild ? session.retry : [...session.retry, step];
+    const nextIdx = session.idx + 1;
+
+    if (nextIdx >= session.queue.length) {
+      if (!isBuild && retry.length > 0) {
+        setSession({ ...session, queue: retry, idx: 0, retry: [], results: [...session.results, correct] });
+      } else {
+        finishSession(nextStats, nextSrs, isBuild ? session.build.id : null);
+        setSession({ ...session, idx: nextIdx, retry: [], results: [...session.results, correct], done: true });
+      }
+    } else {
+      setSession({ ...session, idx: nextIdx, retry, results: [...session.results, correct] });
+    }
+  }
+
+  function addDevice(dev) {
+    const next = [...customDevices.filter((d) => d.id !== dev.id), dev];
+    setCustomDevices(next);
+    persist(null, null, next);
+  }
+  function removeDevice(id) {
+    const next = customDevices.filter((d) => d.id !== id);
+    setCustomDevices(next);
+    persist(null, null, next);
+  }
+
+  function addPatch(p) {
+    const next = [...userPatches.filter((x) => x.id !== p.id), p];
+    setUserPatches(next);
+    persist(null, null, null, next);
+  }
+  function removePatch(id) {
+    const next = userPatches.filter((x) => x.id !== id);
+    setUserPatches(next);
+    persist(null, null, null, next);
+  }
+
+  const mastery = (dev) => {
+    const its = dev.items;
+    if (!its.length) return 0;
+    // Graded credit: reps earn up to 60% (1 rep = 30%, 2+ = 60%),
+    // the remaining 40% grows as the SRS interval approaches 7 days.
+    const score = its.reduce((s, it) => {
+      const e = srs[it.id];
+      if (!e || !e.reps) return s;
+      return s + 0.3 * Math.min(e.reps, 2) + 0.4 * Math.min(e.iv || 0, 7) / 7;
+    }, 0);
+    return Math.round((score / its.length) * 100);
+  };
+
+  if (!loaded) {
+    return (
+      <Shell tab={tab} setTab={setTab} inSession={false}>
+        <div style={{ color: T.dim, fontFamily: "'IBM Plex Mono', monospace", padding: 32, textAlign: "center" }}>
+          powering on…
+        </div>
+      </Shell>
+    );
+  }
+
+  return (
+    <FitCtx.Provider value={{ fit: settings.panelFit, setFit: setPanelFit }}>
+    <Shell tab={tab} setTab={setTab} inSession={tab === "session"}>
+      {tab === "home" && (
+        <Home
+          devices={devices}
+          dueCount={dueItems.length}
+          newCount={newItems.length}
+          stats={stats}
+          mastery={mastery}
+          startMix={startMix}
+          startBuild={startBuild}
+        />
+      )}
+      {tab === "session" && session && (
+        <Session
+          opinions={opinions}
+          saveOpinion={saveOpinion}
+          session={session}
+          answer={answer}
+          exit={() => { setSession(null); setTab("home"); }}
+        />
+      )}
+      {tab === "patches" && (
+        <Patches
+          builtIn={PATCH_GUIDES}
+          userPatches={userPatches}
+          addPatch={addPatch}
+          removePatch={removePatch}
+        />
+      )}
+      {tab === "manual" && <Manual />}
+      {tab === "library" && (
+        <Library
+          core={CORE_DEVICES}
+          combos={COMBO_DEVICE}
+          custom={customDevices}
+          mastery={mastery}
+          addDevice={addDevice}
+          removeDevice={removeDevice}
+        />
+      )}
+    </Shell>
+    </FitCtx.Provider>
+  );
+}
+
+/* ============================================================
+   PATCHES — gear-tagged guided patch library
+   ============================================================ */
+const GEAR_LABELS = {
+  matriarch: "Matriarch", maths: "Maths", microcosm: "Microcosm",
+  mother32: "Mother-32", dfam: "DFAM", m8: "M8",
+  marbles: "Marbles", plaits: "Plaits", beads: "Beads", rooms: "Rooms",
+  subh: "Subharmonicon", labyrinth: "Labyrinth",
+  rings: "Rings", elements: "Elements",
+};
+const gearLabel = (id) => GEAR_LABELS[id] || id;
+
+const PATCH_SCHEMA = `{
+  "id": "pg-my-patch",
+  "title": "Patch name",
+  "gear": ["matriarch", "microcosm"],
+  "genres": ["ambient"],
+  "diff": 2,
+  "time": "10 min",
+  "goal": "One sentence: what you'll hear.",
+  "steps": [
+    { "do": "Cable or knob action.", "why": "What it achieves / what to listen for." }
+  ],
+  "variations": ["Optional next moves"],
+  "listen": "The final result, described."
+}`;
+
+function Patches({ builtIn, userPatches, addPatch, removePatch }) {
+  const [gearSel, setGearSel] = useState([]);
+  const [genreSel, setGenreSel] = useState([]);
+  const [open, setOpen] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const [json, setJson] = useState("");
+  const [err, setErr] = useState("");
+
+  const all = [...builtIn, ...userPatches];
+  const gearChips = [...new Set(all.flatMap((p) => p.gear || []))];
+  const shown = all.filter((p) =>
+    gearSel.every((g) => (p.gear || []).includes(g)) &&
+    genreSel.every((g) => (p.genres || []).includes(g))
+  );
+  const toggle = (arr, set, v) => set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+
+  function tryAddPatch() {
+    setErr("");
+    try {
+      const p = JSON.parse(json);
+      if (!p.id || !p.title || !Array.isArray(p.gear) || !p.goal || !Array.isArray(p.steps) || p.steps.length === 0) {
+        throw new Error("Needs: id, title, gear[], goal, steps[]");
+      }
+      for (const s of p.steps) {
+        if (!s.do || !s.why) throw new Error("Every step needs \"do\" and \"why\"");
+        if (s.loc) {
+          const pan = PANELS[s.loc.d];
+          const zoneOk = pan && (
+            (s.loc.fine && pan.fine && pan.fine.some((z) => z.id === s.loc.zf)) ||
+            (!s.loc.fine && pan.zones.some((z) => z.id === s.loc.z))
+          );
+          if (!zoneOk) delete s.loc;
+        }
+      }
+      p.genres = p.genres || [];
+      p.variations = p.variations || [];
+      addPatch(p);
+      setJson(""); setAdding(false);
+    } catch (e) { setErr(e.message); }
+  }
+
+  if (open) {
+    const p = all.find((x) => x.id === open);
+    if (p) return <PatchDetail p={p} back={() => setOpen(null)} isUser={userPatches.some((x) => x.id === p.id)} removePatch={(id) => { removePatch(id); setOpen(null); }} />;
+  }
+
+  return (
+    <div>
+      <Silk color={T.orange}>Filter by gear — combos need every selected tag</Silk>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
+        {gearChips.map((g) => {
+          const on = gearSel.includes(g);
+          return (
+            <button key={g} onClick={() => toggle(gearSel, setGearSel, g)} style={{
+              padding: "7px 12px", borderRadius: 999, fontSize: 12.5, fontWeight: 500,
+              border: `1px solid ${on ? T.orange : T.line}`,
+              background: on ? "rgba(255,138,61,0.12)" : T.panel,
+              color: on ? T.orange : T.dim,
+            }}>{gearLabel(g)}</button>
+          );
+        })}
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginTop: 8 }}>
+        {GENRES.map((g) => {
+          const on = genreSel.includes(g.id);
+          return (
+            <button key={g.id} onClick={() => toggle(genreSel, setGenreSel, g.id)} style={{
+              padding: "6px 11px", borderRadius: 999, fontSize: 11.5,
+              border: `1px solid ${on ? g.color : T.line}`,
+              background: on ? "rgba(255,255,255,0.03)" : "transparent",
+              color: on ? g.color : T.faint,
+            }}>{g.label}</button>
+          );
+        })}
+        {(gearSel.length > 0 || genreSel.length > 0) && (
+          <button onClick={() => { setGearSel([]); setGenreSel([]); }} style={{
+            padding: "6px 11px", borderRadius: 999, fontSize: 11.5,
+            border: `1px solid ${T.line}`, background: "transparent", color: T.faint,
+            fontFamily: "'IBM Plex Mono', monospace",
+          }}>clear</button>
+        )}
+      </div>
+
+      <Silk color={T.teal}>{shown.length} patch{shown.length === 1 ? "" : "es"}</Silk>
+      {shown.length === 0 && (
+        <div style={{ color: T.faint, fontSize: 13.5, lineHeight: 1.5 }}>
+          No patch uses that exact combination yet — a gap in the cookbook. Ask Claude to write one and paste it below.
+        </div>
+      )}
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {shown.map((p) => (
+          <button key={p.id} onClick={() => setOpen(p.id)} style={{
+            width: "100%", padding: "13px 15px", borderRadius: 12, textAlign: "left",
+            border: `1px solid ${T.line}`, background: T.panel, color: T.ink,
+          }}>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+              <span style={{ fontSize: 15, fontWeight: 600, flex: 1 }}>{p.title}</span>
+              <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, color: T.gold }}>
+                {"●".repeat(p.diff || 1)}{"○".repeat(Math.max(0, 3 - (p.diff || 1)))}
+              </span>
+              <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, color: T.faint }}>{p.time}</span>
+            </div>
+            <div style={{ color: T.dim, fontSize: 12.5, marginTop: 3, lineHeight: 1.45 }}>{p.goal}</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 8 }}>
+              {(p.gear || []).map((g) => (
+                <span key={g} style={{
+                  fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, letterSpacing: "0.06em",
+                  color: T.teal, border: `1px solid rgba(69,214,190,0.4)`, borderRadius: 5,
+                  padding: "2px 6px",
+                }}>{gearLabel(g).toUpperCase()}</span>
+              ))}
+            </div>
+          </button>
+        ))}
+      </div>
+
+      <div style={{ marginTop: 16 }}>
+        {!adding ? (
+          <button onClick={() => setAdding(true)} style={{
+            width: "100%", padding: "14px 0", borderRadius: 12,
+            border: `1px dashed ${T.teal}`, background: "rgba(69,214,190,0.06)",
+            color: T.teal, fontSize: 14.5, fontWeight: 600,
+          }}>+ Add a patch guide</button>
+        ) : (
+          <div style={{ background: T.panel, border: `1px solid ${T.line}`, borderRadius: 12, padding: 14 }}>
+            <div style={{ fontSize: 13.5, color: T.dim, lineHeight: 1.55 }}>
+              Paste a patch guide (JSON). Tip: ask Claude —
+              <em> "write a Patch Dojo patch guide for Rings + Mimeophon in this schema"</em> — and paste it here.
+              New gear tags automatically become filter chips.
+            </div>
+            <pre style={{
+              fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, color: T.faint,
+              background: T.bg, border: `1px solid ${T.line}`, borderRadius: 8,
+              padding: 10, overflowX: "auto", marginTop: 10,
+            }}>{PATCH_SCHEMA}</pre>
+            <textarea value={json} onChange={(e) => setJson(e.target.value)}
+              placeholder='{"id": "pg-rings-halo", ...}'
+              style={{
+                width: "100%", minHeight: 110, marginTop: 10, borderRadius: 8,
+                border: `1px solid ${T.line}`, background: T.bg, color: T.ink,
+                fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, padding: 10, resize: "vertical",
+              }} />
+            {err && <div style={{ color: T.red, fontSize: 12.5, marginTop: 8 }}>{err}</div>}
+            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+              <button onClick={tryAddPatch} style={{
+                flex: 1, padding: "12px 0", borderRadius: 10,
+                border: `1px solid ${T.teal}`, background: "rgba(69,214,190,0.08)",
+                color: T.teal, fontSize: 14, fontWeight: 600,
+              }}>Add to cookbook</button>
+              <button onClick={() => { setAdding(false); setErr(""); }} style={{
+                padding: "12px 16px", borderRadius: 10, border: `1px solid ${T.line}`,
+                background: "transparent", color: T.dim, fontSize: 13,
+              }}>Cancel</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PatchDetail({ p, back, isUser, removePatch }) {
+  const [openStep, setOpenStep] = useState(null);
+  return (
+    <div>
+      <button onClick={back} style={{
+        background: "none", border: "none", color: T.faint, fontSize: 12.5,
+        fontFamily: "'IBM Plex Mono', monospace", padding: 0, marginBottom: 10,
+      }}>◂ all patches</button>
+
+      <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, flex: 1 }}>{p.title}</h2>
+        <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: T.gold }}>
+          {"●".repeat(p.diff || 1)}{"○".repeat(Math.max(0, 3 - (p.diff || 1)))} · {p.time}
+        </span>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 5, margin: "8px 0 0" }}>
+        {(p.gear || []).map((g) => (
+          <span key={g} style={{
+            fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, letterSpacing: "0.06em",
+            color: T.teal, border: `1px solid rgba(69,214,190,0.4)`, borderRadius: 5, padding: "2px 6px",
+          }}>{gearLabel(g).toUpperCase()}</span>
+        ))}
+      </div>
+
+      <div style={{
+        marginTop: 12, background: "rgba(255,138,61,0.06)", border: `1px solid rgba(255,138,61,0.4)`,
+        borderRadius: 12, padding: "12px 14px", fontSize: 14, lineHeight: 1.55,
+      }}>{p.goal}</div>
+
+      <Silk color={T.orange}>Patch it</Silk>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {p.steps.map((s, i) => {
+          const hasLoc = s.loc && PANELS[s.loc.d];
+          const openMe = openStep === i;
+          return (
+            <div key={i} style={{
+              background: T.panel, border: `1px solid ${openMe ? T.orange : T.line}`,
+              borderRadius: 12, padding: "12px 14px",
+            }}>
+              <div onClick={() => hasLoc && setOpenStep(openMe ? null : i)}
+                style={{ display: "flex", gap: 10, cursor: hasLoc ? "pointer" : "default" }}>
+                <span style={{
+                  fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: T.orange,
+                  flexShrink: 0, width: 20,
+                }}>{i + 1}</span>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 14, fontWeight: 500, lineHeight: 1.45 }}>{s.do}</div>
+                  <div style={{ color: T.dim, fontSize: 12.5, marginTop: 4, lineHeight: 1.5 }}>{s.why}</div>
+                  {hasLoc && (
+                    <div style={{
+                      fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: T.teal, marginTop: 6,
+                    }}>{openMe ? "hide panel ▴" : "show on panel ▾"}</div>
+                  )}
+                </div>
+              </div>
+              {openMe && hasLoc && (
+                <Panel
+                  deviceId={s.loc.d}
+                  fine={s.loc.fine}
+                  highlight={s.loc.fine ? s.loc.zf : s.loc.z}
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {p.listen && (
+        <div style={{
+          marginTop: 14, background: T.panelHi, border: `1px solid ${T.teal}`,
+          borderRadius: 12, padding: "12px 14px",
+        }}>
+          <div style={{
+            fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, letterSpacing: "0.14em",
+            color: T.teal, textTransform: "uppercase", marginBottom: 4,
+          }}>What you should hear</div>
+          <div style={{ fontSize: 13.5, lineHeight: 1.55 }}>{p.listen}</div>
+        </div>
+      )}
+
+      {p.variations && p.variations.length > 0 && (
+        <div style={{ marginTop: 12 }}>
+          <div style={{
+            fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, letterSpacing: "0.14em",
+            color: T.violet, textTransform: "uppercase", marginBottom: 6,
+          }}>Where to take it</div>
+          {p.variations.map((v, i) => (
+            <div key={i} style={{ color: T.dim, fontSize: 13, lineHeight: 1.5, marginTop: 4 }}>◦ {v}</div>
+          ))}
+        </div>
+      )}
+
+      {isUser && (
+        <button onClick={() => removePatch(p.id)} style={{
+          marginTop: 18, border: `1px solid ${T.line}`, background: "transparent", color: T.faint,
+          borderRadius: 8, padding: "8px 14px", fontSize: 12, fontFamily: "'IBM Plex Mono', monospace",
+        }}>remove this patch</button>
+      )}
+    </div>
+  );
+}
+
+/* ---------- in-app field manual ---------- */
+function ManualFig({ b }) {
+  return (
+    <div style={{ margin: "12px 0" }}>
+      <div style={{ background: "#0B0E12", border: `1px solid ${T.line}`, borderRadius: 12, padding: 10 }}
+        dangerouslySetInnerHTML={{ __html: b.svg }} />
+      {b.cap && <div style={{
+        fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: T.faint, marginTop: 6, lineHeight: 1.5,
+      }}>{b.cap}</div>}
+    </div>
+  );
+}
+function ManualChapter({ c, back }) {
+  return (
+    <div>
+      <button onClick={back} style={{
+        background: "none", border: "none", color: T.faint, fontSize: 12.5,
+        fontFamily: "'IBM Plex Mono', monospace", padding: 0, marginBottom: 10,
+      }}>◂ all chapters</button>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+        <span style={{ fontFamily: "'IBM Plex Mono', monospace", color: T.orange, fontSize: 13 }}>{c.no}</span>
+        <h2 style={{ fontSize: 19, fontWeight: 700, margin: 0 }}>{c.title}</h2>
+      </div>
+      <div style={{ color: T.dim, fontSize: 13.5, lineHeight: 1.55, marginTop: 6 }}>{c.idline}</div>
+      {c.dev && PANELS[c.dev] && <Panel deviceId={c.dev} />}
+      {c.blocks.map((b, i) => {
+        if (b.t === "silk") return <Silk key={i} color={T.orange}>{b.title}</Silk>;
+        if (b.t === "fig") return <ManualFig key={i} b={b} />;
+        if (b.t === "tab") return (
+          <div key={i} style={{ margin: "10px 0" }}>
+            <div style={{
+              display: "flex", fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5,
+              letterSpacing: "0.14em", color: T.faint, textTransform: "uppercase", padding: "0 2px 6px",
+            }}><span style={{ width: "42%" }}>Do</span><span>Hear / get</span></div>
+            {b.rows.map((r, j) => (
+              <div key={j} style={{ display: "flex", gap: 10, borderTop: `1px solid ${T.line}`, padding: "9px 2px" }}>
+                <div style={{ width: "42%", flexShrink: 0, fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, color: T.orange, lineHeight: 1.5 }}>{r[0]}</div>
+                <div style={{ fontSize: 13, lineHeight: 1.5 }}>{r[1]}</div>
+              </div>
+            ))}
+          </div>
+        );
+        if (b.t === "got") return (
+          <div key={i} style={{
+            background: "rgba(232,193,84,0.06)", border: "1px solid rgba(232,193,84,0.45)",
+            borderRadius: 12, padding: "12px 14px", margin: "14px 0",
+          }}>
+            <div style={{ color: T.gold, fontSize: 12, fontFamily: "'IBM Plex Mono', monospace", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{b.title}</div>
+            {b.items.map((g, j) => (
+              <div key={j} style={{ fontSize: 13, lineHeight: 1.55, marginTop: 4 }}><span style={{ color: T.gold }}>{j + 1}.</span> {g}</div>
+            ))}
+          </div>
+        );
+        return null;
+      })}
+    </div>
+  );
+}
+function Manual() {
+  const [open, setOpen] = useState(null);
+  if (open) {
+    const c = FIELD_MANUAL.find((x) => x.no === open);
+    if (c) return <ManualChapter c={c} back={() => setOpen(null)} />;
+  }
+  return (
+    <div>
+      <Silk color={T.orange}>Field manual — operator's edition</Silk>
+      <div style={{ color: T.dim, fontSize: 13, lineHeight: 1.5, marginBottom: 10 }}>
+        Every action verified against the official manuals. Same zones as the quizzes — drill there, consolidate here.
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {FIELD_MANUAL.map((c) => (
+          <button key={c.no} onClick={() => setOpen(c.no)} style={{
+            width: "100%", padding: "13px 15px", borderRadius: 12, textAlign: "left",
+            border: `1px solid ${T.line}`, background: T.panel, color: T.ink,
+          }}>
+            <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
+              <span style={{ fontFamily: "'IBM Plex Mono', monospace", color: T.orange, fontSize: 12 }}>{c.no}</span>
+              <span style={{ fontSize: 14.5, fontWeight: 600 }}>{c.title}</span>
+            </div>
+            <div style={{ color: T.dim, fontSize: 12, marginTop: 3, lineHeight: 1.45,
+              display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{c.idline}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- shell ---------- */
+function Shell({ children, tab, setTab, inSession }) {
+  return (
+    <div style={{
+      minHeight: "100vh", background: T.bg, color: T.ink,
+      fontFamily: "'Space Grotesk', system-ui, sans-serif",
+      display: "flex", flexDirection: "column",
+    }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        button { font-family: inherit; cursor: pointer; }
+        @keyframes ledpulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+        @keyframes zoneglow { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+      `}</style>
+
+      <header style={{
+        padding: "14px 18px 12px", borderBottom: `1px solid ${T.line}`,
+        display: "flex", alignItems: "baseline", gap: 10,
+      }}>
+        <span style={{ fontWeight: 700, fontSize: 18, letterSpacing: "0.02em" }}>PATCH DOJO</span>
+        <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: T.faint, letterSpacing: "0.14em" }}>
+          LEARN YOUR RIG
+        </span>
+      </header>
+
+      <main style={{ flex: 1, width: "100%", maxWidth: 560, margin: "0 auto", padding: "16px 16px 96px" }}>
+        {children}
+      </main>
+
+      {!inSession && (
+        <nav style={{
+          position: "fixed", bottom: 0, left: 0, right: 0,
+          background: T.panel, borderTop: `1px solid ${T.line}`,
+          display: "flex", justifyContent: "center", gap: 8,
+          padding: "10px 16px calc(10px + env(safe-area-inset-bottom))",
+        }}>
+          {[["home", "Home"], ["patches", "Patches"], ["manual", "Manual"], ["library", "Library"]].map(([id, label]) => (
+            <button key={id} onClick={() => setTab(id)} style={{
+              flex: 1, maxWidth: 200, padding: "10px 0", borderRadius: 10,
+              border: `1px solid ${tab === id ? T.orange : T.line}`,
+              background: tab === id ? "rgba(255,138,61,0.10)" : "transparent",
+              color: tab === id ? T.orange : T.dim, fontSize: 14, fontWeight: 500,
+            }}>{label}</button>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+function Silk({ children, color = T.faint }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "22px 0 10px" }}>
+      <span style={{ width: 7, height: 7, borderRadius: "50%", border: `2px solid ${color}`, flexShrink: 0 }} />
+      <span style={{
+        fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5,
+        letterSpacing: "0.18em", color, textTransform: "uppercase",
+      }}>{children}</span>
+      <span style={{ flex: 1, height: 1, background: T.line }} />
+    </div>
+  );
+}
+
+/* ============================================================
+   PANEL — real device image with calibrated tap zones
+   ============================================================ */
+function Panel({ deviceId, highlight, wrong, interactive, onTap, fine }) {
+  const p = PANELS[deviceId];
+  const [imgOk, setImgOk] = useState(true);
+  const { fit, setFit } = useContext(FitCtx);
+  if (!p) return null;
+
+  const zones = fine && p.fine ? p.fine : p.zones;
+  const wf = fine ? (p.fineWide || 1) : (p.wide ? 2 : 1);
+  const wfEff = fit ? 1 : wf;
+  const chipBg = p.light ? "rgba(20,24,30,0.72)" : "rgba(0,0,0,0.55)";
+  const inner = (
+    <div style={{ position: "relative", width: wfEff > 1 ? `${wfEff * 100}%` : "100%" }}>
+      {imgOk ? (
+        <img
+          src={p.src}
+          alt={`${deviceId} panel`}
+          draggable={false}
+          onError={() => setImgOk(false)}
+          style={{ width: "100%", display: "block", borderRadius: 8, userSelect: "none" }}
+        />
+      ) : (
+        <div style={{ width: "100%", paddingTop: "45%", background: T.panelHi, borderRadius: 8 }} />
+      )}
+      {zones.map((z) => {
+        const active = highlight === z.id;
+        const isWrong = wrong === z.id;
+        const color = active ? T.teal : isWrong ? T.red : "rgba(233,228,214,0.38)";
+        return (
+          <div
+            key={z.id}
+            onClick={interactive ? () => onTap(z.id) : undefined}
+            style={{
+              position: "absolute",
+              left: `${z.x}%`, top: `${z.y}%`, width: `${z.w}%`, height: `${z.h}%`,
+              border: `${active || isWrong ? 2 : 1}px solid ${color}`,
+              borderRadius: 6,
+              background: active ? "rgba(69,214,190,0.16)" : isWrong ? "rgba(255,90,84,0.18)" : "transparent",
+              cursor: interactive ? "pointer" : "default",
+              animation: active ? "zoneglow 1.6s ease infinite" : undefined,
+            }}
+          >
+            {(active || isWrong || (interactive && !fine)) && (
+              <span style={{
+                position: "absolute", top: 2, left: 2, maxWidth: "96%",
+                fontFamily: "'IBM Plex Mono', monospace", fontSize: 8.5, lineHeight: 1.3,
+                letterSpacing: "0.05em", color: active ? T.teal : isWrong ? "#FFD9D7" : T.ink,
+                background: chipBg, borderRadius: 4, padding: "1px 4px",
+                whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+              }}>{z.label}</span>
+            )}
+            {(active || isWrong) && z.sub && (
+              <span style={{
+                position: "absolute", bottom: 2, left: 2, maxWidth: "96%",
+                fontFamily: "'IBM Plex Mono', monospace", fontSize: 7.5,
+                color: "#EDEDED", background: chipBg, borderRadius: 4, padding: "1px 4px",
+                whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+              }}>{z.sub}</span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <div style={{ margin: "14px 0 2px" }}>
+      <div style={{
+        background: "#0B0E12", border: `1px solid ${T.line}`, borderRadius: 12, padding: 8,
+        overflowX: wfEff > 1 ? "auto" : "hidden", WebkitOverflowScrolling: "touch",
+      }}>
+        {inner}
+      </div>
+      <div style={{
+        display: "flex", alignItems: "center", gap: 8, marginTop: 6,
+      }}>
+        <span style={{
+          flex: 1, fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: T.faint,
+          letterSpacing: "0.04em",
+        }}>{wfEff > 1 ? "◂ drag sideways to pan ▸ · " : ""}{p.caption}</span>
+        {wf > 1 && (
+          <button onClick={() => setFit(!fit)} style={{
+            flexShrink: 0, border: `1px solid ${T.line}`, background: "transparent",
+            color: T.dim, borderRadius: 6, padding: "3px 8px", fontSize: 10,
+            fontFamily: "'IBM Plex Mono', monospace",
+          }}>{fit ? "zoom in · all panels" : "fit width · all panels"}</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- HOME ---------- */
+function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuild }) {
+  const trainable = devices.filter((d) => d.items.length > 0);
+  return (
+    <div>
+      <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
+        <Stat label="due now" value={dueCount} color={dueCount > 0 ? T.orange : T.faint} />
+        <Stat label="unseen" value={newCount} color={T.teal} />
+        <Stat label="streak" value={`${stats.streak}d`} color={T.gold} />
+      </div>
+
+      <Silk color={T.orange}>Patch builds — sequential</Silk>
+      <div style={{ color: T.dim, fontSize: 12.5, margin: "-2px 0 10px", lineHeight: 1.5 }}>
+        Guided walks that follow real signal flow, source → space — like an actual session.
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {BUILDS.map((b) => {
+          const done = stats.builds && stats.builds[b.id];
+          return (
+            <button key={b.id} onClick={() => startBuild(b)} style={{
+              width: "100%", padding: "13px 15px", borderRadius: 12, textAlign: "left",
+              border: `1px solid ${done ? T.teal : T.line}`,
+              background: done ? "rgba(69,214,190,0.06)" : T.panel, color: T.ink,
+            }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ fontSize: 14.5, fontWeight: 600, flex: 1 }}>{b.title}</span>
+                {done && <span style={{ color: T.teal, fontFamily: "'IBM Plex Mono', monospace", fontSize: 11 }}>✓ PATCHED</span>}
+              </div>
+              <div style={{ color: T.dim, fontSize: 12.5, marginTop: 3, lineHeight: 1.45 }}>{b.desc}</div>
+            </button>
+          );
+        })}
+      </div>
+
+      <Silk color={T.teal}>Review — interleaved</Silk>
+      <button onClick={() => startMix(null)} style={{
+        width: "100%", padding: "15px 17px", borderRadius: 14, textAlign: "left",
+        border: `1px solid ${T.teal}`, background: "rgba(69,214,190,0.07)", color: T.ink,
+      }}>
+        <div style={{ fontWeight: 700, fontSize: 15.5 }}>Daily mix</div>
+        <div style={{ color: T.dim, fontSize: 12.5, marginTop: 2, lineHeight: 1.45 }}>
+          Deliberately shuffled across devices — mixing is what locks recall in long-term.
+        </div>
+      </button>
+
+      <button onClick={() => startMix(null, true)} style={{
+        width: "100%", marginTop: 8, padding: "15px 17px", borderRadius: 14, textAlign: "left",
+        border: `1px solid ${T.violet}`, background: "rgba(167,139,250,0.07)", color: T.ink,
+      }}>
+        <div style={{ fontWeight: 700, fontSize: 15.5 }}>Challenge mix <span style={{ color: T.violet }}>★</span></div>
+        <div style={{ color: T.dim, fontSize: 12.5, marginTop: 2, lineHeight: 1.45 }}>
+          Hard scenarios and free-recall only — no multiple-choice training wheels.
+        </div>
+      </button>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
+        {GENRES.map((g) => (
+          <button key={g.id} onClick={() => startMix(g.id)} style={{
+            width: "100%", padding: "12px 15px", borderRadius: 12,
+            border: `1px solid ${T.line}`, background: T.panel, color: T.ink,
+            display: "flex", alignItems: "center", gap: 10, textAlign: "left",
+          }}>
+            <span style={{ width: 8, height: 8, borderRadius: "50%", background: g.color, flexShrink: 0 }} />
+            <span style={{ fontSize: 14, fontWeight: 500 }}>{g.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <Silk>Mastery</Silk>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {trainable.map((d) => (
+          <div key={d.id} style={{
+            background: T.panel, border: `1px solid ${T.line}`, borderRadius: 12, padding: "12px 14px",
+          }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+              <span style={{ fontSize: 14, fontWeight: 500 }}>{d.name}</span>
+              <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: T.dim }}>
+                {mastery(d)}%
+              </span>
+            </div>
+            <div style={{ height: 4, background: T.line, borderRadius: 2, marginTop: 8 }}>
+              <div style={{
+                height: "100%", width: `${mastery(d)}%`, borderRadius: 2,
+                background: `linear-gradient(90deg, ${T.orange}, ${T.teal})`,
+                transition: "width .4s ease",
+              }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, value, color }) {
+  return (
+    <div style={{ flex: 1, background: T.panel, border: `1px solid ${T.line}`, borderRadius: 12, padding: "10px 12px" }}>
+      <div style={{ fontSize: 20, fontWeight: 700, color }}>{value}</div>
+      <div style={{
+        fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5,
+        letterSpacing: "0.14em", color: T.faint, textTransform: "uppercase", marginTop: 2,
+      }}>{label}</div>
+    </div>
+  );
+}
+
+/* ---------- SESSION ---------- */
+function Session({ session, answer, exit, opinions, saveOpinion }) {
+  const { queue, idx, done, results, mode, build } = session;
+
+  if (done || idx >= queue.length) {
+    const right = results.filter(Boolean).length;
+    return (
+      <div style={{ textAlign: "center", paddingTop: 40 }}>
+        <div style={{ fontSize: 40 }}>◉</div>
+        <div style={{ fontWeight: 700, fontSize: 20, marginTop: 10 }}>
+          {mode === "build" ? "Patch complete." : "Session patched."}
+        </div>
+        {mode === "build" && (
+          <div style={{
+            margin: "16px auto 0", maxWidth: 420, textAlign: "left",
+            background: T.panelHi, border: `1px solid ${T.teal}`, borderRadius: 12,
+            padding: "14px 16px", fontSize: 14, lineHeight: 1.6, color: T.ink,
+          }}>
+            {build.outro}
+          </div>
+        )}
+        <div style={{ color: T.dim, fontSize: 13.5, marginTop: 14 }}>
+          {right}/{results.length} first-try. Misses come back sooner — that's the scheduler working, not you failing.
+        </div>
+        <button onClick={exit} style={{
+          marginTop: 24, padding: "12px 28px", borderRadius: 12,
+          border: `1px solid ${T.orange}`, background: "rgba(255,138,61,0.10)",
+          color: T.orange, fontSize: 15, fontWeight: 600,
+        }}>Back to the rack</button>
+      </div>
+    );
+  }
+
+  const step = queue[idx];
+  const it = step.item;
+
+  return (
+    <div>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, margin: "4px 0 12px" }}>
+        {queue.map((_, i) => (
+          <span key={i} style={{
+            width: 9, height: 9, borderRadius: "50%",
+            border: `2px solid ${i < idx ? T.orange : T.line}`,
+            background: i < idx ? T.orange : i === idx ? "rgba(255,138,61,0.25)" : "transparent",
+            flexShrink: 0,
+          }} />
+        ))}
+        <button onClick={exit} style={{
+          marginLeft: "auto", background: "none", border: "none",
+          color: T.faint, fontSize: 12, fontFamily: "'IBM Plex Mono', monospace",
+        }}>exit</button>
+      </div>
+
+      {mode === "build" && (
+        <div style={{
+          fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: T.orange,
+          letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 4,
+        }}>
+          {build.title} · step {idx + 1}/{queue.length}
+        </div>
+      )}
+      <div style={{
+        fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5,
+        letterSpacing: "0.16em", color: T.faint, textTransform: "uppercase", marginBottom: 6,
+      }}>
+        {it.deviceName}
+        {it.hard && <span style={{ color: T.gold }}> · ★ hard</span>}
+        {it.kind === "recall" && <span style={{ color: T.violet }}> · free recall</span>}
+        {it.kind === "judgment" && <span style={{ color: T.violet }}> · judgment call</span>}
+      </div>
+      {step.lead && (
+        <div style={{
+          color: T.gold, fontSize: 13.5, fontStyle: "italic", marginBottom: 8, lineHeight: 1.5,
+        }}>{step.lead}</div>
+      )}
+
+      {it.kind === "mc" && <MCQ key={it.id} item={it} onGrade={answer} />}
+      {it.kind === "locate" && <Locate key={it.id} item={it} onGrade={answer} />}
+      {it.kind === "recall" && <Recall key={it.id} item={it} onGrade={answer} />}
+      {it.kind === "judgment" && <Judgment key={it.id} item={it} onGrade={answer} saved={opinions?.[it.id]} saveOpinion={saveOpinion} />}
+      {it.kind === "chain" && <ChainPuzzle key={it.id} item={it} onGrade={answer} />}
+    </div>
+  );
+}
+
+/* ---------- locate: tap the real panel ---------- */
+function Locate({ item, onGrade }) {
+  const [picked, setPicked] = useState(null);
+  const revealed = picked !== null;
+  const correct = revealed && picked === item.zone;
+
+  return (
+    <div>
+      <div style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.45 }}>{item.q}</div>
+      <Panel
+        deviceId={item.deviceId}
+        interactive={!revealed}
+        onTap={(z) => setPicked(z)}
+        highlight={revealed ? item.zone : null}
+        wrong={revealed && !correct ? picked : null}
+        fine={item.fine}
+      />
+      {!revealed && (
+        <div style={{
+          color: T.faint, fontSize: 12.5, marginTop: 8,
+          fontFamily: "'IBM Plex Mono', monospace",
+        }}>{item.fine ? "precision mode — tap the exact control ↑" : "tap a section of the panel ↑"}</div>
+      )}
+      {revealed && <Reveal correct={correct} why={item.why} onNext={() => onGrade(correct)} />}
+    </div>
+  );
+}
+
+/* ---------- multiple choice with spatial anchor ---------- */
+function MCQ({ item, onGrade }) {
+  const [picked, setPicked] = useState(null);
+  const [order] = useState(() => shuffle(item.options.map((_, i) => i)));
+  const revealed = picked !== null;
+  const correct = revealed && order[picked] === item.a;
+
+  return (
+    <div>
+      <div style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.45 }}>{item.q}</div>
+      {item.zone && PANELS[item.deviceId] && (
+        <Panel deviceId={item.deviceId} highlight={item.zone} />
+      )}
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 14 }}>
+        {order.map((optIdx, i) => {
+          const isAnswer = optIdx === item.a;
+          const isPicked = picked === i;
+          let border = T.line, bg = T.panel, color = T.ink;
+          if (revealed && isAnswer) { border = T.teal; bg = "rgba(69,214,190,0.10)"; }
+          if (revealed && isPicked && !isAnswer) { border = T.red; bg = "rgba(255,90,84,0.10)"; }
+          if (revealed && !isPicked && !isAnswer) color = T.faint;
+          return (
+            <button key={i} disabled={revealed} onClick={() => setPicked(i)} style={{
+              textAlign: "left", padding: "13px 14px", borderRadius: 12,
+              border: `1px solid ${border}`, background: bg, color,
+              fontSize: 14.5, lineHeight: 1.4,
+            }}>
+              {item.options[optIdx]}
+            </button>
+          );
+        })}
+      </div>
+      {revealed && <Reveal correct={correct} why={item.why} onNext={() => onGrade(correct)} />}
+    </div>
+  );
+}
+
+/* ---------- free recall: think, reveal, self-grade ---------- */
+function Recall({ item, onGrade }) {
+  const [revealed, setRevealed] = useState(false);
+
+  return (
+    <div>
+      <div style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.45 }}>{item.q}</div>
+      {item.zone && PANELS[item.deviceId] && (
+        <Panel deviceId={item.deviceId} highlight={item.zone} />
+      )}
+      {!revealed ? (
+        <div>
+          <div style={{
+            marginTop: 14, color: T.dim, fontSize: 13.5, lineHeight: 1.55,
+            background: T.panel, border: `1px dashed ${T.line}`, borderRadius: 12, padding: "13px 14px",
+          }}>
+            Say the answer out loud — or trace it on the gear in your head — <em>before</em> revealing.
+            Free recall is the heaviest lift your memory can do; the reveal is just the check.
+          </div>
+          <button onClick={() => setRevealed(true)} style={{
+            width: "100%", marginTop: 14, padding: "14px 0", borderRadius: 12,
+            border: `1px solid ${T.violet}`, background: "rgba(167,139,250,0.10)",
+            color: T.violet, fontSize: 15, fontWeight: 600,
+          }}>Reveal answer</button>
+        </div>
+      ) : (
+        <div style={{ marginTop: 14 }}>
+          <div style={{
+            background: "rgba(167,139,250,0.07)", border: `1px solid ${T.violet}`,
+            borderRadius: 12, padding: "13px 14px", fontSize: 14, lineHeight: 1.6, color: T.ink,
+          }}>
+            {item.ans}
+          </div>
+          <div style={{
+            marginTop: 10, background: T.panelHi, border: `1px solid ${T.line}`,
+            borderRadius: 12, padding: "13px 14px", fontSize: 13.5, lineHeight: 1.55, color: T.dim,
+          }}>
+            {item.why}
+          </div>
+          <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
+            <button onClick={() => onGrade(true)} style={{
+              flex: 1, padding: "14px 0", borderRadius: 12,
+              border: `1px solid ${T.teal}`, background: "rgba(69,214,190,0.10)",
+              color: T.teal, fontSize: 14.5, fontWeight: 600,
+            }}>I had it</button>
+            <button onClick={() => onGrade(false)} style={{
+              flex: 1, padding: "14px 0", borderRadius: 12,
+              border: `1px solid ${T.red}`, background: "rgba(255,90,84,0.08)",
+              color: T.red, fontSize: 14.5, fontWeight: 600,
+            }}>I missed part of it</button>
+          </div>
+          <div style={{
+            color: T.faint, fontSize: 11.5, marginTop: 8, textAlign: "center",
+            fontFamily: "'IBM Plex Mono', monospace",
+          }}>honest grading = accurate scheduling</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- judgment: taste questions with a recorded stance ---------- */
+function Judgment({ item, onGrade, saved, saveOpinion }) {
+  const [order] = useState(() => shuffle(item.options.map((_, i) => i)));
+  const [picked, setPicked] = useState(null);
+  const [note, setNote] = useState("");
+  const agreesWithMe = picked !== null && order[picked] === 0;
+
+  return (
+    <div>
+      <div style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.45 }}>{item.q}</div>
+      <div style={{
+        marginTop: 8, color: T.faint, fontSize: 12, fontFamily: "'IBM Plex Mono', monospace",
+      }}>no wrong answer — but have a reason</div>
+      {saved && (
+        <div style={{
+          marginTop: 10, background: T.panelHi, border: `1px dashed ${T.violet}`,
+          borderRadius: 10, padding: "10px 12px", fontSize: 12.5, color: T.dim, lineHeight: 1.5,
+        }}>
+          <span style={{ color: T.violet, fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, letterSpacing: "0.1em" }}>YOUR RECORDED TAKE · </span>
+          {saved.stance === "stand" ? "you stood by your own call here" : "you came around to mine"}
+          {saved.note ? ` — "${saved.note}"` : ""}
+        </div>
+      )}
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 14 }}>
+        {order.map((oi, i) => {
+          const isPicked = picked === i;
+          const isMine = picked !== null && oi === 0;
+          return (
+            <button key={i} disabled={picked !== null}
+              onClick={() => setPicked(i)}
+              style={{
+                textAlign: "left", padding: "13px 14px", borderRadius: 12, fontSize: 14, lineHeight: 1.45,
+                border: `1px solid ${isPicked ? T.violet : isMine ? T.teal : T.line}`,
+                background: isPicked ? "rgba(167,139,250,0.10)" : isMine ? "rgba(69,214,190,0.07)" : T.panel,
+                color: T.ink, opacity: picked !== null && !isPicked && !isMine ? 0.45 : 1,
+              }}>
+              {item.options[oi]}
+              {isMine && !isPicked && <span style={{ color: T.teal, fontSize: 11, fontFamily: "'IBM Plex Mono', monospace" }}> · my pick</span>}
+              {isMine && isPicked && <span style={{ color: T.teal, fontSize: 11, fontFamily: "'IBM Plex Mono', monospace" }}> · we agree</span>}
+            </button>
+          );
+        })}
+      </div>
+      {picked !== null && (
+        <div style={{ marginTop: 12 }}>
+          <div style={{
+            background: "rgba(167,139,250,0.07)", border: `1px solid ${T.violet}`,
+            borderRadius: 12, padding: "12px 14px",
+          }}>
+            <div style={{
+              fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, letterSpacing: "0.14em",
+              color: T.violet, textTransform: "uppercase", marginBottom: 4,
+            }}>my take</div>
+            <div style={{ fontSize: 13.5, lineHeight: 1.55 }}>{item.take}</div>
+          </div>
+          {agreesWithMe ? (
+            <button onClick={() => { saveOpinion?.(item.id, { stance: "agree", note: "" }); onGrade(true); }} style={{
+              width: "100%", marginTop: 12, padding: "14px 0", borderRadius: 12,
+              border: `1px solid ${T.teal}`, background: "rgba(69,214,190,0.10)",
+              color: T.teal, fontSize: 14.5, fontWeight: 600,
+            }}>Great minds — continue</button>
+          ) : (
+            <div>
+              <textarea value={note} onChange={(e) => setNote(e.target.value)}
+                placeholder="Optional: one line on why you'd do it your way — shown next time this comes up"
+                style={{
+                  width: "100%", minHeight: 54, marginTop: 10, borderRadius: 10,
+                  border: `1px solid ${T.line}`, background: T.bg, color: T.ink,
+                  fontSize: 13, padding: 10, resize: "vertical",
+                }} />
+              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                <button onClick={() => { saveOpinion?.(item.id, { stance: "agree", note: note.trim() }); onGrade(false); }} style={{
+                  flex: 1, padding: "13px 0", borderRadius: 12,
+                  border: `1px solid ${T.teal}`, background: "rgba(69,214,190,0.08)",
+                  color: T.teal, fontSize: 13.5, fontWeight: 600,
+                }}>You've convinced me</button>
+                <button onClick={() => { saveOpinion?.(item.id, { stance: "stand", note: note.trim() }); onGrade(true); }} style={{
+                  flex: 1, padding: "13px 0", borderRadius: 12,
+                  border: `1px solid ${T.violet}`, background: "rgba(167,139,250,0.08)",
+                  color: T.violet, fontSize: 13.5, fontWeight: 600,
+                }}>I stand by mine</button>
+              </div>
+              <div style={{
+                color: T.faint, fontSize: 11, marginTop: 6, textAlign: "center",
+                fontFamily: "'IBM Plex Mono', monospace",
+              }}>"convinced" brings it back sooner · "stand" counts as answered</div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- chain puzzle ---------- */
+function ChainPuzzle({ item, onGrade }) {
+  const [chain, setChain] = useState([]);
+  const [checked, setChecked] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const correct = checked && item.accept.some(
+    (acc) => acc.length === chain.length && acc.every((v, i) => v === chain[i])
+  );
+  const pool = item.pool.filter((p) => !chain.includes(p));
+
+  return (
+    <div>
+      <div style={{
+        fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5,
+        letterSpacing: "0.16em", color: T.violet, textTransform: "uppercase", marginBottom: 6,
+      }}>build the chain</div>
+      <div style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.45 }}>{item.target}</div>
+
+      <div style={{
+        marginTop: 16, minHeight: 56, borderRadius: 12,
+        border: `1px dashed ${chain.length ? T.orange : T.line}`,
+        padding: "10px 12px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6,
+        background: "rgba(255,138,61,0.04)",
+      }}>
+        {chain.length === 0 && (
+          <span style={{ color: T.faint, fontSize: 13 }}>Tap devices below in signal order…</span>
+        )}
+        {chain.map((c, i) => (
+          <span key={c} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            {i > 0 && <span style={{ color: T.orange, fontSize: 13 }}>─</span>}
+            <button disabled={checked} onClick={() => setChain(chain.filter((x) => x !== c))} style={{
+              padding: "8px 12px", borderRadius: 10, border: `1px solid ${T.orange}`,
+              background: "rgba(255,138,61,0.12)", color: T.ink, fontSize: 13.5, fontWeight: 500,
+            }}>{c}</button>
+          </span>
+        ))}
+      </div>
+
+      {!checked && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+          {pool.map((p) => (
+            <button key={p} onClick={() => setChain([...chain, p])} style={{
+              padding: "10px 14px", borderRadius: 10, border: `1px solid ${T.line}`,
+              background: T.panel, color: T.ink, fontSize: 13.5,
+            }}>{p}</button>
+          ))}
+        </div>
+      )}
+
+      {!checked && (
+        <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
+          <button onClick={() => setChecked(true)} disabled={chain.length === 0} style={{
+            flex: 1, padding: "13px 0", borderRadius: 12,
+            border: `1px solid ${chain.length ? T.orange : T.line}`,
+            background: chain.length ? "rgba(255,138,61,0.10)" : "transparent",
+            color: chain.length ? T.orange : T.faint, fontSize: 15, fontWeight: 600,
+          }}>Check chain</button>
+          <button onClick={() => setShowHint(true)} style={{
+            padding: "13px 16px", borderRadius: 12, border: `1px solid ${T.line}`,
+            background: "transparent", color: T.dim, fontSize: 13,
+          }}>Hint</button>
+        </div>
+      )}
+      {showHint && !checked && (
+        <div style={{ color: T.dim, fontSize: 13, marginTop: 10, fontStyle: "italic" }}>{item.hint}</div>
+      )}
+
+      {checked && (
+        <div style={{ marginTop: 6 }}>
+          {!correct && (
+            <div style={{ color: T.dim, fontSize: 13.5, marginTop: 10 }}>
+              A working chain: <span style={{ color: T.ink, fontWeight: 500 }}>{item.accept[0].join(" ─ ")}</span>
+            </div>
+          )}
+          <Reveal correct={correct} why={item.why} onNext={() => onGrade(correct)} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- reveal panel ---------- */
+function Reveal({ correct, why, onNext }) {
+  return (
+    <div style={{ marginTop: 16 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <span style={{
+          width: 10, height: 10, borderRadius: "50%",
+          background: correct ? T.teal : T.red,
+          boxShadow: `0 0 10px ${correct ? T.teal : T.red}`,
+          animation: "ledpulse 1.6s ease infinite",
+        }} />
+        <span style={{ fontWeight: 700, fontSize: 15, color: correct ? T.teal : T.red }}>
+          {correct ? "Patched." : "Not quite — it'll come back around."}
+        </span>
+      </div>
+      <div style={{
+        marginTop: 10, background: T.panelHi, border: `1px solid ${T.line}`,
+        borderRadius: 12, padding: "13px 14px", fontSize: 14, lineHeight: 1.55, color: T.ink,
+      }}>
+        {why}
+      </div>
+      <button onClick={onNext} style={{
+        width: "100%", marginTop: 14, padding: "14px 0", borderRadius: 12,
+        border: `1px solid ${T.orange}`, background: "rgba(255,138,61,0.10)",
+        color: T.orange, fontSize: 15, fontWeight: 600,
+      }}>Next ▸</button>
+    </div>
+  );
+}
+
+/* ---------- LIBRARY ---------- */
+function Library({ core, combos, custom, mastery, addDevice, removeDevice }) {
+  const [adding, setAdding] = useState(false);
+  const [json, setJson] = useState("");
+  const [err, setErr] = useState("");
+  const [preview, setPreview] = useState(null);
+
+  function tryAdd() {
+    setErr("");
+    try {
+      const dev = JSON.parse(json);
+      if (!dev.id || !dev.name || !Array.isArray(dev.items)) {
+        throw new Error("Needs at least: id, name, items[]");
+      }
+      for (const it of dev.items) {
+        if (it.kind === "locate") {
+          throw new Error("locate items need a panel image — built-in devices only for now. Use kind: \"mc\" or \"recall\".");
+        }
+        if (it.kind === "recall") {
+          if (!it.id || !it.q || !it.ans || !it.why) {
+            throw new Error(`Recall item "${it.id || "?"}" needs id, q, ans, why`);
+          }
+        } else {
+          if (!it.id || !it.q || !Array.isArray(it.options) || typeof it.a !== "number" || !it.why) {
+            throw new Error(`Item "${it.id || "?"}" needs id, q, options[], a (index), why`);
+          }
+          it.kind = it.kind || "mc";
+        }
+        it.tags = it.tags || [];
+        it.zone = null;
+      }
+      addDevice(dev);
+      setJson(""); setAdding(false);
+    } catch (e) {
+      setErr(e.message);
+    }
+  }
+
+  const Row = ({ d, removable }) => (
+    <div style={{
+      background: T.panel, border: `1px solid ${T.line}`, borderRadius: 12,
+      padding: "12px 14px",
+    }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 14, fontWeight: 500 }}>{d.name}</div>
+          <div style={{
+            fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: T.faint,
+            letterSpacing: "0.1em", marginTop: 2,
+          }}>
+            {(d.kind || "DEVICE").toUpperCase()} · {d.items.length} ITEMS · {mastery(d)}% SOLID
+          </div>
+        </div>
+        {PANELS[d.id] && (
+          <button onClick={() => setPreview(preview === d.id ? null : d.id)} style={{
+            border: `1px solid ${T.line}`, background: "transparent", color: T.dim,
+            borderRadius: 8, padding: "6px 10px", fontSize: 11,
+            fontFamily: "'IBM Plex Mono', monospace",
+          }}>{preview === d.id ? "hide" : "panel"}</button>
+        )}
+        {removable && (
+          <button onClick={() => removeDevice(d.id)} style={{
+            border: `1px solid ${T.line}`, background: "transparent", color: T.faint,
+            borderRadius: 8, padding: "6px 10px", fontSize: 11,
+            fontFamily: "'IBM Plex Mono', monospace",
+          }}>remove</button>
+        )}
+      </div>
+      {preview === d.id && <Panel deviceId={d.id} interactive={false} />}
+    </div>
+  );
+
+  return (
+    <div>
+      <Silk color={T.orange}>Core curriculum</Silk>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {core.map((d) => <Row key={d.id} d={d} />)}
+        <Row d={combos} />
+      </div>
+
+      <Silk color={T.teal}>Your additions</Silk>
+      {custom.length === 0 && (
+        <div style={{ color: T.faint, fontSize: 13.5, lineHeight: 1.5 }}>
+          Nothing yet. New gear day? Add it below and it joins the daily mix immediately.
+        </div>
+      )}
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {custom.map((d) => <Row key={d.id} d={d} removable />)}
+      </div>
+
+      <div style={{ marginTop: 16 }}>
+        {!adding ? (
+          <button onClick={() => setAdding(true)} style={{
+            width: "100%", padding: "14px 0", borderRadius: 12,
+            border: `1px dashed ${T.teal}`, background: "rgba(69,214,190,0.06)",
+            color: T.teal, fontSize: 14.5, fontWeight: 600,
+          }}>+ Add a device</button>
+        ) : (
+          <div style={{ background: T.panel, border: `1px solid ${T.line}`, borderRadius: 12, padding: 14 }}>
+            <div style={{ fontSize: 13.5, color: T.dim, lineHeight: 1.55 }}>
+              Paste a device definition (JSON). Tip: ask Claude —
+              <em> "write a Patch Dojo device file for my Mutable Rings with 10 items in this schema"</em> —
+              then paste the result here.
+            </div>
+            <pre style={{
+              fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, color: T.faint,
+              background: T.bg, border: `1px solid ${T.line}`, borderRadius: 8,
+              padding: 10, overflowX: "auto", marginTop: 10,
+            }}>{SCHEMA_EXAMPLE}</pre>
+            <textarea
+              value={json} onChange={(e) => setJson(e.target.value)}
+              placeholder='{"id": "rings", "name": "Mutable Rings", ...}'
+              style={{
+                width: "100%", minHeight: 120, marginTop: 10, borderRadius: 8,
+                border: `1px solid ${T.line}`, background: T.bg, color: T.ink,
+                fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, padding: 10,
+                resize: "vertical",
+              }}
+            />
+            {err && <div style={{ color: T.red, fontSize: 12.5, marginTop: 8 }}>{err}</div>}
+            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+              <button onClick={tryAdd} style={{
+                flex: 1, padding: "12px 0", borderRadius: 10,
+                border: `1px solid ${T.teal}`, background: "rgba(69,214,190,0.08)",
+                color: T.teal, fontSize: 14, fontWeight: 600,
+              }}>Add to library</button>
+              <button onClick={() => { setAdding(false); setErr(""); }} style={{
+                padding: "12px 16px", borderRadius: 10, border: `1px solid ${T.line}`,
+                background: "transparent", color: T.dim, fontSize: 13,
+              }}>Cancel</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
