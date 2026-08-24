@@ -1,0 +1,11 @@
+{
+  "name": "patch-dojo",
+  "private": true,
+  "description": "Build tooling for Patch Dojo — see build.py",
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "puppeteer-core": "^24.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
