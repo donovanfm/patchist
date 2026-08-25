@@ -41,7 +41,7 @@ const DEVICE_NAMES = [
   "Moog Matriarch", "Make Noise Maths", "Hologram Microcosm", "Moog Mother-32",
   "Moog DFAM", "Moog Subharmonicon", "Moog Labyrinth", "MI Marbles",
   "MI Plaits", "MI Beads", "MI Rings", "MI Elements", "Make Noise Mimeophon",
-  "Make Noise Morphagene", "Make Noise Strega",
+  "Make Noise Morphagene", "Make Noise Strega", "Make Noise René",
 ];
 
 const html = readFileSync(INDEX);
