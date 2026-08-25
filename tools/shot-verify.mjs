@@ -1,6 +1,6 @@
 // shot-verify.mjs — smoke-verifies the built docs/index.html: serves docs/
 // on a random localhost port, loads it in headless system Chrome via
-// puppeteer-core (no bundled browser download), and fails unless all 12
+// puppeteer-core (no bundled browser download), and fails unless all core
 // device names render on the home screen with zero console errors or page
 // errors. Also drops a screenshot in build/verify-home.png for eyeballing.
 //
@@ -40,7 +40,7 @@ if (!existsSync(INDEX)) {
 const DEVICE_NAMES = [
   "Moog Matriarch", "Make Noise Maths", "Hologram Microcosm", "Moog Mother-32",
   "Moog DFAM", "Moog Subharmonicon", "Moog Labyrinth", "MI Marbles",
-  "MI Plaits", "MI Beads", "MI Rings", "MI Elements",
+  "MI Plaits", "MI Beads", "MI Rings", "MI Elements", "Make Noise Mimeophon",
 ];
 
 const html = readFileSync(INDEX);
@@ -68,7 +68,7 @@ try {
   const bodyText = await page.evaluate(() => document.body.innerText);
   const found = DEVICE_NAMES.filter((n) => bodyText.includes(n));
   const missing = DEVICE_NAMES.filter((n) => !bodyText.includes(n));
-  console.log(`devices rendered: ${found.length}/12`);
+  console.log(`devices rendered: ${found.length}/${DEVICE_NAMES.length}`);
   if (missing.length) problems.push(`missing devices: ${missing.join(", ")}`);
 
   await page.screenshot({ path: join(REPO, "build", "verify-home.png"), fullPage: true });
@@ -82,4 +82,4 @@ if (problems.length) {
   for (const p of problems) console.error("  " + p);
   process.exit(1);
 }
-console.log("PASS: 12/12 devices, no console/page errors");
+console.log(`PASS: ${DEVICE_NAMES.length}/${DEVICE_NAMES.length} devices, no console/page errors`);
