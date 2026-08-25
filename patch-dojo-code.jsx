@@ -3,7 +3,7 @@ import { useState, useEffect, createContext, useContext } from "react";
 const FitCtx = createContext({ fit: false, setFit: () => {} });
 
 /* ============================================================
-   PATCH DOJO v12 — learn your rig for real
+   patch·ist v12 — learn your rig for real
    New in v3:
    • Real panels: the Matriarch line drawing from the official
      Moog manual, and manufacturer top-down photos of Maths and
@@ -2654,8 +2654,8 @@ const BUILDS = [
     outro: "Mic → gain → conservative mix → dark filter → shared space → loop → HOLD. That's a repeatable pre-gig ritual now, not a pile of knobs.",
   },
   {
-    id: "b-seq-dojo",
-    title: "Sequencing Dojo",
+    id: "b-seq-drills",
+    title: "Sequencing Drills",
     device: null,
     desc: "Your named weakness, trained across every device: steps, grooves, warped clocks, and beat-locked loops.",
     steps: [
@@ -3113,19 +3113,12 @@ function gradeItem(rec, correct) {
 }
 
 /* ---------- persistence ---------- */
-const STORE_KEY = "patchdojo-v2"; // same key: v3 progress is compatible
+const STORE_KEY = "patchist-v1"; // do not rename: users' spaced-repetition progress lives under it
 async function loadState() {
   try {
     const res = await window.storage.get(STORE_KEY);
     if (res && res.value) return JSON.parse(res.value);
   } catch (e) { /* first run */ }
-  try {
-    const old = await window.storage.get("patchdojo-v1");
-    if (old && old.value) {
-      const s = JSON.parse(old.value);
-      return { srs: s.srs || {}, stats: { ...(s.stats || {}), builds: {} }, customDevices: s.customDevices || [] };
-    }
-  } catch (e) { /* none */ }
   return null;
 }
 async function saveState(state) {
@@ -3523,7 +3516,7 @@ function Patches({ builtIn, userPatches, addPatch, removePatch }) {
           <div style={{ background: T.panel, border: `1px solid ${T.line}`, borderRadius: 12, padding: 14 }}>
             <div style={{ fontSize: 13.5, color: T.dim, lineHeight: 1.55 }}>
               Paste a patch guide (JSON). Tip: ask Claude —
-              <em> "write a Patch Dojo patch guide for Rings + Mimeophon in this schema"</em> — and paste it here.
+              <em> "write a Patchist patch guide for Rings + Mimeophon in this schema"</em> — and paste it here.
               New gear tags automatically become filter chips.
             </div>
             <pre style={{
@@ -3769,9 +3762,9 @@ function Shell({ children, tab, setTab, inSession }) {
         padding: "14px 18px 12px", borderBottom: `1px solid ${T.line}`,
         display: "flex", alignItems: "baseline", gap: 10,
       }}>
-        <span style={{ fontWeight: 700, fontSize: 18, letterSpacing: "0.02em" }}>PATCH DOJO</span>
-        <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: T.faint, letterSpacing: "0.14em" }}>
-          LEARN YOUR RIG
+        <span style={{ fontWeight: 700, fontSize: 19, letterSpacing: "0.02em" }}>patch·ist</span>
+        <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: T.faint, letterSpacing: "0.06em" }}>
+          /ˈpætʃ.ɪst/ n. one who patches
         </span>
       </header>
 
@@ -4530,7 +4523,7 @@ function Library({ core, combos, custom, mastery, addDevice, removeDevice }) {
           <div style={{ background: T.panel, border: `1px solid ${T.line}`, borderRadius: 12, padding: 14 }}>
             <div style={{ fontSize: 13.5, color: T.dim, lineHeight: 1.55 }}>
               Paste a device definition (JSON). Tip: ask Claude —
-              <em> "write a Patch Dojo device file for my Mutable Rings with 10 items in this schema"</em> —
+              <em> "write a Patchist device file for my Mutable Rings with 10 items in this schema"</em> —
               then paste the result here.
             </div>
             <pre style={{
