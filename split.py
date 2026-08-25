@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Split patch-dojo.jsx into code (placeholders) + assets (base64 data URIs).
+"""Split patchist.jsx into code (placeholders) + assets (base64 data URIs).
 Placeholders are valid string literals: "__ASSET_<NAME>__", so the code file
 still parses. rebuild.py reverses the process byte-identically.
 """
 import json, re, sys
 
-SRC = "patch-dojo.jsx"
-CODE_OUT = "patch-dojo-code.jsx"
-ASSETS_OUT = "patch-dojo-assets.json"
+SRC = "patchist.jsx"
+CODE_OUT = "patchist-code.jsx"
+ASSETS_OUT = "patchist-assets.json"
 
 text = open(SRC, encoding="utf-8").read()
 lines = text.split("\n")

@@ -1,7 +1,7 @@
 {
-  "name": "patch-dojo",
+  "name": "patchist",
   "private": true,
-  "description": "Build tooling for Patch Dojo — see build.py",
+  "description": "Build tooling for patch·ist — see build.py",
   "devDependencies": {
     "esbuild": "^0.25.0",
     "puppeteer-core": "^24.0.0",

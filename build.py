@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the self-contained static site for Patch Dojo.
+"""Build the self-contained static site for patch·ist.
 
-Pipeline: rebuild.py merges patch-dojo-code.jsx + patch-dojo-assets.json into
-build/patch-dojo.jsx, then esbuild bundles it (React + ReactDOM inlined,
+Pipeline: rebuild.py merges patchist-code.jsx + patchist-assets.json into
+build/patchist.jsx, then esbuild bundles it (React + ReactDOM inlined,
 automatic JSX runtime, minified production build) together with a small entry
 module that shims the app's async `window.storage` API onto localStorage.
 The bundle is inlined into a single docs/index.html with zero external
@@ -52,7 +52,7 @@ window.storage = {
 ENTRY = """\
 import "./storage-shim.js";
 import { createRoot } from "react-dom/client";
-import App from "./patch-dojo.jsx";
+import App from "./patchist.jsx";
 createRoot(document.getElementById("root")).render(<App />);
 """
 
@@ -62,7 +62,7 @@ HTML_TEMPLATE = """\
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Patch Dojo</title>
+<title>patch·ist</title>
 <link rel="icon" href="data:,">
 <style>
   html, body { margin: 0; padding: 0; background: #101318; }
@@ -88,7 +88,7 @@ def main():
         sys.exit("esbuild not found — run `npm install` first")
 
     BUILD.mkdir(exist_ok=True)
-    run([sys.executable, "rebuild.py", str(BUILD / "patch-dojo.jsx")])
+    run([sys.executable, "rebuild.py", str(BUILD / "patchist.jsx")])
     (BUILD / "storage-shim.js").write_text(STORAGE_SHIM, encoding="utf-8")
     (BUILD / "entry.jsx").write_text(ENTRY, encoding="utf-8")
 

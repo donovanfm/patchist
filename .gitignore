@@ -1,4 +1,4 @@
 node_modules/
 build/
-# Canonical merged file is a build product — edit patch-dojo-code.jsx instead.
-patch-dojo.jsx
+# Canonical merged file is a build product — edit patchist-code.jsx instead.
+patchist.jsx
