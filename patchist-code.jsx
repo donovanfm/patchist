@@ -1012,7 +1012,7 @@ const CORE_DEVICES = [
         q: "What does inserting a patch cable into most Matriarch input jacks do?",
         options: [
           "Breaks that jack's normalled connection and substitutes your signal",
-          "Sums your signal with the internal one at unity gain",
+          "Sums your signal with the internal one at unity gain — both sources feed the destination together",
           "Nothing until the corresponding routing switch is flipped",
           "Mutes that section until a matching output is also patched",
         ],
@@ -1062,7 +1062,7 @@ const CORE_DEVICES = [
           "Metallic comb-filter textures — repeats fuse into a ringing timbre",
           "A tight slapback with one clean, distinct repeat",
           "Silence — sub-35 ms settings cancel the dry signal",
-          "An octave-up shimmer from the short-time aliasing",
+          "An octave-up shimmer — the short delay times alias against the BBD clock into upper partials",
         ],
         a: 0,
         why: "Very short delay times stack repeats so densely they fuse into a resonant, ringing timbre. The stereo delay doubles as a tone-mangler, not just an echo — a go-to for drone color.",
@@ -1095,10 +1095,10 @@ const CORE_DEVICES = [
         id: "m9", kind: "mc", zone: "util1", tags: [],
         q: "The three ATTENUATORS (two in UTIL 1, one in UTIL 2) are most often used to…",
         options: [
-          "Scale — or fully invert — a modulation source before its destination",
+          "Scale or fully invert a modulation source on the way to its destination",
           "Boost line-level external gear up to modular level",
           "Split one signal four ways like the mults do",
-          "Slew incoming voltages for portamento-style glide",
+          "Slew incoming voltages for portamento-style glide — a lag processor by another name",
         ],
         a: 0,
         why: "They're bipolar (inverting) attenuators: fully counter-clockwise flips a signal upside down. A full-range LFO into cutoff is seasickness, not music — modulation depth control IS the patch.",
@@ -1108,7 +1108,7 @@ const CORE_DEVICES = [
         q: "Your LFO-to-cutoff wobble vanished right after you patched a cable near the filter. Most likely cause?",
         options: [
           "A cable broke a normalled mod path — restore it or re-patch the LFO",
-          "The LFO resets to zero depth whenever a cable is inserted",
+          "The LFO resets to zero depth whenever a cable is inserted anywhere in its row",
           "Low resonance is masking the modulation audibly",
           "The delay's feedback loop is absorbing the LFO signal",
         ],
@@ -1182,7 +1182,7 @@ const CORE_DEVICES = [
           "Selects subdivisions of the external tempo — SHIFT adds triplets",
           "Detunes against the clock for controlled drift effects",
           "Nothing — the knob is locked out while synced",
-          "Scales swing amount from straight up to full shuffle",
+          "Scales swing amount from perfectly straight up to a full triplet shuffle feel",
         ],
         a: 0,
         why: "Free-running, RATE is 20–280 BPM. Synced (MIDI, external clock, or TAP tempo), it becomes a subdivision selector — eighths to sixteenths to triplets with SHIFT held. One knob turn re-grids the arp against the beat: an instant fill move.",
@@ -1276,7 +1276,7 @@ const CORE_DEVICES = [
         options: [
           "Zero — attenuverters output nothing at their center position",
           "Half the input signal at normal, positive polarity",
-          "The input at full strength, exactly as it entered",
+          "The input passed through at full strength, exactly as it entered the channel",
           "The input at full strength, but inverted in polarity",
         ],
         a: 0,
@@ -1299,7 +1299,7 @@ const CORE_DEVICES = [
         q: "The LOG–EXP response knob changes…",
         options: [
           "The function's curve, from logarithmic through linear to exponential",
-          "The function's total length, from milliseconds to minutes",
+          "The function's total length, from a few milliseconds up to several whole minutes",
           "The trigger threshold, from sensitive to gate-only",
           "The output range, from ±5 volts up to ±10 volts",
         ],
@@ -1347,7 +1347,7 @@ const CORE_DEVICES = [
         q: "The same gate into the TRIG input instead produces…",
         options: [
           "A complete rise-then-fall every time, whatever the gate length",
-          "A sustaining envelope held for the full gate duration",
+          "A sustaining envelope that holds its peak for the full duration of the incoming gate",
           "Nothing unless CYCLE is engaged on that channel",
           "A slewed copy of the gate with rounded edges",
         ],
@@ -1407,7 +1407,7 @@ const CORE_DEVICES = [
         q: "Straight from the manual: a steady clock into channel 1's TRIG, with Rise set LONGER than the gap between pulses, turns Maths into…",
         options: [
           "A voltage-controlled clock divider — it ignores triggers mid-function",
-          "A clock multiplier — extra pulses fire during each rise",
+          "A clock multiplier — extra pulses are generated during each rise to fill in the gaps",
           "A random gate generator seeded by the incoming clock",
           "A swing processor that delays every alternate pulse",
         ],
@@ -1420,7 +1420,7 @@ const CORE_DEVICES = [
         options: [
           "Gate into SIGNAL, Rise sets the delay, take the gate from EOR",
           "Loop the gate through SUM twice for propagation delay",
-          "Gate into TRIG with Fall at maximum for a late echo",
+          "Gate into TRIG with Fall at its maximum setting, producing one late echo per incoming hit",
           "Use the OR output — it lags SUM by a fixed interval",
         ],
         a: 0,
@@ -1534,7 +1534,7 @@ const CORE_DEVICES = [
         q: "The Microcosm's effects are organized into which four families?",
         options: [
           "Micro Loop, Granules, Glitch, Multidelay",
-          "Reverb, Delay, Granular, Looper",
+          "Reverb, Delay, Granular, Looper — the four DSP engines",
           "Haze, Tunnel, Mosaic, Warp",
           "Texture, Pattern, Freeze, Echo",
         ],
@@ -1570,7 +1570,7 @@ const CORE_DEVICES = [
         q: "The SPACE knob…",
         options: [
           "Reverb and delay mixed onto the effect — full clockwise is 100% wet",
-          "Stereo width, from mono up to an exaggerated wide field",
+          "Stereo width, from summed mono up to an exaggerated super-wide field",
           "Pre-delay on the dry path before the effect engine",
           "A pitch-shimmer layer added above the wet signal",
         ],
@@ -1594,7 +1594,7 @@ const CORE_DEVICES = [
         q: "The REPEATS knob governs…",
         options: [
           "Effect duration and persistence — how long material carries on",
-          "The count of parallel grain voices, from one to eight",
+          "The count of parallel grain voices running at once, from one up to eight",
           "Looper record length, from two seconds up to sixty",
           "The stereo ping-pong rate of the delay families",
         ],
@@ -1805,7 +1805,7 @@ const CORE_DEVICES = [
         options: [
           "A percussive AD shape that ignores how long you hold the gate",
           "A drone — the envelope never closes once triggered",
-          "A looping envelope that retriggers at the LFO's rate",
+          "A looping envelope that retriggers itself continuously at the LFO section's rate",
           "A reversed envelope — decay first, then the attack",
         ],
         a: 0,
@@ -1828,7 +1828,7 @@ const CORE_DEVICES = [
         q: "Marking a step with ACCENT does what, exactly?",
         options: [
           "Routes a fixed boost to VCF and VCA together — louder and brighter",
-          "Raises only the VCA level by an adjustable panel amount",
+          "Raises only the VCA level for that step, by an amount the panel makes adjustable",
           "Transposes the step up an octave for extra emphasis",
           "Doubles the gate length so accented notes ring longer",
         ],
@@ -1971,7 +1971,7 @@ const CORE_DEVICES = [
         options: [
           "It also shortens the VCA envelope's decay — tighter, not just softer",
           "Nothing further — velocity maps purely to loudness",
-          "It detunes that step downward in proportion to the level",
+          "It also detunes that step downward, in exact proportion to the velocity level set",
           "It closes the filter for that step by a fixed amount",
         ],
         a: 0,
@@ -2008,7 +2008,7 @@ const CORE_DEVICES = [
           "White noise in the mix — or an external source once patched",
           "A noise gate threshold on the final output stage",
           "The filter's self-noise level at high resonance",
-          "Random timing jitter applied to the sequencer clock",
+          "Random timing jitter applied to the sequencer's master clock for human feel",
         ],
         a: 0,
         why: "Same Moog normalling pattern as the Mother-32: noise holds the seat until a cable claims it. Snares and hats live on this knob — or route the Matriarch in and the DFAM's envelopes chop IT per step.",
@@ -2020,7 +2020,7 @@ const CORE_DEVICES = [
           "A melodic eight-note pattern instrument — mallets, bells, pulses",
           "Unstable — the envelopes need fast settings to close",
           "A drone box — the sequencer disengages at slow tempos",
-          "A sample-and-hold voice clocked by its own trigger row",
+          "A sample-and-hold voice clocked by its own trigger row's slowed-down pulses",
         ],
         a: 0,
         why: "Nothing about the architecture says 'drums' except the presets you imagine. Two oscillators, a ladder filter, three envelopes, and an eight-step brain make a gorgeous slow arpeggiator — the ambient quest hiding inside the percussion box.",
@@ -2143,7 +2143,7 @@ const CORE_DEVICES = [
         q: "SEQ 1/2 CV and CLK outputs on the patchbay mean the Subharmonicon can…",
         options: [
           "Export its polyrhythmic clock and quantized pitch to other gear",
-          "Receive external sequences that override its own steps",
+          "Receive external sequences that override its own internal step values entirely",
           "Sync its rhythm generators to incoming MIDI only",
           "Mirror the VCO outputs for external filtering chains",
         ],
@@ -2160,10 +2160,10 @@ const CORE_DEVICES = [
         id: "sh7", kind: "mc", zone: "envs", tags: ["idm"],
         q: "Turn VCF EG AMT counterclockwise from center. Each note now…",
         options: [
-          "DUCKS the filter — a negative envelope closes it per hit for a reverse-bite attack, the same trick the DFAM plays",
-          "Opens the filter twice as far",
-          "Bypasses the envelope entirely",
-          "Triggers both sequencers"
+          "DUCKS the filter — a negative envelope closes it per hit for a reverse-bite attack, the DFAM's same trick",
+          "Opens the filter twice as far on every note — the boosted range the manual refers to as its 'overdrive bias' mode",
+          "Bypasses the envelope entirely so the cutoff knob alone shapes every note statically",
+          "Triggers both sequencers at once from the filter's zero-crossings, a documented easter egg",
         ],
         a: 0,
         why: "Negative envelope amount inverts the articulation: instead of a bright attack that darkens, you get a swallowed attack that blooms. On subharmonic drones it reads as the chord chewing its own downbeats — free rhythm from the filter section.",
@@ -2173,9 +2173,9 @@ const CORE_DEVICES = [
         q: "SEQ OCT switches the sequencers' step reach between…",
         options: [
           "±1, ±2, or ±5 octaves — from tight melodic motion to register-leaping sequences",
-          "Major, minor, and chromatic scales",
-          "2, 3, or 4 steps per sequence",
-          "Forward, reverse, and pendulum"
+          "Major, minor, or chromatic scale masks applied ahead of the quantizer's JI tables",
+          "2, 3, or 4 steps per sequence, trading length for the polyrhythm generators' resolution",
+          "Forward, reverse, or pendulum playback order for both sequencers simultaneously",
         ],
         a: 0,
         why: "The same four knobs write a gentle two-octave line or a five-octave gesture depending on this switch — and since each sequencer can drive any combination of the VCO and subs via SEQ ASSIGN, wide reach on one sequencer against narrow reach on the other is instant counterpoint.",
@@ -2210,7 +2210,7 @@ const CORE_DEVICES = [
           "A sine VCO (20 Hz–5 kHz) and a triangle Mod VCO (LO–1.3 kHz)",
           "Two matched sawtooth VCOs a fixed fifth apart",
           "A square VCO with a dedicated sub-octave divider",
-          "A triangle VCO plus a digital wavetable modulator",
+          "A triangle VCO paired with a digital wavetable modulation oscillator",
         ],
         a: 0,
         why: "A deliberately pure pair: the sine has nothing to hide until the folder gives it harmonics; the triangle Mod VCO reaches from LFO territory into audio-rate FM (MOD→VCO FM AMT). Turn a SEQ AMT fully up to QTZ and that oscillator's sequence snaps to the quantizer's scale.",
@@ -2232,7 +2232,7 @@ const CORE_DEVICES = [
         q: "The FILTER MODE knob does what — and what's unusual about it?",
         options: [
           "It morphs continuously between low-pass and band-pass — a state-variable",
-          "It switches LP/HP in two steps, like the Mother-32's ladder",
+          "It switches LP/HP in two hard steps — the same topology as the Mother-32's ladder",
           "It selects among four ladder slopes, 6 to 24 dB per octave",
           "It cross-fades the filter against the wavefolder's output",
         ],
@@ -2246,7 +2246,7 @@ const CORE_DEVICES = [
           "The wavefolder path against the filter path — two parallel voices",
           "The left output against the right for stereo width",
           "Sequencer 1's voice against sequencer 2's voice",
-          "The dry oscillator mix against the processed signal",
+          "The dry oscillator mix against the fully processed end of the signal chain",
         ],
         a: 0,
         why: "This is the 'parallel generative' in the name: the same material goes down two roads — creased vs. smoothed — and BLEND (a CV input on the bay) decides the mixture moment to moment. Each path has its own VCA; EG-modulated blend is timbre that breathes.",
@@ -2292,7 +2292,7 @@ const CORE_DEVICES = [
         q: "CHAIN SEQ plus the BIT SHIFT + ADVANCE combo give you…",
         options: [
           "A 16-step chained sequence, with the write head offset from playback",
-          "Two synced 8-step loops that trade bars automatically",
+          "Two synced 8-step loops automatically trading bars back and forth every cycle",
           "A 16-step sequence that plays forward then backward",
           "An 8-step loop whose write head follows one step behind",
         ],
@@ -2318,7 +2318,7 @@ const CORE_DEVICES = [
           "Which sequencer's triggers fire the envelopes — and the blend between",
           "The balance of EG1's output against EG2's at the VCAs",
           "Attack-versus-decay weighting shared by both envelopes",
-          "How strongly incoming MIDI velocity scales the envelopes",
+          "How strongly incoming MIDI velocity scales both of the envelope amounts at once",
         ],
         a: 0,
         why: "The two SEQs can run different lengths, shifts, and corruption — TRIG MIX decides whose pulse animates the voice. Ride it live and the articulation migrates between two rhythmic worlds without touching either pattern.",
@@ -2352,7 +2352,7 @@ const CORE_DEVICES = [
         q: "The t section generates random rhythms. What do t BIAS and JITTER control there?",
         options: [
           "BIAS sets gate length 1–99%; JITTER runs timing from deterministic to fully random",
-          "BIAS pans gates between outputs; JITTER adds swing up to 75%",
+          "BIAS pans the gates across the three outputs; JITTER dials swing feel in, up to a 75% shuffle",
           "BIAS sets clock division; JITTER detunes the master rate",
           "BIAS mutes t1 or t3; JITTER doubles pulses at random"
         ],
@@ -2377,7 +2377,7 @@ const CORE_DEVICES = [
         options: [
           "1 to 16 steps, with 5, 7, 10 and 14 hiding between the graduations",
           "2 to 32 steps in powers of two only",
-          "1 to 8 steps, doubled by holding the DEJA VU button",
+          "1 to 8 steps, doubled up to 16 by holding the DEJA VU button while turning",
           "4 to 64 steps, halved when externally clocked"
         ],
         a: 0,
@@ -2388,7 +2388,7 @@ const CORE_DEVICES = [
         q: "SPREAD fully clockwise turns X1–X3 into…",
         options: [
           "Random GATES — only the minimum and maximum voltages remain possible",
-          "A single repeated constant voltage on all three outputs",
+          "One constant voltage, repeated identically across all three of the X outputs",
           "Perfectly uniform noise across the whole range",
           "Copies of the Y output at three phases"
         ],
@@ -2400,7 +2400,7 @@ const CORE_DEVICES = [
         q: "STEPS turned clockwise from noon does something unusual for a 'smoothness' knob:",
         options: [
           "Quantizes to a scale, then progressively strips notes until only the root remains",
-          "Adds portamento between steps, longest at full clockwise",
+          "Adds portamento between the quantized steps, stretching longest at fully clockwise settings",
           "Doubles the step rate against the incoming clock",
           "Freezes the current voltage and ignores new clocks"
         ],
@@ -2412,7 +2412,7 @@ const CORE_DEVICES = [
         q: "X BIAS is described as 'the probabilistic equivalent of an offset.' Meaning:",
         options: [
           "It skews the ODDS toward low or high voltages — it doesn't shift outputs",
-          "It adds a fixed DC offset summed after the quantizer",
+          "It adds a fixed DC offset, summed into the outputs just after the quantizer stage",
           "It transposes the quantizer's root note up or down",
           "It compresses the range symmetrically toward center"
         ],
@@ -2424,7 +2424,7 @@ const CORE_DEVICES = [
         q: "The X MODE button changes how X1, X2 and X3 relate. One documented mode:",
         options: [
           "X2 follows the panel while X1 and X3 take OPPOSITE values",
-          "X1 leads and X2/X3 echo it two steps late",
+          "X1 leads while X2 and X3 echo it, each arriving exactly two steps late",
           "All three average together onto X2 only",
           "The outputs rotate roles on every loop restart"
         ],
@@ -2436,7 +2436,7 @@ const CORE_DEVICES = [
         q: "What clocks the X voltages?",
         options: [
           "The t section's own outputs — or a common external clock",
-          "Only an external clock; X is unclocked otherwise",
+          "Only an external clock at the dedicated X CLOCK jack; X is unclocked otherwise",
           "A fixed internal timer independent of everything",
           "The DEJA VU CV input's rising edges"
         ],
@@ -2454,9 +2454,9 @@ const CORE_DEVICES = [
         q: "DEJA VU below noon versus past noon — two different kinds of not-quite-loop:",
         options: [
           "Below noon LEAKS fresh random values into the loop; past noon keeps the values but SHUFFLES their order",
-          "Below noon is slower, past noon faster",
-          "Both directions just change loop length",
-          "Past noon disables the loop"
+          "Below noon slows the clock and past noon speeds it — Deja Vu doubles as the rate's fine trim",
+          "Both directions just change loop length; the printed LENGTH values interpolate between detents",
+          "Past noon disables the loop entirely, which is why the buttons stop blinking there",
         ],
         a: 0,
         why: "Noon is the sealed loop. Counterclockwise, the material itself slowly mutates — a melody that erodes. Clockwise, the notes stay but the sequence re-deals them — same vocabulary, new sentences. Two distinct kinds of variation on one knob, either side of the lock.",
@@ -2484,7 +2484,7 @@ const CORE_DEVICES = [
         q: "Plaits' model banks are organized as:",
         options: [
           "Two banks of eight — the second bank focused on noisy and percussive sounds",
-          "Four banks of four, grouped by synthesis era",
+          "Four banks of four models, grouped chronologically by synthesis era and lineage",
           "One bank of sixteen, scrolled with a long press",
           "Three banks of eight unlocked by firmware level"
         ],
@@ -2498,7 +2498,7 @@ const CORE_DEVICES = [
           "8 octaves by default — narrowable to 14 semitones for precision",
           "2 octaves fixed, extended only by V/OCT",
           "8 octaves fixed, with no alternative range",
-          "±7 semitones around a center set by V/OCT"
+          "±7 semitones around a center note set by the V/OCT input's incoming voltage"
         ],
         a: 0,
         why: "Eight octaves is for exploring; fourteen semitones is for TUNING. The narrow mode turns a twitchy full-range knob into a musician's fine-tune — worth setting once and forgetting on a melodic voice.",
@@ -2508,7 +2508,7 @@ const CORE_DEVICES = [
         q: "The manual lists TRIG's 'four percussive purposes.' Three of them are:",
         options: [
           "Fires the internal envelope, excites the physical models, strikes the internal low-pass gate",
-          "Resets the oscillator phase, mutes AUX, latches the model",
+          "Resets the oscillator's phase, mutes the AUX output, and latches the currently selected model in place",
           "Advances the model bank, gates OUT, samples FREQUENCY",
           "Syncs to MIDI, resets MORPH, opens the LEVEL input"
         ],
@@ -2522,7 +2522,7 @@ const CORE_DEVICES = [
           "Setting how much the INTERNAL envelope modulates timbre — reset it to noon or the envelope takes over",
           "Nothing — attenuverters are inert without a cable",
           "Acting as a fine-tune for the FREQUENCY knob",
-          "Scaling the trigger's velocity into loudness"
+          "Scaling the incoming trigger's velocity into loudness — taller gate voltages strike the low-pass gate harder"
         ],
         a: 0,
         why: "Straight from the manual, warning included: with TRIG patched, unpatched attenuverters route the internal decaying envelope to their parameter. Forget this and a 'dead' knob mysteriously animates your sound — or your sound refuses to sit still. Noon is off.",
@@ -2533,7 +2533,7 @@ const CORE_DEVICES = [
         options: [
           "External CV takes over the internal low-pass gate — your envelope, your dynamics",
           "It sets the output volume of AUX only",
-          "It becomes a second V/OCT summed with the first",
+          "It becomes a second V/OCT input, summed with the first for stacked transposition",
           "It gates the model-selection CV"
         ],
         a: 0,
@@ -2544,7 +2544,7 @@ const CORE_DEVICES = [
         q: "While MODEL CV is being modulated, the LED column shows:",
         options: [
           "Steady = the model playing now; slow-blinking = the center the buttons still adjust",
-          "A bargraph of the incoming CV's voltage",
+          "A bargraph of the incoming CV's voltage, sweeping up and down the LED column like a level meter",
           "All banks flashing until the CV stops",
           "Only the destination model, buttons locked out"
         ],
@@ -2556,7 +2556,7 @@ const CORE_DEVICES = [
         q: "HARMONICS, TIMBRE and MORPH mean…",
         options: [
           "Different things per model — three macro axes whose roles the engine defines",
-          "Fixed roles: overtone level, filter cutoff, wavetable position",
+          "Fixed roles on every model: overtone level, filter cutoff, and wavetable scan position",
           "The same three filter parameters on every model",
           "Coarse, medium and fine versions of one timbre control"
         ],
@@ -2574,9 +2574,9 @@ const CORE_DEVICES = [
         q: "Mult OUT and AUX into a crossfader (or X-Pan). What have you gained?",
         options: [
           "A free extra timbral axis — every model's main voice fading against its own variant under CV control",
-          "Twice the volume",
-          "Stereo width only",
-          "Nothing; AUX mirrors OUT"
+          "Twice the level into the mixer, useful headroom since Plaits runs quieter than the DPO",
+          "Stereo width — OUT and AUX are the left and right halves of an encoded stereo image",
+          "Nothing — AUX mirrors OUT exactly on most models, so the crossfade sits silent at both ends",
         ],
         a: 0,
         why: "AUX is never a copy — it's each model's alter ego (the sub, the noise, the raw layer). Crossfading between the pair is a fourth macro knob the panel doesn't have, and with the fader CV'd it becomes per-note timbre articulation on top of HARMONICS/TIMBRE/MORPH.",
@@ -2618,7 +2618,7 @@ const CORE_DEVICES = [
           "The buffer is backed up — and restored the next time the module powers on",
           "The freeze slowly degrades, tape-style, until silence",
           "The buffer clears to protect the converters",
-          "Nothing special — freeze has no time-dependent behavior"
+          "Nothing special happens — freeze has no documented time-dependent behavior at all"
         ],
         a: 0,
         why: "A ten-second freeze is a save command: power the rack down, come back tomorrow, and the chord is still there waiting. Your best frozen moment can open the next session — an heirloom drone.",
@@ -2628,7 +2628,7 @@ const CORE_DEVICES = [
         q: "The three small mix controls are:",
         options: [
           "FEEDBACK (limiting flavored by the quality setting) · DRY/WET · REVERB",
-          "INPUT GAIN · OUTPUT LEVEL · STEREO WIDTH",
+          "INPUT GAIN · OUTPUT LEVEL · STEREO WIDTH — the standard utility trio on granular processors",
           "FEEDBACK · DELAY TIME · SHIMMER",
           "DRY/WET · TONE · NOISE GATE"
         ],
@@ -2641,7 +2641,7 @@ const CORE_DEVICES = [
         options: [
           "Granularizes internally stored Plaits wavetable buffers — it becomes a standalone synth",
           "Mutes its outputs and blinks, waiting for signal",
-          "Self-patches feedback into the buffer as a drone",
+          "Self-patches its feedback path into the empty buffer — building a slowly thickening internal drone",
           "Plays a calibration sine at 1 kHz"
         ],
         a: 0,
@@ -2654,7 +2654,7 @@ const CORE_DEVICES = [
           "L carries the mono sum; randomized grain parameters also randomize each grain's PAN",
           "R's signal is lost; pan is always center",
           "The module halves its grain count to save DSP",
-          "L carries dry only, wet requires the R jack"
+          "L carries only the dry signal path; hearing the wet grains requires the R jack to be patched as well"
         ],
         a: 0,
         why: "Mono-safe by design — and in stereo, chaos is spatial: any randomness in a grain's parameters spreads it across the field. The wider your randomization, the wider your image, for free.",
@@ -2669,10 +2669,10 @@ const CORE_DEVICES = [
         id: "bd6", kind: "mc", zone: "quality", hard: true, tags: ["idm"],
         q: "A feedback patch that purred at high quality snarls after you switch to a lower quality. Why?",
         options: [
-          "Feedback's character is tied to the quality mode — clean brickwall limiting at high fidelity, tape-style saturation at low",
-          "Lower quality raises the gain",
-          "The buffer cleared on the switch",
-          "The seed rate doubled"
+          "Feedback's character is tied to the quality mode — clean brickwall limiting at high fidelity, tape saturation at low",
+          "Lower quality modes raise the internal gain staging by 6 dB, quietly pushing the same feedback setting past unity",
+          "The buffer cleared during the mode switch, so the feedback now recirculates fresh silence",
+          "The seed rate doubled when the sample rate halved, so grains overlap twice as densely",
         ],
         a: 0,
         why: "The quality button is a misbehavior selector, not just a resolution knob: the same feedback amount that stayed politely limited in hi-fi mode saturates and folds in lo-fi. Choose the mode for how you want the module to fail, then set feedback for how close to failure you fly.",
@@ -2682,9 +2682,9 @@ const CORE_DEVICES = [
         q: "Patching a slow envelope or sequencer gate into the FREEZE input turns freezing into…",
         options: [
           "An ARRANGEMENT tool — the patch decides when time stops and resumes, no hands needed",
-          "A volume duck",
-          "A grain-size modulator",
-          "A reset for the buffer"
+          "A volume duck — the gate lowers the wet mix while high, the documented sidechain trick",
+          "A grain-size modulator — freeze length maps onto SIZE while the gate stays open",
+          "A buffer reset — each gate clears and re-arms the recording, like a looper's undo",
         ],
         a: 0,
         why: "A gate at FREEZE does exactly what the button does, which means any part of the rig can conduct the freezing: a Matriarch envelope's end, a divided clock, a René gate. Freeze on the phrase boundaries and the granulator breathes with the music instead of with your free hand.",
@@ -2713,7 +2713,7 @@ const CORE_DEVICES = [
         options: [
           "Rings detects the note change, strums itself, and synthesizes its own excitation",
           "Silence — Rings needs at least an audio input to resonate",
-          "A drone at the new pitch, with no attack at all",
+          "A continuous drone at each new pitch, with no strum or attack transient at all",
           "Only every other note sounds, alternating voices"
         ],
         a: 0,
@@ -2724,7 +2724,7 @@ const CORE_DEVICES = [
         q: "Setting polyphony to 4 means…",
         options: [
           "Four sequential notes overlap without cutting each other's tails — chords come from strumming fast",
-          "Four CV inputs activate for true four-note control",
+          "Four separate CV inputs activate for true simultaneous four-note polyphonic control, one voice per jack",
           "The resonator splits into four detuned copies",
           "Latency increases fourfold for the extra voices"
         ],
@@ -2738,7 +2738,7 @@ const CORE_DEVICES = [
           "The frequency ratios between partials — the perceived material: plate, bar, string",
           "The number of active voices, one to four",
           "Stereo width between ODD and EVEN outputs",
-          "The attack sharpness of the internal exciter"
+          "The attack sharpness of the internal exciter's pulse, from soft mallet to hard pluck"
         ],
         a: 0,
         why: "One knob reshapes the physics: with sympathetic strings it retunes the string ratios (with notches at octaves and fifths); with the inharmonic string it dials modulation and detune. Same knob, three different laws of nature.",
@@ -2750,7 +2750,7 @@ const CORE_DEVICES = [
           "Even harmonics cancel by symmetry — the physical-modeling cousin of a square wave's PWM",
           "The exciter is muted at center",
           "Both outputs phase-invert against each other",
-          "The damping filter peaks at that setting"
+          "The damping filter peaks exactly at that setting, notching the fundamental's even partials"
         ],
         a: 0,
         why: "Strike a string exactly at its middle and the even modes can't form. Sweep POSITION and you get the phaser-like comb of a pick sliding along a string — modulation destination number one on this module.",
@@ -2761,7 +2761,7 @@ const CORE_DEVICES = [
         options: [
           "A fine-tune — the input is normalized to 1/12 V, so the attenuverter sweeps ±1 semitone",
           "Inactive, like any unpatched attenuverter",
-          "A coarse transpose in octave steps",
+          "A coarse transpose in whole-octave steps, matching the FREQUENCY knob's printed detents",
           "The internal exciter's level control"
         ],
         a: 0,
@@ -2772,7 +2772,7 @@ const CORE_DEVICES = [
         q: "Only the ODD output is patched. You hear…",
         options: [
           "Everything — with one jack, both signals mix into it; two jacks split odd/even",
-          "Only half the harmonics, permanently",
+          "Only half of the harmonic series, permanently — the even partials need their own jack",
           "Nothing until EVEN is also patched",
           "The dry exciter signal alone"
         ],
@@ -2784,7 +2784,7 @@ const CORE_DEVICES = [
         q: "BRIGHTNESS low versus high simulates…",
         options: [
           "Wood or nylon versus glass or steel",
-          "Small rooms versus cathedrals",
+          "Small practice rooms versus cathedrals",
           "Slow strums versus fast strums",
           "Old strings versus new strings"
         ],
@@ -2801,10 +2801,10 @@ const CORE_DEVICES = [
         id: "rg8", kind: "mc", zone: "iorow", tags: ["jazz"],
         q: "You patch a quiet line-level source straight into Rings' IN and barely anything happens. The reason:",
         options: [
-          "The audio input expects MODULAR levels — a quiet source barely tickles the modes; add gain upstream before blaming the resonator",
-          "IN only accepts triggers",
-          "The polyphony setting is eating it",
-          "DAMPING is too low"
+          "The audio input expects MODULAR levels — a quiet source barely tickles the modes; add gain upstream",
+          "IN only accepts triggers and short impulses; sustained audio needs the STRUM input instead",
+          "The polyphony setting is stealing the input's energy, splitting it across four silent voices",
+          "DAMPING is too low, so the modes ring out before the exciter can accumulate any energy",
         ],
         a: 0,
         why: "A resonator answers energy: whisper at it and it whispers back. The fix is a preamp or VCA stage before IN — the same lesson as the Morphagene's Auto-Level and the Erbe-Verb's 3:00 unity, spelled differently: know each box's idea of 'loud enough.'",
@@ -2813,10 +2813,10 @@ const CORE_DEVICES = [
         id: "rg9", kind: "mc", zone: "iorow", hard: true, tags: ["ambient"],
         q: "You patch a cable into STRUM and the module goes quiet. What law did you just invoke?",
         options: [
-          "Patching an input DISABLES the corresponding internal intelligence — you took over strum duty and then didn't send any strums",
-          "STRUM mutes the outputs by design",
-          "The cable shorted V/OCT",
-          "Polyphony reset to 1"
+          "Patching an input DISABLES the corresponding internal intelligence — you took over strum duty and sent nothing",
+          "STRUM mutes the outputs by design whenever a cable is present — an anti-pop protection measure built into the jack",
+          "The cable shorted V/OCT's normalling, dropping the resonator's pitch below the audible range",
+          "Polyphony reset to one voice, and that voice is waiting for the tail of the previous note",
         ],
         a: 0,
         why: "Rings' magic is a chain of smart normalizations — V/OCT changes trigger internal strums, IN gets an internal exciter — and every cable you add politely fires one of those brains. Silence after patching means a job transferred to you that you haven't started doing yet.",
@@ -2844,7 +2844,7 @@ const CORE_DEVICES = [
         q: "Elements' three exciter families are…",
         options: [
           "BOW (friction), BLOW (air/noise), STRIKE (percussion) — mixed by their level knobs",
-          "PLUCK, HAMMER, SCRAPE — selected one at a time",
+          "PLUCK, HAMMER, and SCRAPE — three momentary gesture models, selectable one at a time",
           "SINE, SAW, NOISE — classic oscillator sources",
           "TAPE, GRAIN, IMPULSE — sample-based excitation"
         ],
@@ -2858,7 +2858,7 @@ const CORE_DEVICES = [
           "Hammer/mallet/stick samples, physical mallet models, plectrums, then bouncing particles",
           "Sixteen velocity curves for the strike",
           "Room sizes for the strike's ambience",
-          "Metal, wood, rubber and felt EQ presets"
+          "Metal, wood, rubber, and felt EQ presets applied over a single fixed hammer strike sample"
         ],
         a: 0,
         why: "One knob is an entire percussion cabinet — and it ends in physics-simulated particles raining on the surface. FLOW does the equivalent for BLOW: a wavetable scan through colors of noise (LFO it for turbulent air).",
@@ -2880,7 +2880,7 @@ const CORE_DEVICES = [
         q: "SPACE at maximum, then a very high CV into its input. Documented result:",
         options: [
           "The reverb tail FREEZES — it stops decaying, so you can overdub layers into chords",
-          "The output hard-clips as a warning",
+          "The output hard-clips as a deliberate warning that the reverb's feedback has crossed unity gain",
           "The stereo field collapses to mono",
           "The resonator re-tunes an octave down"
         ],
@@ -2893,7 +2893,7 @@ const CORE_DEVICES = [
         options: [
           "One output carries the exciter, the other the resonator — a component split for external mixing",
           "It mutes the wet path entirely, dry only",
-          "It sums everything to the left output",
+          "It sums the entire voice to the left output, freeing the right jack to act as a headphone monitor feed",
           "It bypasses the resonator completely"
         ],
         a: 0,
@@ -2904,7 +2904,7 @@ const CORE_DEVICES = [
         q: "Feeding your clarinet into the EXT INs means…",
         options: [
           "Your playing becomes the excitation — the modal structure resonates to your breath and articulation",
-          "The clarinet is mixed dry alongside the synth voice",
+          "The clarinet is simply mixed dry alongside the synthesized voice, the two sharing the output VCA",
           "Elements auto-tunes itself to the clarinet's pitch",
           "The internal exciters get louder to compete"
         ],
@@ -2918,7 +2918,7 @@ const CORE_DEVICES = [
           "The envelope of the exciter gesture — how the bow/blow/strike energy rises and falls per gate",
           "The master output EQ tilt",
           "The reverb's early reflections",
-          "The pitch envelope of each note"
+          "The pitch envelope applied to each note's attack — a short chirp that rises into the sustained fundamental"
         ],
         a: 0,
         why: "The gesture knob: percussive stabs at one end, slow swelling bows at the other. With GATE and STRENGTH patched from the rack, CONTOUR is the difference between a struck bell and a bowed one — same structure, different hand.",
@@ -2933,10 +2933,10 @@ const CORE_DEVICES = [
         id: "el8", kind: "mc", zone: "bow", tags: ["ambient"],
         q: "Raise BOW, BLOW, and STRIKE together. What kind of instrument results?",
         options: [
-          "An impossible one — a breathy, bowed sustain with a mallet transient, all exciting one resonator at once",
-          "The three cancel each other out",
-          "Three separate voices in unison",
-          "A feedback loop"
+          "An impossible one — a breathy, bowed sustain with a mallet transient, all exciting one resonator",
+          "The three cancel — bow and blow are phase-opposed by design, and strike splits the difference",
+          "Three separate voices in unison, one per exciter, each with its own copy of the resonator",
+          "A feedback loop — the exciter bus saturates and the module self-oscillates like a filter",
         ],
         a: 0,
         why: "Physical modeling's cheat over physics: a real string is bowed OR struck, but here all three energies pour into the same body simultaneously. The mix of exciters is as much the sound's identity as the resonator's GEOMETRY — orchestration inside a single note.",
@@ -2946,9 +2946,9 @@ const CORE_DEVICES = [
         q: "An LFO into FLOW does what to the blown exciter?",
         options: [
           "Scans through colors of noise like a wavetable — turbulent, shifting air instead of one static breath",
-          "Changes the blowing volume only",
-          "Detunes the resonator",
-          "Gates the reverb"
+          "Changes only the blowing loudness — FLOW is the breath's VCA, per the exciter block diagram",
+          "Detunes the resonator against the exciter, the wind-instrument equivalent of pulling a slide",
+          "Gates the reverb's input so the air arrives in rhythmic puffs synced to the LFO",
         ],
         a: 0,
         why: "FLOW is the air's spectrum, and modulating it is weather: the breath component swirls from dark rush to thin hiss while the pitch holds still. Under a clarinet at the EXT IN it reads as a second, synthetic breath circling the real one.",
@@ -2981,7 +2981,7 @@ const CORE_DEVICES = [
         q: "What is a Zone, and what is the module doing with the Zones you're NOT in?",
         options: [
           "One of 8 nested time ranges — and audio is always being written into ALL of them",
-          "One of 8 separate buffers — only the selected Zone records",
+          "One of 8 separate, isolated buffers — only the currently selected Zone is ever being recorded into",
           "A preset slot storing knob positions",
           "A stereo width setting from mono to super-wide"
         ],
@@ -2993,9 +2993,9 @@ const CORE_DEVICES = [
         q: "Turning RATE smears pitch, doppler-style. When does Rate movement become clean, pitch-free switching?",
         options: [
           "When a clock is patched to TEMPO — Rate then crossfades between divisions with no doppler",
-          "When Repeats is below noon",
-          "Never — doppler is inherent to the design",
-          "When both FLIP and HOLD are lit"
+          "When Repeats sits below noon, where the buffer is short enough to hide the pitch smears",
+          "Never — doppler is inherent to the tape-style design; clean switching is what Zones are for",
+          "When both FLIP and HOLD are lit, which freezes the read head and lets Rate jump freely",
         ],
         a: 0,
         why: "Unclocked, Rate is continuous and tape-like: changes leave pitch traces in the repeats. Clocked, the Mimeophon switches between tempo divisions via slewless crossfade — instant, doppler-free. Same knob, two personalities; µRate stays continuous either way, so you keep doppler on tap.",
@@ -3005,7 +3005,7 @@ const CORE_DEVICES = [
         q: "REPEATS goes from one echo up past ∞. Engage HOLD, and the same knob now does what?",
         options: [
           "Sets the START POINT of the held repeat within the current Zone",
-          "Nothing — Repeats is locked while HOLD is lit",
+          "Nothing at all — the Repeats knob is locked out while the HOLD light is lit",
           "Sets output volume of the held loop",
           "Crossfades between held and live signal"
         ],
@@ -3016,10 +3016,10 @@ const CORE_DEVICES = [
         id: "mp4", kind: "mc", zone: "color", tags: [],
         q: "Where does COLOR sit when you want repeats closest to uncolored — and what lives on either side?",
         options: [
-          "~3:00 is unity; darker echo/BBD/tape territory below, thin sizzling early-digital above",
-          "Noon is unity; low-pass left, high-pass right",
-          "Fully clockwise is unity; everything else darkens",
-          "Unity depends on the current Zone"
+          "~3:00 is unity; darker echo/BBD/tape territory below it, thin sizzling early-digital above",
+          "Noon is unity; a low-pass filter opens to the left and a high-pass filter opens to the right",
+          "Fully clockwise is unity; everything below rolls off highs the way generations of tape do",
+          "Unity moves with the current Zone — larger rooms shift the neutral point clockwise",
         ],
         a: 0,
         why: "The manual's map: darkest oil-can echo, warm BBD, mid-crunch BBD, tape, crisp clean, then thin early-digital sizzle. Unity at about 3:00 — so most of the knob's travel is flavors of degradation, and Color modulation is cumulative: it keeps re-filtering each pass through the feedback loop.",
@@ -3028,10 +3028,10 @@ const CORE_DEVICES = [
         id: "mp5", kind: "mc", zone: "halo", tags: ["ambient"],
         q: "HALO is named for a printing flaw — excess ink bleeding around printed edges. At maximum, the halos do something extra:",
         options: [
-          "They get injected into the feedback path along with the repeats",
-          "They switch from stereo to mono",
-          "They mute the dry signal entirely",
-          "They hard-pan alternately left and right"
+          "They get injected into the feedback path along with the repeats — echoes of the blur of echoes",
+          "They switch from stereo to mono, gathering the smear into the center for the final build",
+          "They mute the dry signal entirely, a wet-only mode the manual calls 'full halo'",
+          "They hard-pan alternately left and right, doubling as a ping-pong effect at the extreme",
         ],
         a: 0,
         why: "Halo smears sound around the edges of each repeat in stereo. Push it toward max and the smear itself enters the feedback network for further copying — echoes of the blur of echoes. Color sets the halo's timbre, so the two knobs are always in conversation.",
@@ -3041,9 +3041,9 @@ const CORE_DEVICES = [
         q: "SKEW: press versus HOLD the button. What's the difference?",
         options: [
           "Press skews L/R Rates apart; hold engages Ping Pong (unskewed) or Swap (skewed)",
-          "Press is momentary skew, hold latches it",
-          "Press skews, hold resets skew to zero",
-          "Press affects Rate, hold affects Color"
+          "Press is a momentary skew that relaxes on release; holding latches the same amount permanently",
+          "Press skews the rates; holding resets the skew to zero and re-syncs the two channels",
+          "Press affects Rate only; holding transfers the skew amount onto Color for tilted repeats",
         ],
         a: 0,
         why: "Pressed, one channel's Rate rises while the other falls — instant stereo divergence. Held with channels unskewed, you get Ping Pong: inputs sum to mono and repeats bounce L↔R. Held while skewed, you get Swap: the feedback paths trade sides. The Zone Window flashes to tell you either is on.",
@@ -3076,10 +3076,10 @@ const CORE_DEVICES = [
         id: "mp9", kind: "mc", zone: "io", tags: [],
         q: "Only the L[M] input is patched. What's happening on the R side?",
         options: [
-          "R input is normalled to L — mono in, and Skew/Halo/Ping Pong render it stereo out",
-          "The R channel stays silent until patched",
-          "R auto-generates an inverted copy for width",
-          "The module switches to half-rate mono processing"
+          "R is normalled to L — mono in, and Skew/Halo/Ping Pong render it stereo out",
+          "The R channel stays silent until patched; the Mimeophon treats every input strictly independently",
+          "R auto-generates an inverted copy of L for width, the same trick the Erbe-Verb's outputs use",
+          "The module halves its rate resolution to process the single channel at double quality",
         ],
         a: 0,
         why: "Mono-to-stereo is the default posture: one cable in, both outputs live. Skew splits the repeat rates, Halo smears the space between them. Or run dual-mono — a second signal into R with Skew for two independent delay lines that share one set of knobs.",
@@ -3094,10 +3094,10 @@ const CORE_DEVICES = [
         id: "mp10", kind: "mc", zone: "zonectl", hard: true, tags: ["idm"],
         q: "Why does jumping Zones mid-groove never throw the echoes out of time?",
         options: [
-          "Every Zone's range is exactly 2, 4, or 8 times its neighbor's, and adjacent Zones overlap — so the repeats land on related divisions",
-          "The Zones resync to the next downbeat automatically",
-          "It does throw them out of time; you must re-tune Rate",
-          "Zone changes mute the output until the next bar"
+          "Every Zone's range is exactly 2, 4, or 8 times its neighbor's, and adjacent Zones overlap — repeats land on related divisions",
+          "The Zones quietly resync to the next downbeat whenever the Zone knob or its CV crosses a boundary, per the sync appendix",
+          "It does throw them out of time — the trick is riding µRate to bend the repeats back into the pocket",
+          "Zone changes crossfade over exactly one repeat, so the old echo always hands off to the new one",
         ],
         a: 0,
         why: "The ranges are engineered: Zones 2–7 each overlap their neighbor by 50%, and every boundary is a power-of-two relationship. Zones 0 and 7 are the wild ones — each spans 16× (Zone 0 is a 4-octave Karplus playground) where the middle Zones span 4×. Time travel with a seatbelt.",
@@ -3107,9 +3107,9 @@ const CORE_DEVICES = [
         q: "Dual-mono: a drum bus into L, a synth into R, taking both outputs separately. What still leaks between them?",
         options: [
           "Halo and Ping Pong — both push some repeats of each input to the OPPOSITE output; Skew stays clean per side",
-          "Nothing — the channels are fully isolated",
-          "Everything — the inputs are always summed",
-          "Only the dry signals cross over"
+          "Nothing — the two channels are fully isolated, which is what makes the dual-mono patch reliable",
+          "Everything — the two inputs are summed to mono ahead of the buffer; any apparent separation is an illusion of panning",
+          "Only the dry signals cross over; the wet paths are hard-panned by the output mixer design",
         ],
         a: 0,
         why: "The manual blesses dual-mono — two delay lines sharing one set of knobs, with Skew giving each side its own Rate — but warns that Halo's stereo smear and Ping Pong's bouncing deliberately cross the streams. Isolation purists keep both off; everyone else calls the bleed glue.",
@@ -3142,7 +3142,7 @@ const CORE_DEVICES = [
         q: "Where does Vari-Speed play back at ORIGINAL speed and pitch?",
         options: [
           "~2:30 going forward, ~9:30 in reverse — the activity window lights green at both",
-          "12:00 exactly — dead center is unity",
+          "12:00 exactly — dead center is unity, mirroring the Vari-Speed of classic tape decks",
           "Fully clockwise — it only slows down from there",
           "Anywhere — speed is set by the clock input, not the knob"
         ],
@@ -3154,9 +3154,9 @@ const CORE_DEVICES = [
         q: "You overdub while playback runs reversed and an octave down. What lands in the recording?",
         options: [
           "Exactly what you heard — recording runs at constant speed, so audible playback mods get baked in",
-          "The dry input only; modulation never records",
-          "Nothing — recording is disabled while Vari-Speed is off 1/1",
-          "The new audio, but pitched inversely to compensate"
+          "The dry input only — modulation never records, which is what makes overdubs safe to improvise",
+          "Nothing — recording is disabled whenever Vari-Speed is off 1/1, to protect the splice grid",
+          "The new audio pitched inversely, so it lands correct when playback returns to normal speed",
         ],
         a: 0,
         why: "Recording and playback are independent: recording always runs at constant speed and direction, so whatever mangling you're hearing is preserved. The manual calls it two machines in one box — a modulated player and a straight recorder. What you hear is what you get.",
@@ -3166,7 +3166,7 @@ const CORE_DEVICES = [
         q: "Gene-Size defines the Gene in units of…",
         options: [
           "Time — so the Gene's length is independent of Vari-Speed",
-          "Samples — so faster playback means shorter Genes",
+          "Samples — so that faster playback yields proportionally shorter Genes",
           "Splices — it subdivides by marker count",
           "Percent of the Reel"
         ],
@@ -3178,9 +3178,9 @@ const CORE_DEVICES = [
         q: "The Morph journey, counterclockwise to clockwise:",
         options: [
           "Gaps between Genes → seamless at ~9:00 → 2 and 3 overlapping Genes → random pitch-UP and panning past ~2:30",
-          "Dry → chorus → flanger → reverb",
-          "Forward → reverse → random direction",
-          "Mono → stereo → random pan only"
+          "Dry → chorus → flanger → reverb — the classic modulation-effects ladder, advancing one effect per quarter turn",
+          "Forward → reverse → random direction — Morph is the playback-direction lottery knob",
+          "Mono → stereo → randomly panned — a width control that happens to live in the tape section",
         ],
         a: 0,
         why: "Fully counterclockwise is pointillism — silence between Genes. Around 9:00 they loop seamlessly (opposing activity window turns amber at integers). Keep going and instances stack 2/1, then 3/1, then the module starts randomly pitching Genes upward and spreading them across the field.",
@@ -3189,10 +3189,10 @@ const CORE_DEVICES = [
         id: "mg5", kind: "mc", zone: "clocks", hard: true, tags: ["idm"],
         q: "A clock at CLK IN does two very different jobs, split by the Morph knob. What are they?",
         options: [
-          "Morph low: Gene Shift (clock steps through Genes) · Morph high: Time Stretch (Vari-Speed becomes pitch without speed)",
-          "Morph low: sync record · Morph high: sync playback",
-          "It always just retriggers the Splice",
-          "Morph low: halves speed · Morph high: doubles it"
+          "Morph low: Gene Shift — clock steps through Genes · Morph high: Time Stretch — Vari-Speed becomes pitch without speed",
+          "Morph low: the clock synchronizes recording start points — bar-aligned · Morph high: the clock re-syncs playback restarts — to the next downbeat",
+          "It always simply retriggers the current Splice — the Morph knob only shapes the retrigger's fade",
+          "Morph low: halves the incoming rate · Morph high: doubles it, a clock modifier for the EOSG",
         ],
         a: 0,
         why: "With Gene-Size below full Splice: Morph at ~11:00 or lower (red window) makes each pulse jump to the next Gene — Synchronous Granulation. Morph above 2/1 (blue window) enters Time Stretch, where the clock owns the timeline and Vari-Speed turns into a pitch control that doesn't change speed.",
@@ -3202,9 +3202,9 @@ const CORE_DEVICES = [
         q: "You turn ORGANIZE mid-phrase. When does the newly-selected Splice actually start?",
         options: [
           "When the current Splice or Gene reaches its end — Organize is patient by design",
-          "Instantly, cutting off the current audio",
-          "On the next clock at CLK IN",
-          "Only after you also press Shift"
+          "Instantly, cutting the current audio mid-word the way the Shift button's gate input does",
+          "On the next pulse at CLK IN, which is what the manual means by 'quantized navigation'",
+          "Only once you also press Shift to confirm — Organize alone just previews the target",
         ],
         a: 0,
         why: "Organize (and Shift) wait for the end of the current Splice/Gene, firing the EOSG on the way out — that's what keeps re-organized loops musical instead of glitchy. Its CV range is 0–5V on purpose: sized for sequencers like René or Pressure Points. And the knob always overrides Shift.",
@@ -3214,9 +3214,9 @@ const CORE_DEVICES = [
         q: "Record into a brand-new Splice at the end of the Reel — versus overdubbing into the current one. The moves:",
         options: [
           "New Splice: hold REC, press SPLICE · Current Splice (Time Lag Accumulation): just press REC",
-          "New Splice: double-tap REC · Current: hold REC",
-          "New Splice: press SPLICE alone · Current: press REC twice",
-          "Both need SHIFT held first"
+          "New Splice: double-tap REC quickly · Current: hold REC through one full loop of playback",
+          "New Splice: press SPLICE alone at the loop point · Current: press REC exactly twice",
+          "Both need SHIFT held first — the record combos all live behind the shift layer",
         ],
         a: 0,
         why: "Plain REC on an existing Splice is Time Lag Accumulation — layering onto the loop as it replays, with S.O.S. deciding the live/loop blend. Hold-REC-press-SPLICE appends a fresh Splice instead. Single-button actions trigger on RELEASE, which is what lets the combos exist without misfires.",
@@ -3226,9 +3226,9 @@ const CORE_DEVICES = [
         q: "Your source is way too quiet for the modular world. The Morphagene's built-in fix:",
         options: [
           "Hold REC, press SHIFT — Auto-Leveling analyzes the input and normalizes the gain",
-          "Turn the input trimmer on the back panel",
-          "Record it 8 times with S.O.S. at noon",
-          "There is none — level it upstream"
+          "Trim the input gain pot on the rear PCB, the one adjustment the manual sends you inside for",
+          "Record the source eight times with S.O.S. at noon; the layers sum up to modular level",
+          "There is none — the Morphagene expects you to level everything upstream at the mixer",
         ],
         a: 0,
         why: "There's no analog input gain at all: leveling is a measurement. Hold REC and tap SHIFT while sound plays — keep holding for a 'rolling listen' — and the module normalizes toward 10Vpp. Re-run it whenever you swap between line and modular sources, or the mic ritual gets ruined by a whisper-quiet capture.",
@@ -3237,10 +3237,10 @@ const CORE_DEVICES = [
         id: "mg9", kind: "mc", zone: "shiftsd", hard: true, tags: [],
         q: "What exactly lives on the microSD card?",
         options: [
-          "Reels as mg1.wav…mgw.wav — 32-bit float 48kHz stereo, ≤2.9 min, ≤300 Splices as standard .wav markers",
-          "A proprietary .mrp database only the module reads",
-          "Just settings; audio lives in internal flash",
-          "MP3s of the last session"
+          "Reels as mg1.wav…mgw.wav — 32-bit float 48kHz stereo, ≤2.9 min, splice markers as standard .wav markers",
+          "A proprietary .mrp database that only the module can read, which is why backups need the copy ritual",
+          "Just settings and calibration; the audio itself lives in internal flash and never leaves the module",
+          "Rendered stems of each Splice as separate files, one folder per Reel, ready for the DAW",
         ],
         a: 0,
         why: "Reels are ordinary .wav files (FAT32 card, root directory) and Splice markers are standard .wav markers — Reaper or Audacity can build or edit them. The module is ALWAYS writing your latest takes to the card, and a flashing SHIFT button means the card is busy: not the moment to pull it.",
@@ -3255,10 +3255,10 @@ const CORE_DEVICES = [
         id: "mg10", kind: "mc", zone: "io", hard: true, tags: ["ambient"],
         q: "During Sound-On-Sound, playback can run in REVERSE while you record. What does that make possible?",
         options: [
-          "Two sounds playing in opposite directions in one Splice — the machine records forward while playing you backward",
-          "Nothing; recording disables reverse",
-          "Automatic palindrome loops",
-          "It erases the previous layer"
+          "Two sounds playing in opposite directions in one Splice — it records forward while playing you backward",
+          "Nothing — engaging record forces playback forward, which is why reverse overdubs need two passes",
+          "Automatic palindrome loops — the machine mirrors whatever you record into a forward-back pair",
+          "It erases the previous layer; reverse playback and S.O.S. layering are mutually exclusive",
         ],
         a: 0,
         why: "The Morphagene never records in reverse — but it happily plays in reverse while recording, so your new forward layer lands on top of a backwards one. Overdub against a reversed, pitched-down copy of yourself and the Splice contains both time directions at once.",
@@ -3267,10 +3267,10 @@ const CORE_DEVICES = [
         id: "mg11", kind: "mc", zone: "buttons", hard: true, tags: ["idm"],
         q: "Patch EOSG back into the SPLICE gate input. The manual endorses this — with a warning. What happens?",
         options: [
-          "Automatic quasi-random micromontage: each window's end drops a new Splice marker — but you can hit the 300-Splice cap fast or pile markers unevenly",
-          "The module enters a test mode",
-          "All existing Splices merge into one",
-          "Nothing; SPLICE ignores its own outputs"
+          "Automatic quasi-random micromontage — each window's end drops a new marker; watch the 300-Splice cap and uneven pileups",
+          "A feedback screech — the gate output couples into the audio path through the splice bus",
+          "A perfectly regular grid of markers, exactly one per Gene — the documented preparation step for Time Stretch mode",
+          "Nothing — the Splice input ignores the module's own outputs to prevent exactly this patch",
         ],
         a: 0,
         why: "Self-patching the end-of-gene gate into the splice-marker input makes the machine chop itself while Slide and Organize wander — instant, evolving micromontage. The caveat is bookkeeping: 300 Splices maximum, and markers can crowd one end of the Reel. Perform it, then prune.",
@@ -3303,9 +3303,9 @@ const CORE_DEVICES = [
         q: "TONIC versus TONES — who does what?",
         options: [
           "Tonic is pitch (20Hz–10kHz coarse, plus fine and 1V/oct) · Tones selects WHICH flavors get activated into the experiment",
-          "Tonic is volume, Tones is pitch",
-          "They're coarse and fine tune of the same thing",
-          "Tonic is the filter's key-tracking"
+          "Tonic is the master volume of the internal voice · Tones is its pitch, quantized to the overtone series",
+          "They're simply coarse and fine tuning of one oscillator — the alchemical names disguising an utterly standard pair of controls",
+          "Tonic sets the filter's key-tracking amount · Tones sets the filter's resonance character",
         ],
         a: 0,
         why: "One oscillator core, two questions: how high (Tonic) and which character (Tones). The triangle core and the unused sub harmonics each get their own output jack, so the 'discarded' flavors are still patchable substance.",
@@ -3314,10 +3314,10 @@ const CORE_DEVICES = [
         id: "st2", kind: "mc", zone: "timedecay", tags: ["ambient"],
         q: "The manual's alchemy, decoded: TIME, DECAY, and ABSORB are —",
         options: [
-          "Delay time (the drip rate into the filter) · feedback iterations, a handful to infinity · how much filtered substance is lost each pass vs presented for blending",
-          "Attack, decay, and sustain of an envelope",
-          "Three flavors of reverb size",
-          "LFO rate, depth, and offset"
+          "Delay time (the drip rate into the filter) · feedback iterations, a handful to infinity · how much filtered substance is lost each pass",
+          "Attack, decay, and sustain segments of the output envelope — a standard ADSR wearing alchemical ceremony robes · nothing more",
+          "Three flavors of reverb size — small chamber, mid hall, and endless cavern, crossfaded",
+          "LFO rate, LFO depth, and LFO offset for the module's single internal modulator",
         ],
         a: 0,
         why: "Strip the mysticism and it's a feedback delay: Time sets the rate substances drip into the filter, Decay sets how many times they go around, Absorb decides what each pass surrenders to the earth. The poetry is the interface; the circuit is an echo with opinions.",
@@ -3326,10 +3326,10 @@ const CORE_DEVICES = [
         id: "st3", kind: "mc", zone: "timedecay", hard: true, tags: [],
         q: "Two things are true about TIME's modulation inputs. Which pair?",
         options: [
-          "Time Modulation is normalled to the Sub Harmonics out (self-wobble by default) · Time UNITY CV is full-scale and unattenuated — 'be careful'",
-          "Both are attenuated and normalled to ground",
-          "Time Mod only accepts clock pulses · Unity is 1V/oct",
-          "They're duplicates of each other"
+          "Time Modulation is normalled to the Sub Harmonics out (self-wobble by default) · Time UNITY CV is full-scale and unattenuated",
+          "Both inputs are attenuated and normalled to ground · the pair is summed onto one internal bus before reaching the delay line's core",
+          "Time Mod accepts only clock pulses for sync · Unity is the 1V/oct input for playing the delay as a voice",
+          "They're duplicates at different sensitivities · the manual keeps both only for patch-cable convenience",
         ],
         a: 0,
         why: "The default patch is the module modulating its own delay time with its own sub harmonics — the seasick character IS the normalling. And the Unity input bypasses every attenuator at ±10V full scale; the manual's entire safety briefing is two words: be careful.",
@@ -3339,9 +3339,9 @@ const CORE_DEVICES = [
         q: "FILTER sits inside the feedback loop, not after it. Consequence:",
         options: [
           "Each iteration gets re-filtered, so repeats darken cumulatively — Filter CCW from noon makes the echo age as it dwells",
-          "It only shapes the dry signal",
-          "It has no effect once Decay is high",
-          "It hard-mutes below 9:00"
+          "It only shapes the dry signal on its way in; the feedback path taps off ahead of the filter stage and never revisits it",
+          "It has no audible effect once Decay is high, because the feedback gain swamps the filter's slope",
+          "It hard-mutes below 9:00 — the manual's 'almost no substances pass' means a gate, not a slope",
         ],
         a: 0,
         why: "Full CW passes all substances through to be decayed; CCW passes almost nothing. Because it's in the loop, every pass compounds — the Echo-Verb patch turns this into a dark reverb that keeps dwelling and dimming after the tones stop, and the Wow-and-Flutter patch calls Filter and Absorb the age and quality of the 'tape.'",
@@ -3350,10 +3350,10 @@ const CORE_DEVICES = [
         id: "st5", kind: "mc", zone: "activation", tags: [],
         q: "ACTIVATION governs how the Strega Tones enter the experiment. What does external audio need?",
         options: [
-          "To be activated at its source — Activation only gates the internal tones; external substance rides in via Strength and the External Constant",
-          "Nothing — everything is auto-activated",
-          "A gate at the 1V/oct input",
-          "Activation above noon, always"
+          "To be activated at its SOURCE — Activation only gates the internal tones; external substance rides in via Strength and External Constant",
+          "Nothing special — everything reaching the External Substance input is automatically activated by a dedicated internal envelope follower",
+          "A gate patched at the 1V/oct input, which doubles as the external-audio activation trigger",
+          "Activation above noon at all times, or the external path stays closed regardless of Strength",
         ],
         a: 0,
         why: "Activation Constant continuously pours tones in; Activation Interference lets the Time/Filter experiment reach back and influence its own input — the module feeding itself again. Your clarinet, though, must arrive already 'activated': shaped upstream, leveled by Strength, blended by External Constant.",
@@ -3362,10 +3362,10 @@ const CORE_DEVICES = [
         id: "st6", kind: "mc", zone: "agitation", tags: ["idm"],
         q: "The gold plates: squares versus circles.",
         options: [
-          "Squares are Gateways (destinations), circles are Bridges (sources) — touch one of each and your body patches them together",
-          "Squares are outputs, circles are decorations",
-          "They're capacitive volume controls",
-          "All plates are the same touch pad"
+          "Squares are Gateways (destinations), circles are Bridges (sources) — touch one of each and your body patches them",
+          "Squares are outputs you can tap audio from with a damp finger; circles are purely decorative etching",
+          "They're capacitive volume controls — each plate sets the level of the section it sits nearest to",
+          "All the plates are one touch surface; where you touch just sets modulation depth, not routing",
         ],
         a: 0,
         why: "Skin is the patch cable: bridge a circular source to a square gateway and you're injecting agitation by hand, with pressure as depth. The manual's Touch Activation patch runs the whole instrument this way — one hand on the Activation gateway, the other wandering the bridges.",
@@ -3375,9 +3375,9 @@ const CORE_DEVICES = [
         q: "The documented STRENGTH-based ring-mod trick:",
         options: [
           "Patch Strength Out to Activation CV In — the external signal's energy amplitude-modulates the tones",
-          "Patch CV 1 to the Filter CV — that's the ring mod",
-          "Max out Strength until it clips",
-          "Patch Tones Out back to External In"
+          "Patch CV 1 to the Filter CV with the attenuverter inverted — that spectral clash is the ring mod",
+          "Max out Strength until the input stage folds over; the foldback products are the ring modulation",
+          "Patch Tones Out back into External In and let the two oscillators multiply in the input mixer",
         ],
         a: 0,
         why: "Strength runs unity (CCW) to massive gain (CW, up to 20Vpp), and its output is patchable audio. Sent to Activation CV, your source multiplies against the tones — ring-mod flavor from a witch's kitchen. The tamer sibling: CV 1 (the DC envelope of your input) to Activation CV, so the tones follow your playing's loudness.",
@@ -3392,10 +3392,10 @@ const CORE_DEVICES = [
         id: "st8", kind: "mc", zone: "agitation", tags: ["ambient"],
         q: "The Agitation generator's SPEED covers what range — and what keeps it cycling forever?",
         options: [
-          "About one minute per cycle up to audio rate (~1kHz) — and the Begin/End input is normalled to gate-high, so it self-loops until a cable says otherwise",
-          "1–10 Hz, and it needs a clock to run at all",
-          "Only audio rates; it's an oscillator",
-          "It cycles once per power-on"
+          "About one minute per cycle up to audio rate (~1kHz) — and Begin/End is normalled gate-high, so it self-loops until a cable intervenes",
+          "0.1 to 10 Hz only, and it free-runs solely while a clock present at Begin/End defines the cycle — remove that clock and the function halts",
+          "Audio rates only — the agitation generator is really the module's second oscillator in disguise",
+          "One cycle per power-on unless retriggered; the spiral graphic marks it as a one-shot function",
         ],
         a: 0,
         why: "Geological to audible on one knob, with Angle leaning the rise against the fall. The normalled-high Begin/End is why it never stops by default — a gate takes command of when agitation happens, and the manual's dummy-cable trick is the plain off-switch.",
@@ -3404,10 +3404,10 @@ const CORE_DEVICES = [
         id: "st9", kind: "mc", zone: "external", tags: ["jazz"],
         q: "How do you SET the right Strength for your instrument, by eye?",
         options: [
-          "Watch the CV 1 LED — set Strength so the LED follows your playing's loudness; CV 1 is the DC envelope of the external input",
-          "Turn Strength up until it distorts, then back off",
-          "There's a meter mode in a hidden menu",
-          "Strength is auto-calibrated"
+          "Watch the CV 1 LED — set Strength so the LED follows your playing's loudness; CV 1 is the input's DC envelope",
+          "Turn Strength up until the output audibly distorts, then back it off a quarter turn — the manual's rule of thumb",
+          "Hold the Activation gateway plate while playing; the tones' response is the calibration reference",
+          "There's a hidden meter mode — hold no controls and the touch plates display level in sequence",
         ],
         a: 0,
         why: "The manual's own method: CV 1 is an envelope follower on your signal, and its LED is therefore a level meter for free. Bonus trick from the same page: patch CV 1 to Activation CV and the internal tones swell with your clarinet's dynamics — the drone breathes when you do.",
@@ -3440,9 +3440,9 @@ const CORE_DEVICES = [
         q: "Two clocks in, three sequences out. How?",
         options: [
           "X-CLK runs the X channel and moves C horizontally · Y-CLK runs Y and moves C vertically — C is born from their relationship",
-          "The third channel has its own hidden clock",
-          "Z-MOD is the third clock",
-          "It's two sequences; the third output is a mult"
+          "The third channel carries its own hidden internal clock, phase-locked to whichever input arrived first",
+          "Z-MOD is the third clock — the three channels map one-to-one onto the three clock-capable inputs",
+          "It's really only two sequences · the C-channel outputs are a buffered mult of X — mixed with an attenuated copy of Y's stepped voltage",
         ],
         a: 0,
         why: "X/Red and Y/Green are independent Snake sequences. C/Orange is the Cartesian one: each X pulse steps it sideways, each Y pulse steps it up or down, and its CV and gates emerge from how the two clocks interlock. Polyrhythmic clocks in, three interlocking melodies out.",
@@ -3451,10 +3451,10 @@ const CORE_DEVICES = [
         id: "rn2", kind: "mc", zone: "knobs", tags: [],
         q: "You switch to the Y channel and the knobs don't match what's playing. Why — and what's the instant fix?",
         options: [
-          "René plays from MEMORY; a knob only takes effect when turned and reached — press SCAN on the FUN page to stamp all 16 at once",
-          "The knobs are broken in Y mode",
-          "You must hold the Y button while turning",
-          "Knob values are global across channels"
+          "René plays from MEMORY; a knob registers when turned and reached — SCAN on the FUN page stamps all 16 at once",
+          "The knobs are disabled in Y mode; the green channel is CV-programmed only, per the Cartesian design",
+          "You must hold the Y button while turning each knob, which is why programming feels slow at first",
+          "Knob values are global across all three channels; what you hear is X's tuning — bled straight through into the Y channel",
         ],
         a: 0,
         why: "Sixteen knobs serve three channels times 64 states, so the hardware positions are just an input device — each channel's values live in memory until you overwrite them. Turning a knob registers the change when the sequence next visits that location; SCAN writes the whole panel in one gesture.",
@@ -3463,10 +3463,10 @@ const CORE_DEVICES = [
         id: "rn3", kind: "mc", zone: "pads", tags: [],
         q: "A location is ACCESS-off. SLEEP decides what happens when the sequence gets there:",
         options: [
-          "SLEEP off: skip past it (shorter loop) · SLEEP on: the CV rests there for a clock while the GATES keep going",
-          "SLEEP mutes the whole channel at that step",
-          "SLEEP reverses direction at that step",
-          "SLEEP has no interaction with ACCESS"
+          "SLEEP off: skip past it, shortening the loop · SLEEP on: the CV rests there a clock while the GATES keep going",
+          "SLEEP mutes the whole channel for that step — CV and gates both — like a rest written into the score",
+          "SLEEP reverses the sequence direction at that location and lights the pad red as a warning",
+          "SLEEP has no interaction with ACCESS; it governs how long the module idles before the screensaver",
         ],
         a: 0,
         why: "Seek versus sleep. Skipping turns 16 steps into any loop length; sleeping keeps the timing grid intact but freezes the melody while rhythm continues — and on the Cartesian channel a sleep can only be woken by the axis that caused it, which can make gorgeous long rests.",
@@ -3475,10 +3475,10 @@ const CORE_DEVICES = [
         id: "rn4", kind: "mc", zone: "pads", hard: true, tags: ["idm"],
         q: "Nothing is patched to X-MOD. What do the FUN.MOD pads (RESET · CLK · RUNSTP · DIR) do now?",
         options: [
-          "They become performance buttons — manual reset, manual clock advance, stop/start, direction flip by touch",
-          "Nothing — they need a signal to matter",
-          "They flash an error pattern",
-          "They reprogram the Snake pattern"
+          "They become performance buttons — manual reset, manual clock advance, stop/start, and direction flip by touch",
+          "Nothing — the FUN.MOD row is strictly a routing matrix and needs a signal at MOD to matter at all",
+          "They flash an error pattern until a cable arrives, since MOD options without a source are invalid",
+          "They reprogram the Snake pattern, one of the sixteen paths per pad, exactly like the SNAKE page",
         ],
         a: 0,
         why: "Every MOD behavior has a hands-on fallback: unpatched, the pad itself is the gate. That turns the FUN page into a play surface — tap CLK to nudge the sequence, RUNSTP to hold it, DIR to run it backwards. One constraint: RUNSTP and DIR are mutually exclusive per channel.",
@@ -3487,10 +3487,10 @@ const CORE_DEVICES = [
         id: "rn5", kind: "mc", zone: "navrow", tags: ["ambient"],
         q: "Press the currently-selected channel's button a second time. You've entered:",
         options: [
-          "LATCH — touched locations override ACCESS and GATE, always fire gates, and make the grid a playable keyboard",
-          "The firmware update screen",
-          "A panic mode that clears the channel",
-          "The Snake pattern editor"
+          "LATCH — touched locations override ACCESS and GATE, always fire gates, and the grid becomes a playable keyboard",
+          "The firmware version display — the grid shows the version number in binary across the sixteen pads",
+          "A panic mode that clears the channel's programming after a three-second hold, sparkling to confirm",
+          "The Snake editor — each pad audition-plays one of the sixteen patterns until you confirm with C",
         ],
         a: 0,
         why: "Latch is the improvisation layer: whatever you touch plays, gates guaranteed, programming ignored but untouched. It survives state changes with Z.ON, so you can solo over a sequenced stack of states non-destructively — and it's never stored, so nothing you do here is permanent.",
@@ -3499,10 +3499,10 @@ const CORE_DEVICES = [
         id: "rn6", kind: "mc", zone: "pads", tags: [],
         q: "On the QUANT page, what happens if you select NO octave range on the top row?",
         options: [
-          "Quantization turns off — output goes full range and resolution, ideal for sequencing timbre or time instead of pitch",
-          "The channel is muted",
-          "It defaults to one octave",
-          "The notes snap to chromatic"
+          "Quantization turns off — full range and resolution, ideal for sequencing timbre or time instead of pitch",
+          "The channel is muted until an octave is chosen, because the quantizer needs a range to scale into",
+          "It defaults to a single octave centered on middle C, the same fallback the 1V/oct inputs use",
+          "The notes snap chromatically — all twelve pitches active, which is the widest musical setting",
         ],
         a: 0,
         why: "The top row is both range (1–4 octaves) and the quantizer's on-switch; the bottom three rows choose which of the 12 notes survive. No range selected means raw, maximum-resolution CV — the manual's own suggestion for driving non-pitch destinations. Changing range redistributes the knob values, not transposes them.",
@@ -3512,9 +3512,9 @@ const CORE_DEVICES = [
         q: "MESH versus Multi-Paste on the M-Paste page:",
         options: [
           "Meshed states receive your edits live as you make them · Multi-Paste (hold X until the sparkle) stamps the current state onto them once",
-          "Mesh copies knobs, Paste copies pages",
-          "They're two names for the same command",
-          "Mesh works on banks, Paste on states"
+          "Mesh copies only the knob values between enabled states · Multi-Paste copies only the page programming, and deliberately never the knobs themselves",
+          "They're two names for one command — the manual uses Mesh for the gesture and Paste for the result",
+          "Mesh works on whole banks at a time · Multi-Paste works on single states within the current bank",
         ],
         a: 0,
         why: "Enable states red on this page and they're 'meshed' — a change made anywhere lands on all of them, a matrix for editing variations in parallel. Hold the X pad and the current state pastes over the enabled ones (tri-color Sparkle Motion confirms). Both are non-destructive: Revert restores what was last STOREd.",
@@ -3524,9 +3524,9 @@ const CORE_DEVICES = [
         q: "With TRIG off, the Cartesian gate arrives at a gate-enabled location and does something no simple sequencer does:",
         options: [
           "It stays high until BOTH the X and Y clocks are low — tied notes and variable gate lengths from plain clocks",
-          "It always outputs a fixed 10ms trigger",
-          "It doubles the clock rate",
-          "It inverts: high becomes low"
+          "It always emits a fixed ten-millisecond trigger, which is why the manual calls the channel percussive",
+          "It doubles the incoming clock rate, firing on both the rising and falling edges of either input",
+          "It inverts — high becomes low — so the Cartesian gate is the rhythmic negative of the X output",
         ],
         a: 0,
         why: "The C gate is a combination of both clock inputs, so overlapping X and Y pulses stretch it — even if the channel wanders through gate-off locations meanwhile. Two dumb square waves in, phrased legato out. TRIG on reduces it to rising edges if you want it tight again.",
@@ -3541,10 +3541,10 @@ const CORE_DEVICES = [
         id: "rn9", kind: "mc", zone: "pads", hard: true, tags: ["jazz"],
         q: "FUN.CV.ADD does something no ordinary CV input does. What?",
         options: [
-          "It adds the CV to the current location's value and THEN quantizes — an in-scale transposer that can never play a wrong note",
-          "It doubles the sequence length",
-          "It bypasses the quantizer entirely",
-          "It averages the CV with the knob"
+          "It adds the CV to the current location's value and THEN quantizes — an in-scale transposer that can't play a wrong note",
+          "It doubles the sequence length by interleaving CV-derived locations between the programmed ones",
+          "It bypasses the channel's quantizer entirely, which is precisely what makes it the module's single free-pitch input",
+          "It averages the CV with the knob value, splitting the difference for gentle detune effects",
         ],
         a: 0,
         why: "CV plus knob value, then through the QUANT page's scale: shift the whole melody or ornament single notes and everything stays in key. Its sibling FUN.CV.S&H is the same idea sampled on the MOD input's edges — and the two are mutually exclusive per channel, like RUNSTP and DIR.",
@@ -3553,10 +3553,10 @@ const CORE_DEVICES = [
         id: "rn10", kind: "mc", zone: "pads", hard: true, tags: ["idm"],
         q: "FUN.CV.LOC addresses locations by voltage. Two fine-print rules:",
         options: [
-          "The scaling is ABSOLUTE (access-off locations become dead zones, not skipped), and the Cartesian axes get one QUARTER the range — four locations, not sixteen",
-          "It only works with quantized CV",
-          "It disables the clock input",
-          "It wraps around at the grid edges"
+          "The scaling is ABSOLUTE (access-off locations become dead zones), and each Cartesian axis gets one QUARTER the range",
+          "The scaling is relative to the ACCESS count, so disabling pads compresses the CV range to fit what remains",
+          "It only responds to quantized CV, and the C channel needs both axes patched before either one moves",
+          "It wraps at the grid edges, so an overdriven CV walks the sequence around the torus indefinitely",
         ],
         a: 0,
         why: "Voltage maps to position regardless of what's enabled — disable half the ACCESS page and half your CV range points at silence. And since an axis is only four cells against a Snake's sixteen, the same sweep that walks X across the whole grid nudges C by four. Same jack, different geometry.",
@@ -3588,10 +3588,10 @@ const CORE_DEVICES = [
         id: "dp1", kind: "mc", zone: "fmbus", tags: [],
         q: "The FM Bus, in one sentence:",
         options: [
-          "Bidirectional sine FM — A modulates B and B modulates A at once, one Index setting the master depth, per-input attenuators setting the blend",
-          "A one-way path from A into B only",
-          "An external FM input for other modules",
-          "A fixed-depth vibrato circuit"
+          "Bidirectional sine FM — A modulates B while B modulates A, one Index as master depth, per-input attenuators as the blend",
+          "A one-way path from A into B only — the classic modulator/carrier pair, with the Index as the carrier's level",
+          "An external FM router — the bus carries whatever arrives at EXT SRC to both oscillators' linear inputs at once",
+          "A fixed-depth vibrato circuit tuned for subtle motion; serious FM is meant to be patched by cable",
         ],
         a: 0,
         why: "Both sines ride the bus in both directions simultaneously — you can have different amounts of linear and expo FM each way. Past 5:00 on the Index with attenuators beyond ~80%, the bus lines overdrive into extreme cross-modulation. The manual's own advice: the key to controlled FM is attenuation.",
@@ -3601,9 +3601,9 @@ const CORE_DEVICES = [
         q: "The core button cycles VCO A through LED colors. What are they?",
         options: [
           "None: standard · Blue: Lock (weak sync to B) · Pink: Hard Sync to B · Amber: LFO",
-          "They select A's output waveform",
-          "Red: on · Green: off · Blue: standby",
-          "They set the octave range"
+          "None: muted · Blue: sine core · Pink: saw core · Amber: triangle core selection",
+          "None: standby · Blue: octave down · Pink: octave up · Amber: unison with VCO B",
+          "None: free · Blue: quantized pitch · Pink: sequenced pitch · Amber: held pitch",
         ],
         a: 0,
         why: "Lock is the subtle one: A gently resets to match B near integer ratios, cleaning up FM tuning without adding harmonics — for when A is the modulator. Hard Sync is the loud one: B restarts A's cycle, and sweeping A's frequency above B rakes through harmonics. Amber turns A into the Mod Bus's favorite LFO.",
@@ -3612,10 +3612,10 @@ const CORE_DEVICES = [
         id: "dp3", kind: "mc", zone: "follow", tags: ["jazz"],
         q: "FOLLOW below full clockwise doesn't just weaken tracking — it does something musical. What?",
         options: [
-          "A lags behind B's pitch changes, so each new note gets a moment of detuned dissonance before sliding into ratio",
-          "It transposes A down an octave",
-          "It mutes A until B settles",
-          "It reverses A's tracking direction"
+          "A lags behind B's pitch changes — each new note gets a moment of detuned dissonance before sliding into ratio",
+          "A transposes down one octave per hour of lag, the vactrol equivalent of tape slowing as it stretches",
+          "A mutes until B settles on a stable pitch, which is why staccato playing sounds gated at low Follow",
+          "A tracks in reverse — rising melodies on B walk A downward until the knob returns to full",
         ],
         a: 0,
         why: "Full clockwise, A obediently shadows B's 1V/oct so FM and sync ratios survive a melody. Backed off, the vactrol lag means every note change briefly breaks the ratio — the manual's Skronky FM patch rides exactly that squelch. Patch the Follow CV and the knob becomes its attenuator.",
@@ -3625,9 +3625,9 @@ const CORE_DEVICES = [
         q: "SHAPE's journey from counterclockwise to clockwise:",
         options: [
           "Sine → Spike (noon) → Glitched Triangle, with phase reversal and AM lurking around the noon zone",
-          "Sine → Square → Saw",
-          "Clean → overdriven → destroyed",
-          "Low-pass → band-pass → high-pass"
+          "Sine → Square → Saw, the classic waveform tour, with pulse width narrowing across the second half",
+          "Clean → overdriven → destroyed: a gain sweep whose midpoint matches the FM bus overdrive threshold",
+          "Low-pass → band-pass → high-pass, a filter morph applied ahead of the folder's first stage",
         ],
         a: 0,
         why: "Each stop feeds the folder differently: sine is the classic Buchla folder food (smooth, glitch-free folds), spike is thin and resonant — folding it feels almost anemic, but it reads like high-pass filtering — and glitched triangle gives the folder fat to chew plus a strong harmonic for Angle to animate. The noon-zone phase reversal drops and flips folds under modulation.",
@@ -3636,10 +3636,10 @@ const CORE_DEVICES = [
         id: "dp5", kind: "mc", zone: "foldz", hard: true, tags: [],
         q: "The FOLD knob's dirty secret about its first 30% of travel:",
         options: [
-          "It's acting as a VCA — actual wave-folding only starts past the first threshold",
-          "It's a bass boost",
-          "Nothing happens until noon",
-          "It only works with the square wave"
+          "It's acting as a VCA — actual wave-folding only starts past the first threshold near 30%",
+          "It's a bass boost — the first folds add only sub-harmonic energy below the fundamental's octave",
+          "Nothing audible happens until noon, a dead zone the manual attributes to the vactrol's slow rise",
+          "It only works on the square wave — sine and spike shapes pass the first third untouched",
         ],
         a: 0,
         why: "Below ~30%, Fold is amplitude — which is why Strike (which slams Fold open) makes percussion, and why Fold CV can double as a crude VCA. Past the threshold, folding adds LOWER-order harmonics: the Buchla additive move, the opposite of filtering, yet it responds to envelopes and LFOs just like a filter sweep.",
@@ -3648,10 +3648,10 @@ const CORE_DEVICES = [
         id: "dp6", kind: "mc", zone: "angle", tags: ["ambient"],
         q: "What does ANGLE actually do, and what's the recommended way to modulate it?",
         options: [
-          "It tilts the folding to one side of the wave-cycle — and SLOW modulation makes it read as phase-shifting plus deep PWM",
-          "It pans the output left/right — fast modulation for tremolo",
-          "It detunes B against A — audio-rate only",
-          "It rotates the stereo field"
+          "It tilts the folding to one side of the wave-cycle — and SLOW modulation reads as phase-shift plus deep PWM",
+          "It pans the FINAL output left and right — and FAST modulation is the documented tremolo recipe",
+          "It detunes B against A in cents — and audio-rate modulation is where the manual says it sings",
+          "It rotates which output jack carries FINAL — and clocked modulation steps it in rhythm",
         ],
         a: 0,
         why: "Angle injects into the folder at a node that pushes the circuit asymmetric. With spike or glitched triangle up, a slow LFO walks the added harmonics across the whole wave-cycle — the manual's pick for animating bass lines and adding shimmer up top. Fast modulation smears what slow modulation articulates.",
@@ -3660,10 +3660,10 @@ const CORE_DEVICES = [
         id: "dp7", kind: "mc", zone: "modbus", tags: [],
         q: "The Mod Bus's source is hardwired to VCO A's sine. How do you change the entire character of Shape/Angle/Fold modulation at once?",
         options: [
-          "Patch anything into EXT SRC — it interrupts the internal routing; A's saw there makes the folder respond completely differently",
-          "You can't — the source is fixed",
-          "Hold the core button for two seconds",
-          "Turn all three attenuators past noon"
+          "Patch anything into EXT SRC — it interrupts the internal routing; A's saw there changes the folder's whole character",
+          "You can't — the Mod Bus source is hardwired at the board level, which is why EXT SRC feeds only Fold",
+          "Hold the core button for two seconds until the Index LED blinks, then the bus listens to VCO B instead",
+          "Turn all three destination attenuators past noon together; the bus then re-normals to the triangle",
         ],
         a: 0,
         why: "One jack swaps the bus's blood supply. The manual specifically recommends A's saw — more aggressive, and the Fold circuit loves it. Each destination (Shape, Angle, Fold) has its own normalled attenuator, so one Index knob rides three independent modulation depths, dynamically via the Index CV.",
@@ -3672,10 +3672,10 @@ const CORE_DEVICES = [
         id: "dp8", kind: "mc", zone: "outs", hard: true, tags: [],
         q: "Why would you grab A's SAW instead of its sine or triangle?",
         options: [
-          "It carries Hard Sync and FM sidebands with the most presence — the most aggressive tap — while keeping an unusually strong fundamental",
-          "It's the only bipolar output",
-          "It tracks 1V/oct more accurately",
-          "It's a standard analog saw, nothing special"
+          "It carries Hard Sync and FM sidebands with the most presence — the most aggressive tap, with an unusually strong fundamental",
+          "It's the only truly bipolar output on VCO A, and therefore the one tap able to drive the Mod Bus without a DC offset stage",
+          "It tracks 1V/oct more tightly than the other shapes, since it's tapped after the temperature compensation",
+          "Nothing special — it's a standard analog sawtooth included for subtractive patching convenience",
         ],
         a: 0,
         why: "It's derived from the triangle core, so it's not a normal saw — stronger fundamental than usual. Sync and FM artifacts ride it loudest; triangle makes sync audible but polite; sine keeps FM sidebands unobscured and strengthens fundamentals in a blend. And B's square is asymmetrical and DC-coupled on purpose: asymmetric clipping fodder and the right food for another DPO's X-LOCK.",
@@ -3685,9 +3685,9 @@ const CORE_DEVICES = [
         q: "The little LED between the two banks of outputs is flashing slower and slower. What's happening?",
         options: [
           "The two VCOs are approaching a simple ratio — unison, octave, fifth — it's the beat-frequency indicator",
-          "The module is overheating",
-          "A clock at Strike is slowing down",
-          "VCO B is running out of range"
+          "The module is overheating — throttling its reference oscillator — with the blink rate as the warning",
+          "A clock at Strike is being divided down and echoed on the LED for visual metronome duty",
+          "VCO B is nearing the bottom of its range where the LED doubles as a sub-audio frequency counter",
         ],
         a: 0,
         why: "It blinks at the phase difference between A and B, so tuning intervals by eye works: slow the blink to a crawl and you're in tune. In LFO mode it moonlights as the rate indicator. Faster flashing = more beating = more distance from a musical ratio.",
@@ -3702,10 +3702,10 @@ const CORE_DEVICES = [
         id: "dp10", kind: "mc", zone: "bcv", hard: true, tags: ["ambient"],
         q: "The X-LOCK amplitude-modulation trick ends with a move: how do you bring the volume BACK?",
         options: [
-          "Knock VCO B out of lock — a push at its Expo CV breaks the phase-reversed cancellation and the amplitude returns",
-          "Turn up the Fold control",
-          "Unplug the X-LOCK cable mid-note",
-          "You can't; the patch is one-way"
+          "Knock VCO B out of lock — a push at its Expo CV breaks the phase-reversed cancellation and the level returns",
+          "Turn up the Fold control past its VCA zone; the folder's added harmonics escape the cancellation notch",
+          "Unplug the X-LOCK cable at the exact zero-crossing — mid-cycle removal leaves the phases frozen apart",
+          "You can't; the patch is one-way by design, which is why the manual files it under drones",
         ],
         a: 0,
         why: "Locked and phase-reversed, B cancels against the VCO that locks it when the two are summed — quiet on purpose. Modulating B's frequency breaks the lock, cancellation collapses, and the sound swells back in. An envelope into Expo CV turns destructive interference into a dynamics control.",
@@ -3714,10 +3714,10 @@ const CORE_DEVICES = [
         id: "dp11", kind: "mc", zone: "outs", tags: [],
         q: "For modulating SHAPE via the Mod Bus's EXT SRC, the manual prefers VCO A's TRIANGLE over its sine. Why?",
         options: [
-          "The triangle's narrower peaks let the Shape circuit breathe — deeper modulation before the circuit saturates",
-          "The triangle is louder",
-          "Sine waves can't enter the Mod Bus",
-          "Triangle tracks pitch better"
+          "The triangle's narrower peaks let the Shape circuit breathe — deeper modulation before it saturates",
+          "The triangle is 3 dB hotter than the sine at the bus, so the same Index setting reaches further",
+          "Sine waves can't enter the Mod Bus at all; the normalization filters them as DC by mistake",
+          "The triangle tracks the tempered scale while the sine drifts, keeping timbre shifts in tune",
         ],
         a: 0,
         why: "Each tap has a modulation personality, not just a sound: triangle for Shape depth, saw for a completely different Fold character through EXT SRC, sine for clean FM. Choosing the waveform IS choosing how the timbre section behaves under modulation.",
@@ -3750,9 +3750,9 @@ const CORE_DEVICES = [
         q: "The three segment types, their colors, and what the top pot does for each:",
         options: [
           "RAMP green (pot = curve) · HOLD yellow (pot = duration) · STEP red (pot = glide)",
-          "RAMP red · HOLD green · STEP yellow — pot is always attack",
-          "All types share one color; the LED shows level",
-          "Green fast, yellow medium, red slow"
+          "RAMP red (pot = rate) · HOLD green (pot = level) · STEP yellow (pot = probability)",
+          "All three types share one color — the LED's brightness shows the segment's level instead",
+          "Green fast (pot = trim) · yellow medium (pot = trim) · red slow (pot = trim)",
         ],
         a: 0,
         why: "One slider, one pot, one button per segment — but the meaning shifts with the type. A ramp travels between voltages with an adjustable curve; a hold sits at a level for a time; a step glides to a level and then WAITS for a trigger before letting the envelope continue. The colors come straight from the firmware's palette.",
@@ -3761,10 +3761,10 @@ const CORE_DEVICES = [
         id: "sg2", kind: "mc", zone: "gaterow", tags: [],
         q: "You patch gates into jacks 1 and 5, nothing else. What have you built?",
         options: [
-          "Two independent envelopes: a four-segment one (segments 1–4) and a two-segment one (segments 5–6)",
-          "One six-segment envelope with two triggers",
-          "Nothing — all six gates must be patched",
-          "A sequencer with five steps"
+          "Two independent envelopes: a four-segment one (1–4) and a two-segment one (5–6)",
+          "One six-segment envelope with two trigger points — gates merely add restart locations mid-shape",
+          "Nothing usable yet — all six gate jacks must be patched before any segment will respond",
+          "A five-step sequencer with its reset wired to the second gate, per the grouping diagram",
         ],
         a: 0,
         why: "Groups form at patched-gate boundaries. Six segments can be one lush six-stage envelope, six independent one-segment utilities, or anything between — and the module re-decides automatically every time you add or remove a gate cable.",
@@ -3773,10 +3773,10 @@ const CORE_DEVICES = [
         id: "sg3", kind: "mc", zone: "typerow", hard: true, tags: ["ambient"],
         q: "A loop inside a gated envelope (say, looping the middle segments of an ADSR-ish shape) behaves how?",
         options: [
-          "It cycles while the gate is HIGH, then the envelope escapes into the release when the gate drops — that's a sustain that undulates",
-          "It loops forever until you press a button",
-          "It only loops when the gate is low",
-          "Loops ignore gates entirely"
+          "It cycles while the gate is HIGH, then escapes into the release when the gate drops — an undulating sustain",
+          "It loops forever from the first gate onward, until one of the looped buttons is pressed a second time",
+          "It only loops while the gate is LOW, pausing on the sustain plateau whenever a key is held down",
+          "Loops ignore gates entirely; gating a looped span is the documented way to get silence",
         ],
         a: 0,
         why: "Loop-while-high is what turns a static sustain into motion: the looped span breathes as long as the key is down, then the tail plays out. Mark loops with a one-second hold on one button, or first+last pressed together for a span.",
@@ -3786,9 +3786,9 @@ const CORE_DEVICES = [
         q: "One segment, RAMP type, looping, with NO gate patched. What is it?",
         options: [
           "A free-running LFO — the pot morphs its shape and the slider sets the rate",
-          "A broken envelope that never fires",
-          "A fixed voltage source",
-          "A white noise generator"
+          "A broken envelope that arms itself but never fires, since looping requires a gate to define the cycle",
+          "A fixed voltage source — the slider's value passes straight through, with the pot as a fine trim",
+          "A random generator — the loop picks a fresh target voltage each cycle, slewed by the pot",
         ],
         a: 0,
         why: "This is the dissolve-into-utilities trick: single looping ramp = LFO, single step with a gate = sample-and-hold with glide on the pot, single hold = a pulse stretcher/CV delay. Six segments with no grouping = six independent tools from one 14HP module.",
@@ -3797,10 +3797,10 @@ const CORE_DEVICES = [
         id: "sg5", kind: "mc", zone: "cvrow", tags: [],
         q: "What does a TIME/LEVEL CV input actually modulate?",
         options: [
-          "Whatever that segment's slider currently means — time for ramps and holds, level for steps — and it can push holds/steps to −8V, below what the slider alone reaches",
-          "Always pitch, 1V/oct",
-          "The segment type",
-          "Only the loop rate"
+          "Whatever the slider currently means — time for ramps and holds, level for steps — and CV can push holds and steps to −8V",
+          "Always pitch at exactly one volt per octave, so that any segment can drive an oscillator in tune with no external scaling needed",
+          "The segment's TYPE — enough voltage flips a ramp into a hold, then a hold into a step, in order",
+          "Only the loop rate of that segment, and nothing at all on segments that aren't looping",
         ],
         a: 0,
         why: "CV shadows the slider's job, so the same jack is an attack-time modulator on one segment and a sequencer-value input on another. The spec detail worth knowing: sliders stop at 0V, but CV modulation lets hold and step segments swing negative to −8V.",
@@ -3809,10 +3809,10 @@ const CORE_DEVICES = [
         id: "sg6", kind: "mc", zone: "pots", hard: true, tags: [],
         q: "How does Stages decide which way a RAMP travels?",
         options: [
-          "Position rules: a group's first ramp rises toward 8V, its last falls to 0V, and holds/steps pin the levels their neighboring ramps travel between",
-          "The pot sets the direction",
-          "Ramps alternate up/down automatically",
-          "You set direction with a long button press"
+          "Position rules: a group's first ramp rises toward 8V, its last falls to 0V, and holds/steps pin the levels between",
+          "The pot sets direction continuously — counterclockwise ramps fall, clockwise ramps rise, noon holds flat",
+          "Ramps alternate automatically, up then down then up, so any group always ends where it started",
+          "A long press on the type button flips the current segment's direction and lights the LED white",
         ],
         a: 0,
         why: "There's no attack/decay switch — geometry is the grammar. Ramp-hold-ramp reads as attack, sustain, release; put a step in the middle and the envelope waits there for a trigger. Once the position rules click, any classic envelope is just a sentence you spell with segment types.",
@@ -3821,10 +3821,10 @@ const CORE_DEVICES = [
         id: "sg7", kind: "mc", zone: "outrow", tags: ["idm"],
         q: "The Ouroboros easter egg: how do you summon it, and what does Stages become?",
         options: [
-          "Loop the rear daisy-chain cable back on itself — Stages becomes a 6-voice harmonic oscillator: slider 1 is pitch, pots 2–6 pick harmonic ratios, sliders set their levels, gates ping them",
-          "Hold all six buttons for ten seconds",
-          "Patch OUT 6 into GATE 1 on the front panel",
-          "It requires alternative firmware"
+          "Loop the rear daisy-chain cable back on itself — Stages becomes a 6-voice harmonic oscillator (slider 1 pitch, pots pick ratios, sliders set levels, gates ping)",
+          "Hold all six type buttons down through a full power cycle — the module then reboots into the hidden oscillator bank, with the six sliders acting as a drawbar organ",
+          "Patch OUT 6 into GATE 1 on the front panel and press the first and last buttons together to confirm the loop",
+          "It requires the alternative firmware; the stock module has no easter egg, only the color-blind palette",
         ],
         a: 0,
         why: "The chain connector on the back normally links multiple Stages into one long module; loop it into itself — the snake eats its tail — and the firmware detects the paradox and switches personalities. Channel 1's pot fine-tunes around middle C; unpatched channels drone, gated ones become plucked partials. Verified straight from the firmware source.",
@@ -3839,10 +3839,10 @@ const CORE_DEVICES = [
         id: "sg8", kind: "mc", zone: "gaterow", tags: ["idm"],
         q: "A single red STEP segment with a gate patched is secretly which classic utility?",
         options: [
-          "A sample-and-hold with built-in slew — it captures the slider/CV value at each trigger, and the pot adds glide to every jump",
-          "A clock divider",
-          "A VCA",
-          "A white-noise source"
+          "A sample-and-hold with built-in slew — it captures the value at each trigger, and the pot glides every jump",
+          "A clock divider — each incoming trigger advances an internal counter, and the slider sets the division",
+          "A VCA for gates — the trigger passes through scaled by the slider's position at that moment",
+          "A one-shot pulse stretcher whose output width tracks the pot, from ten milliseconds to a full second",
         ],
         a: 0,
         why: "Random voltage in, trigger clocking it, glide smoothing the staircase: the lag-processed S&H patch that usually takes two modules, in one segment — five more still free. The step's level CV can even swing to −8V under modulation, below what the slider alone reaches.",
@@ -3851,10 +3851,10 @@ const CORE_DEVICES = [
         id: "sg9", kind: "mc", zone: "typerow", tags: ["ambient"],
         q: "You own one Stages but crave twelve segments. The hardware answer:",
         options: [
-          "Chain multiple Stages via the rear connector — they discover each other and behave as one long module, groups flowing across the seam",
-          "There's a 12-segment firmware mode",
-          "Impossible; six is the hard limit",
-          "Use MIDI to link them"
+          "Chain multiple Stages via the rear connector — they discover each other and act as one long module",
+          "There's a 12-segment firmware mode, toggled by holding the first and last buttons during power-on",
+          "Impossible — six segments is a hard hardware limit, which is why groups exist in the first place",
+          "Link them over MIDI through the TIME/LEVEL jacks, which double as a TRS data port on boot",
         ],
         a: 0,
         why: "The daisy-chain link is the same bus the Ouroboros easter egg abuses: modules ping their neighbors on boot and merge into a single segment chain, so an envelope can span two panels. One module is a toolbox; two are an instrument with a wingspan.",
@@ -3886,10 +3886,10 @@ const CORE_DEVICES = [
         id: "qp1", kind: "mc", zone: "freqz", tags: [],
         q: "The architecture in one line: what do the four filter cores share, and what splits them apart?",
         options: [
-          "All four share one FREQ and one Q — the two RADIATE controls spread each side's pair of peaks away from the shared cutoff",
-          "Each core has its own cutoff knob",
-          "Two cores are low-pass only, two are high-pass only",
-          "They share nothing; QPAS is four separate filters"
+          "All four share one FREQ and one Q — the two RADIATE controls spread each side's pair of peaks around the shared cutoff",
+          "Each core has its own cutoff, and FREQ is a macro that drags all four along at fixed offsets you set once",
+          "Two cores are permanently low-pass and two high-pass; the output jacks just mix them in different ratios",
+          "They share nothing — QPAS is four separate filters that happen to live behind a single panel",
         ],
         a: 0,
         why: "One cutoff, one resonance, four peaks — and all four filter types (LP/BP/HP/SP) are available simultaneously from their own jacks, each output carrying two peaks. Radiate is what turns a static filter sweep into something that breathes: it's the distance between peaks, per stereo side.",
@@ -3898,10 +3898,10 @@ const CORE_DEVICES = [
         id: "qp2", kind: "mc", zone: "radl", tags: ["ambient"],
         q: "One LFO into the Radiate-L CV input, nothing in Radiate-R CV. What happens on the right side?",
         options: [
-          "It's modulated too — R's CV is normalled to L's — and flipping one attenuverter makes the sides move in opposite directions",
-          "Nothing; the sides are fully independent",
-          "The right side copies the left exactly, always",
-          "The LFO is blocked until both are patched"
+          "It's modulated too — R's CV input is normalled to L's — and inverting one attenuverter makes the sides move oppositely",
+          "Nothing happens on the right; the two Radiate circuits are fully independent, which is why there are two knobs",
+          "The right side copies the left exactly and permanently — stereo motion needs a second modulation source",
+          "The LFO is blocked until both inputs are patched; a half-patched pair mutes Radiate as a safety",
         ],
         a: 0,
         why: "The normalling is the stereo-animation shortcut: one modulator, both sides, with each side's attenuverter setting depth AND polarity. Same settings = the peaks breathe together; invert one = the stereo field pulls apart and back. That's the 'peaks dancing around each other' in the module's own description.",
@@ -3911,9 +3911,9 @@ const CORE_DEVICES = [
         q: "Where is ZERO resonance on the Q knob?",
         options: [
           "Around 9:00 — below that is NEGATIVE resonance, where the peaks are attenuated instead of accentuated",
-          "Fully counterclockwise, like every other filter",
-          "Noon exactly",
-          "There is no zero; Q always resonates"
+          "Fully counterclockwise, like every other filter — the whole sweep from there adds resonance smoothly",
+          "At noon exactly, with symmetric boost to the right and an identical mirrored boost to the left",
+          "There is no zero; the QPAS always self-oscillates a little, which is the analog character",
         ],
         a: 0,
         why: "The counterclockwise zone actively dips the peaks — a notch-ish, softened character no ordinary resonance knob reaches. Mechanically, Q feeds the Band Pass outputs back into the filter inputs; crank it with low input Level and the resonance can end up louder than the signal, which is exactly what the Level control is there to balance.",
@@ -3922,10 +3922,10 @@ const CORE_DEVICES = [
         id: "qp4", kind: "mc", zone: "levelz", tags: [],
         q: "The LEVEL section is a VCA — but placed where, and with what response?",
         options: [
-          "BEFORE the filter (VCA→VCF), exponential — a linear envelope plays it naturally, and a Maths exponential envelope makes it hyper-snappy",
-          "After the filter, linear",
-          "It's just a passive attenuator",
-          "It's a compressor on the input"
+          "BEFORE the filter (VCA→VCF), exponential — a linear envelope plays it naturally; a Maths exponential one goes hyper-snappy",
+          "After the filter and linear — the classic chain, chosen so that resonance can never overload the final output amplifier stage",
+          "It's a passive attenuator with no CV response at all; the jack beside it is only a signal input",
+          "It's an input compressor that levels whatever arrives, which is why QPAS has no drive control",
         ],
         a: 0,
         why: "Backwards from the classic VCF→VCA chain on purpose: the filter's character (especially resonance) isn't being choked by a VCA after the fact, and in many patches it replaces a dedicated VCA entirely. It also doubles as input drive — the balance point between signal and self-resonance.",
@@ -3934,10 +3934,10 @@ const CORE_DEVICES = [
         id: "qp5", kind: "mc", zone: "outs", tags: [],
         q: "Mono source, one cable out of LP Left only. What's in that cable?",
         options: [
-          "All four peaks mixed — patching the Right output would split them into two pairs",
-          "Just one core's output",
-          "Nothing; QPAS requires stereo patching",
-          "The dry input, unfiltered"
+          "All four peaks mixed — patching the Right output too would split them into two pairs",
+          "Just one core's output; the other three stay silent until their own jacks are patched",
+          "Nothing at all — QPAS requires both outputs of a pair to be patched before either passes audio",
+          "The dry input, unfiltered — a single patched output bypasses the cores as a safety default",
         ],
         a: 0,
         why: "The I/O normalling makes every combination work: L input only feeds all four cores; L output only sums all four peaks; add the R cables and everything splits into true stereo. The exception is always Smile Pass — stereo only. And a dummy cable in an R output is itself a patching tool: it un-mixes the L side.",
@@ -3946,10 +3946,10 @@ const CORE_DEVICES = [
         id: "qp6", kind: "mc", zone: "ins", tags: ["idm"],
         q: "Patch a bare trigger stream into the AUDIO input with Q above 11:00. QPAS becomes:",
         options: [
-          "A plucked voice — each trigger pings the filters, FREQ is the pitch, Q the decay: sequence FREQ for melodies",
-          "Muted — triggers aren't audio",
-          "A clock divider",
-          "An envelope follower"
+          "A plucked voice — each trigger pings the filters; FREQ is the pitch, Q the decay, and FREQ sequences into melody",
+          "Muted — triggers aren't audio, and the input stage's AC coupling strips anything that isn't a waveform",
+          "A clock divider — the four cores fire in rotation, one per trigger, at a quarter of the incoming rate",
+          "An envelope follower — the trigger rate is converted to a voltage that sweeps the cutoff up and down",
         ],
         a: 0,
         why: "QPAS is direct coupled and pingable — the low-pass-gate move without a Strike input. Radiate full counterclockwise keeps the ping simple; opening it splits the pluck into detuned partials. A heavily-attenuated sine into FREQ 1 adds FM-style bite to each pluck, per the manual's own recipe.",
@@ -3958,10 +3958,10 @@ const CORE_DEVICES = [
         id: "qp7", kind: "mc", zone: "freqcv", hard: true, tags: [],
         q: "The manual's Feedback Distortion patch: dummy cable in LP-Right, then what?",
         options: [
-          "Patch BP or HP Right BACK into FREQ 1 — the filter modulates its own cutoff with its own output, from liquid metal to decayed rust",
-          "Patch FREQ 2 to FREQ 1 directly",
-          "Leave everything unpatched and max Q",
-          "Patch LP Left into the R input"
+          "Patch BP or HP Right BACK into FREQ 1 — the filter modulates its own cutoff with its own output, liquid metal to decayed rust",
+          "Patch FREQ 2 into FREQ 1 with a stackable cable, letting the two CV inputs short together into chaos",
+          "Leave everything unpatched, max the Q, and let the four peaks intermodulate acoustically inside the module",
+          "Patch LP Left back into the R audio input, folding the filtered signal through the opposite side's pair of cores a second time",
         ],
         a: 0,
         why: "The dummy cable un-mixes the outputs so the feedback tap differs from what you monitor; the FREQ 1 attenuverter and Radiate-R then set how nasty the self-modulation gets, with Q as the intensity dial. Same trick underlies the Spectral Crossfader patch: dummy in LP-R, mix LP-L against HP-R, and FREQ crossfades between two voices.",
@@ -3976,10 +3976,10 @@ const CORE_DEVICES = [
         id: "qp9", kind: "mc", zone: "levelz", hard: true, tags: [],
         q: "Q is cranked and the output is ALL scream, no source. Which knob is the cure — and why does it work?",
         options: [
-          "LEVEL — with high Q, a lower input level lets self-resonance overpower the signal; Level sets the balance between filter-as-effect and filter-as-oscillator",
-          "FREQ — detune away from the resonance",
-          "Radiate — spread the peaks apart",
-          "There's no cure; lower Q"
+          "LEVEL — with high Q, a lower input level lets self-resonance overpower the signal; Level sets that balance",
+          "FREQ — detune the cutoff away from the input's strongest harmonic and the screaming stops immediately",
+          "Radiate — spreading the peaks apart divides the resonant energy across frequencies until it dissipates",
+          "There is no cure but lowering Q; resonance and input level are independent circuits on this filter",
         ],
         a: 0,
         why: "Because the VCA sits BEFORE the filter, input level and resonance are on a see-saw: quiet input, loud ringing; hot input, drive and body. Level is therefore two controls in one — an envelope destination and the mix knob between your sound and the filter's own voice.",
@@ -3988,10 +3988,10 @@ const CORE_DEVICES = [
         id: "qp10", kind: "mc", zone: "outs", tags: ["ambient"],
         q: "The Spectral Crossfader patch: two voices in L and R, dummy in LP-R, mix LP-L with HP-R. What does FREQ become?",
         options: [
-          "A crossfader between the two voices — sweeping the cutoff hands the spectrum from one source to the other while filtering both",
-          "A pitch control for both voices",
-          "A pan control",
-          "Nothing unusual; it's still just cutoff"
+          "A crossfader between the two voices — sweeping the cutoff hands the spectrum from one source to the other",
+          "A pitch control for both voices at once, tracking them in parallel while the dummy cable holds the split",
+          "A stereo balance control — the cutoff position pans the mix between the left and right output pairs",
+          "Nothing unusual — it's still just a cutoff; the patch's magic is entirely in the dummy cable",
         ],
         a: 0,
         why: "Voice 1 lives below the cutoff (LP-L), voice 2 above it (HP-R); moving FREQ moves the border between their territories. One knob performs a mix decision and a timbre decision simultaneously — the QPAS as DJ mixer, from the manual's own patch page.",
@@ -4023,10 +4023,10 @@ const CORE_DEVICES = [
         id: "ev1", kind: "mc", zone: "sizez", tags: [],
         q: "SIZE runs from 'coffin' to 'heavens.' What makes that unusual for a reverb?",
         options: [
-          "The whole range — 35 cubic feet to 9.3 million — is always available; there are no modes or presets to fence it in, so you can travel between spaces",
-          "It's just a wet/dry control with a fancy name",
-          "It only matters at high Decay settings",
-          "It selects among six fixed room algorithms"
+          "The full range — 35 cubic feet to 9.3 million — is live at all times; no modes fence it in",
+          "It crossfades among six fixed room algorithms — coffin, room, plate, hall, ambient, heaven — with dead zones between the presets",
+          "It's a pre-delay macro: bigger sizes automatically add proportionally more pre-delay, the way real rooms behave in nature",
+          "It only takes effect at higher Decay settings, since small rooms can't sustain an audible tail",
         ],
         a: 0,
         why: "Most reverbs bury size inside an algorithm and clamp its range per preset. Modeless means room-at-noon, plate at 1–2:00, hall at 3:00, ambient at 4:00 are just landmarks on one continuous knob — and Size CV (with its attenuverter) morphs between spaces as a performance gesture.",
@@ -4035,10 +4035,10 @@ const CORE_DEVICES = [
         id: "ev2", kind: "mc", zone: "tiltz", tags: [],
         q: "What happens to PRE-DELAY when a clock is patched to TEMPO?",
         options: [
-          "It becomes bipolar around noon — clock divisions clockwise, multiples counterclockwise, from 1/12 to 12/1 with 1/1 at 12:00",
-          "Nothing; Tempo only affects Speed",
-          "It's disabled entirely",
-          "It quantizes to whole seconds"
+          "It becomes bipolar around noon — clock divisions clockwise, multiples counterclockwise, 1/12 up to 12/1",
+          "Nothing — the Tempo input synchronizes only the internal modulation Speed, never the Pre-Delay or the Reverse buffer",
+          "It quantizes to whole bars of the incoming clock, rounding every knob position to the nearest downbeat",
+          "It's disabled, and the knob becomes a second Size control scaled to the clock period",
         ],
         a: 0,
         why: "Unclocked it's 7–500ms of time-before-the-walls, deliberately independent of Size (tiny room miles away, huge room at your ear). Clocked, the first reflections land on musical divisions — 'nowhere in nature is the trajectory of sound synchronized to a machine,' the manual notes, approvingly. Reverse syncs the same way.",
@@ -4047,10 +4047,10 @@ const CORE_DEVICES = [
         id: "ev3", kind: "mc", zone: "decayz", tags: ["ambient"],
         q: "DECAY reaches 120% reflection gain. What does past-100% mean, and what modulates this parameter best?",
         options: [
-          "The tail GROWS instead of settling — infinity at full clockwise — and because it's feedback-based it responds best to SLOW modulation",
-          "It's a display error; decay caps at 100%",
-          "It only overdrives the input stage — use audio-rate modulation",
-          "It doubles the output level"
+          "The tail GROWS instead of settling (infinity at full clockwise) — and being feedback-based, it answers slow modulation best",
+          "The input stage soft-clips as a warning (a built-in limiter) — and it responds best to audio-rate modulation",
+          "The output level doubles (a make-up gain stage) — and it responds identically at every modulation speed",
+          "The dry path is removed (wet-only operation) — and it accepts only clocked, stepped modulation",
         ],
         a: 0,
         why: "Over-unity feedback keeps pumping energy back into the algorithm, so the room swells rather than fades. And unlike Size or Pre-Delay, Decay's response is slow by nature — long Maths envelopes, Wogglebug's lazier voltages, or a divided Pressure Points sequence move it more musically than fast LFOs.",
@@ -4059,10 +4059,10 @@ const CORE_DEVICES = [
         id: "ev4", kind: "mc", zone: "decayz", hard: true, tags: [],
         q: "ABSORB is two acoustic parameters on one knob. What's the travel?",
         options: [
-          "Full CCW: no diffusion, no damping · 10:00: full diffusion, no damping · full CW: full diffusion AND full damping",
-          "It's a simple low-pass filter",
-          "CCW is damping, CW is diffusion, never both",
-          "It crossfades between two reverb algorithms"
+          "Full CCW: no diffusion, no damping · 10:00: full diffusion, no damping · full CW: both at maximum",
+          "Full CCW: full damping, no diffusion · 10:00: an equal blend of the two · full CW: full diffusion, no damping",
+          "Full CCW: fully dry signal · 10:00: an even half-wet mix · full CW: fully wet signal",
+          "Full CCW: darkest tone · 10:00: flat, neutral response · full CW: brightest tone",
         ],
         a: 0,
         why: "Diffusion is how fast echo density builds — high suits percussion (a 'live' room), low keeps voices intelligible. Damping is the rugs-and-velvet parameter, eating high frequencies over time for a darker, deader space. The knob sweeps through the useful combinations, and its whole effect scales with how much Decay it has to act on.",
@@ -4071,10 +4071,10 @@ const CORE_DEVICES = [
         id: "ev5", kind: "mc", zone: "modz", tags: ["ambient"],
         q: "DEPTH is bipolar with minimum at noon. What lives on each side?",
         options: [
-          "Counterclockwise: Cyclic — cascaded multiphase chorus into doppler swirls · Clockwise: Ergodic — random room-dimension shifts going granular, with SHIMMER at full clockwise",
-          "Left is mono, right is stereo",
-          "Left is pre-delay depth, right is decay depth",
-          "Both sides are identical; it's a fake center detent"
+          "CCW: Cyclic — cascaded chorus into doppler swirls · CW: Ergodic — random room shifts, Shimmer at full clockwise",
+          "CCW: pre-delay wobble · CW: size wobble — the same internal LFO routed to two different destinations",
+          "CCW: mono modulation · CW: stereo modulation — image width is the only difference between the sides",
+          "CCW: slow fixed-depth sweeps · CW: fast fixed-depth sweeps — rate and direction on one knob",
         ],
         a: 0,
         why: "This is modulation embedded inside the algorithm, not bolted on — it adds and removes energy, detunes, diffuses. A touch of it smooths resonances and tames Decay; a lot of it with infinite Decay makes ghost choirs and bowed gongs. One gotcha the manual flags: with Depth at noon, the Speed knob audibly does nothing.",
@@ -4083,10 +4083,10 @@ const CORE_DEVICES = [
         id: "ev6", kind: "mc", zone: "modz", tags: [],
         q: "High SPEED versus low SPEED on the internal modulation:",
         options: [
-          "High speed smooths the whole algorithm into natural-sounding sustains; low speed becomes an audible rhythmic effect — chorusing, evolving, swirling",
-          "High speed is always harsher",
-          "Speed only matters when Reverse is on",
-          "Low speed disables the modulation"
+          "High speed smooths the whole algorithm into natural sustains; low speed reads as audible chorus, evolution, swirl",
+          "High speed adds grit and aliasing noise; low speed is inaudible maintenance the manual advises leaving alone",
+          "Speed matters only while the Reverse buffer is engaged, where it sets the rate of the flips",
+          "Low speed disables the modulation entirely; the usable range starts at about noon and runs clockwise",
         ],
         a: 0,
         why: "The fast end is invisible glue — long tails that sound real. The slow end is atypically slow for any reverb and reads as movement you can hear. Internally it runs ½–256 cycles per second, but clocked through TEMPO the range explodes to 1/48 up to 9000 — from geological to audio-rate.",
@@ -4095,10 +4095,10 @@ const CORE_DEVICES = [
         id: "ev7", kind: "mc", zone: "tiltz", tags: ["jazz"],
         q: "Where does TILT sit in the algorithm, and why does that matter?",
         options: [
-          "Dead last — after all feedback — so it shapes the final tone without touching the reverb's energy or behavior",
-          "First, so it pre-filters what enters the room",
-          "Inside the feedback loop, darkening each pass",
-          "It's parallel to the reverb, like a dry EQ"
+          "Dead last, after all feedback — it shapes the final tone without touching the reverb's energy or behavior",
+          "First in the chain, pre-filtering what enters the room the way Absorb's damping works inside it",
+          "Inside the feedback loop, so each pass tilts progressively further, like an EQ printed over and over",
+          "In parallel with the wet path — a dry-signal EQ that never hears the reverberation at all",
         ],
         a: 0,
         why: "That placement is the whole point: unlike Absorb (which lives in the feedback and changes the room), Tilt is a see-saw EQ on the result — noon flat, counterclockwise thick and thunderous, clockwise thin and sparkly to sit under a busy mix. Modulated slowly with long Decay, it behaves like a phase shifter.",
@@ -4107,10 +4107,10 @@ const CORE_DEVICES = [
         id: "ev8", kind: "mc", zone: "reversez", hard: true, tags: ["idm"],
         q: "The REVERSE recipe from the manual asks for Mix full wet, Size full CCW, Decay full CCW. Why so extreme?",
         options: [
-          "Reverse plays only the PRE-DELAY buffer backwards — killing the forward room isolates the backwards slices, and Pre-Delay sets their length",
-          "Reverse needs maximum feedback to work",
-          "It prevents the module from overheating",
-          "Those settings enable a hidden mode"
+          "Reverse plays only the PRE-DELAY buffer backwards — killing the forward room isolates the slices, whose length Pre-Delay sets",
+          "Reverse needs total feedback silence to compute — any Decay at all makes the reversed buffer glitch and stutter audibly",
+          "Those settings unlock a granular mode that the manual documents nowhere except this one recipe page",
+          "It protects the converters, which reverse playback would otherwise drive past clipping at high Size",
         ],
         a: 0,
         why: "Reverse isn't a backwards reverb tail — it's the pre-delay buffer played in retrograde (42ms–500ms free-running, 0.1ms to 5.46 SECONDS when tempo-synced). Minimizing the actual room makes the reversed audio the star, and the LED's flicker rate shows the buffer length you've dialed.",
@@ -4119,10 +4119,10 @@ const CORE_DEVICES = [
         id: "ev9", kind: "mc", zone: "io", tags: [],
         q: "Where's unity gain on the input LEVEL, and what's the trick hiding in the MIX control?",
         options: [
-          "Unity at ~3:00 (beyond is drive into digital overload) — and Mix is a combo pot, so a Maths envelope into Mix CV makes gated reverb with the knob as depth",
-          "Unity at noon; Mix is just a crossfade, no CV",
-          "Unity fully clockwise; Mix CV is bipolar",
-          "The input auto-levels itself"
+          "Unity at ~3:00 (beyond is drive into overload) — and Mix is a combo pot: patch a CV and the knob becomes its depth",
+          "Unity at noon (beyond is clean boost) — and Mix is stepped: patch a CV and the knob snaps to eight fixed blends",
+          "Unity fully clockwise (there's no drive stage) — and the Mix CV is bipolar, swinging around the knob's setting",
+          "Unity is auto-sensed (no fixed point) — and Mix ignores its CV whenever audio is present at the input",
         ],
         a: 0,
         why: "Level past 3:00 is a flavor decision — analog gain, then clipping, then digital overload. The Mix combo pot is the classic Make Noise move: patch a CV and the knob becomes that signal's attenuator, which is exactly how the manual's Gated Reverb patch chops the wash with an envelope that follows your playing.",
@@ -4137,10 +4137,10 @@ const CORE_DEVICES = [
         id: "ev10", kind: "mc", zone: "sizez", tags: ["jazz"],
         q: "From the manual's room recipes: Size at 1:00, Pre-Delay fully counterclockwise, Depth at noon. Which classic space is this?",
         options: [
-          "Plate — instant reflections, medium-large body, no modulation: the studio vocal-and-horn reverb",
-          "Cathedral",
-          "Spring tank",
-          "Gated room"
+          "Plate — instant reflections, a medium-large body, no modulation: the studio vocal-and-horn classic",
+          "Cathedral — the long pre-delay hides behind the huge body while heavy modulation smears the tail into a choir",
+          "Spring tank — a small body with instant attack, mimicking a torsion spring's boing without the clang",
+          "Gated room — the zero pre-delay is exactly what a gate needs to chop the tail on the beat",
         ],
         a: 0,
         why: "Plates are sheets of steel, not rooms — sound hits them immediately, so the recipe kills Pre-Delay entirely and parks Size just past noon. The recipes are worth memorizing as landmarks: Room is everything-at-noon, Hall pulls Size to 3:00, Heaven is everything clockwise.",
@@ -4149,10 +4149,10 @@ const CORE_DEVICES = [
         id: "ev11", kind: "mc", zone: "modz", tags: ["ambient"],
         q: "Besides making choruses and shimmers, a SMALL amount of internal modulation does quiet maintenance work. What?",
         options: [
-          "It smooths metallic resonances and reins in the Decay — the glue setting that makes long tails sound natural instead of ringing",
-          "It raises the output level slightly",
-          "It reduces CPU noise",
-          "It widens the stereo image only"
+          "It smooths metallic resonances and reins in the Decay — the glue that makes long tails sound natural",
+          "It raises the apparent loudness about 3 dB by widening the stereo image at the crossfeed stage",
+          "It keeps the DSP clocked so mode-switching never clicks — purely technical housekeeping, never audible",
+          "It shortens the pre-delay slightly, tightening the room the way early reflections do in real halls",
         ],
         a: 0,
         why: "A touch of Depth with brisk Speed breaks up the standing waves that make digital reverbs whistle on long decays. That's why the Hall and Ambient recipes all include a little Depth — the modulation you don't hear is what makes the tail believable.",
@@ -4184,10 +4184,10 @@ const CORE_DEVICES = [
         id: "tp1", kind: "mc", zone: "chbtns", tags: [],
         q: "HUMAN programming versus MACHINE programming:",
         options: [
-          "Human: TAP a channel button at the rate you want (two taps minimum) · Machine: HOLD PGM_A and tap n times for ÷n, or PGM_B for ×n",
-          "Human uses the knob, Machine uses CV",
-          "Human is temporary, Machine is stored",
-          "They're two names for tap tempo"
+          "Human: TAP a channel button at the rate you want · Machine: HOLD PGM_A + tap n times for ÷n, or PGM_B for ×n",
+          "Human: turn the State knob to a felt tempo · Machine: let the State CV input choose every division for you",
+          "Human: unquantized free tempo per channel · Machine: strict division of whatever rides the Tempo Bus",
+          "Human: the six buttons play like drum pads · Machine: the outputs follow a stored Euclidean pattern table",
         ],
         a: 0,
         why: "Two philosophies, one clock: play the rhythm at the module and it interprets you (at the resolution you chose — 100% snaps to integers, 25% lets your timing breathe), or count taps and it obeys exactly. Fine-tuning bridges them: hold a channel button and press PGM_A/B to nudge it slower or faster in tiny steps — including into non-integer territory.",
@@ -4196,10 +4196,10 @@ const CORE_DEVICES = [
         id: "tp2", kind: "mc", zone: "pgm", hard: true, tags: [],
         q: "You need ÷32. Nobody taps 32 times. The shortcut:",
         options: [
-          "Hold PGM_A, tap the channel twice for ÷2, then — still holding — press PGM_B: each press doubles it (÷4, ÷8, ÷16, ÷32)",
-          "Hold both PGM buttons for three seconds",
-          "Turn the state knob to 32",
-          "Tap with two fingers to count double"
+          "Hold PGM_A, tap the channel twice for ÷2 — then, still holding, each press of PGM_B doubles it up to ÷32",
+          "Hold both PGM buttons for three seconds and the channel jumps straight to its maximum division and latches there",
+          "Turn the State knob while holding the channel button — the printed 2–14 scale doubles as a divisor dial",
+          "Tap the channel button with two fingers at once — simultaneous touches are deliberately counted double",
         ],
         a: 0,
         why: "The opposing PGM button is a doubler during coarse programming, in both directions (PGM_B held, PGM_A doubling multiples). And a single press while holding a PGM button resets that channel to 1:1 — the panic button for a channel that wandered off.",
@@ -4208,10 +4208,10 @@ const CORE_DEVICES = [
         id: "tp3", kind: "mc", zone: "chbtns", tags: [],
         q: "The channel button colors, decoded:",
         options: [
-          "Blue: active · Red: muted · Purple: active + mod-enabled · Pink: muted + mod-enabled",
-          "They show the bank",
-          "Color = clock speed, red fastest",
-          "Random per power-up"
+          "Blue: active · red: muted · purple: mod-enabled · pink: muted and mod-enabled at once",
+          "Blue: bank 1 · red: bank 2 · purple: bank 3 · pink: bank 4 — the buttons mirror the State LED",
+          "Blue: division · red: multiple · purple: exactly 1:1 · pink: a phase-shifted channel",
+          "Blue: slow clock · red: fast clock · purple: externally synced · pink: free-running",
         ],
         a: 0,
         why: "PGM_A opens the Mute page, PGM_B the Mod page; each channel button toggles its state there. The performance trick lives in red: muted channels keep flashing their programmed clock and accept NEW programming silently — cue up a rhythm change, then unmute it on the downbeat.",
@@ -4220,10 +4220,10 @@ const CORE_DEVICES = [
         id: "tp4", kind: "mc", zone: "modz", hard: true, tags: ["idm"],
         q: "SHIFT, with channels 2, 3, and 5 mod-enabled, does what on each MOD gate?",
         options: [
-          "Passes the clock values along like a shift register — 2's value to 3, 3's to 5, 5's back to 2 — direction set to CW, CCW, or Random ('RODENT mode')",
-          "Transposes all outputs up an octave",
-          "Randomizes every channel's value",
-          "Swaps banks"
+          "The clock values rotate through the mod-enabled channels like a shift register — CW, CCW, or Random per the settings",
+          "The mod-enabled channels reset to 1:1 together and re-count their divisions from the gate's rising edge onward",
+          "The values randomize once, then latch until the State is stored again or the power is cycled off",
+          "The enabled channels trade MUTE status — playing ones rest and resting ones play, on every gate",
         ],
         a: 0,
         why: "The rhythms trade places instead of changing — same material, new orchestration, on a gate you can send from one of Tempi's own outputs. Muted channels sit out of the rotation, at least two channels must be enabled for anything audible, and leaving the State restores the original values.",
@@ -4232,10 +4232,10 @@ const CORE_DEVICES = [
         id: "tp5", kind: "mc", zone: "modz", tags: [],
         q: "The three Run/Stop personalities (and their nicknames):",
         options: [
-          "Run/Stop: mod-enabled channels follow the gate · Run/Stop ALL ('James Cigler mode'): everything follows, resetting on Run · Alt Run ('Robert A.A. Lowe mode'): disabled channels do the INVERSE",
-          "Slow, medium, and fast stop",
-          "They differ only in LED color",
-          "One per output row"
+          "Run/Stop: enabled channels follow the gate · Run/Stop ALL ('Cigler'): everything follows, resetting on Run · Alt ('Lowe'): disabled channels do the INVERSE",
+          "Half ('Cigler'): gate halves the tempo · Double ('Lowe'): gate doubles it · Alt: gates alternate between the two, channel by channel",
+          "Mute: the gate silences enabled channels · Solo: the gate isolates them · Alt: the gate swaps the two groups' levels",
+          "Reset: the gate restarts the enabled channels from step one · Hold: the gate freezes them in place · Alt: the gate reverses their counting direction",
         ],
         a: 0,
         why: "ALL is the DAW-sync mode — a beginning and an end, everything resetting together (give it two bars of silent clock to lock first). Alt Run is call-and-response: one gate makes half the rig breathe in while the other half breathes out. A run started mid-phase KEEPS that phase offset — external phase modulation by gate.",
@@ -4244,10 +4244,10 @@ const CORE_DEVICES = [
         id: "tp6", kind: "mc", zone: "selectz", tags: [],
         q: "Hold PGM_A + PGM_B together, then press button 6. What just happened?",
         options: [
-          "MUTATE — a slightly-deviated copy of the previously-Copied State pasted over the selected one; repeat Copy→Mutate for progressively wilder variations",
-          "Factory reset",
-          "All channels muted",
-          "The module rebooted"
+          "MUTATE — a slightly-deviated copy of the previously-Copied State pastes over the selected one",
+          "FACTORY RESTORE — the original Bank A rhythm library returns, silently overwriting all four banks at once",
+          "GLOBAL MUTE — all six channels stop until the same three-button combination is pressed a second time",
+          "TEMPO NUDGE — the Leading Tempo shifts one fine increment, for beat-matching against a DJ deck by ear",
         ],
         a: 0,
         why: "The State Edit page (hold A+B) is recall/store/copy/paste plus Mutate — Tempi's own variation generator. Mutating a 1:1 channel barely moves it; mutating a copy of a copy compounds the drift. And as everywhere in this rig's Make Noise gear: nothing survives power-off until you Store.",
@@ -4256,10 +4256,10 @@ const CORE_DEVICES = [
         id: "tp7", kind: "mc", zone: "selectz", hard: true, tags: [],
         q: "On the Select Bus, who leads — Tempi or René?",
         options: [
-          "René leads, Tempi only FOLLOWS — it receives State changes over the bus but never transmits; enable Follow on the Bank Edit page (Tempo LED turns green)",
-          "Tempi leads everything on the bus",
-          "Either can lead; it's a toggle",
-          "The bus only carries clock"
+          "René leads; Tempi only FOLLOWS — it receives State changes over the bus but never transmits them",
+          "Tempi leads; as the rig's clock master it broadcasts State changes that a following René is built to obey",
+          "Either can lead — a long press on PGM_A toggles which of the two modules currently owns the bus",
+          "Neither leads; the Select Bus is peer-to-peer, and both modules mirror each other's changes symmetrically",
         ],
         a: 0,
         why: "The patch-less partnership: set René to LEAD and Tempi to Follow, and changing a State on René switches Tempi's clocking scenario in the same gesture — even René's Mesh and Multi-Paste operations propagate. Tempi's own State CV and Gate still work while following, as offsets around the bus's choice.",
@@ -4268,10 +4268,10 @@ const CORE_DEVICES = [
         id: "tp8", kind: "mc", zone: "outs", tags: [],
         q: "Fresh from the factory, Bank A's 16 States include:",
         options: [
-          "Powers of 2, primes, integers, evens, odds, and FIBONACCI — as divider sets and multiplier sets — plus a phase demo and a slowly-drifting non-integer demo",
-          "Sixteen identical 1:1 states",
-          "Only simple ÷2/÷4 grids",
-          "Empty states requiring programming"
+          "Divider and multiplier sets in powers of 2, primes, integers, evens, odds, and Fibonacci — plus a phase demo and a drift étude",
+          "Sixteen empty init states, every channel at 1:1, waiting for their first Store command before they do anything",
+          "The sixteen classic drum-machine grids — four-on-the-floor through breakbeat shuffles — mapped one per state slot",
+          "A chromatic tuning table: each state clocks the six outputs at successive equal-tempered frequency ratios",
         ],
         a: 0,
         why: "State 2 divides by powers of two; state 3 by primes (÷2 ÷3 ÷5 ÷7 ÷11 ÷13); state 7 by Fibonacci (÷2 ÷3 ÷5 ÷8 ÷13 ÷21); states 8–13 mirror them as multipliers. State 16 sets each channel one fine-decrement apart so adjacent outputs drift in and out of phase — a phasing étude built in. All overwritable, all restorable.",
@@ -4286,10 +4286,10 @@ const CORE_DEVICES = [
         id: "tp9", kind: "mc", zone: "pgm", hard: true, tags: ["idm"],
         q: "The Phase page (press PGM_A + PGM_B together): what do coarse and fine adjustments actually move?",
         options: [
-          "Coarse offsets a channel by a WHOLE cycle of the Leading Tempo; fine by a QUARTER cycle — and on integer multiples, coarse phase is nearly inaudible",
-          "Coarse changes tempo, fine changes swing",
-          "They rotate the outputs between jacks",
-          "Phase only works on channel 1"
+          "Coarse: a whole Leading-Tempo cycle · fine: a quarter cycle — and coarse shifts are nearly inaudible on integer multiples",
+          "Coarse: swaps a channel's phase with its neighbor's · fine: nudges the swap point forward in millisecond steps",
+          "Coarse: sets the gate width in quarter steps · fine: trims it in one-percent steps against the master clock",
+          "Coarse: rotates all six outputs one jack over · fine: crossfades a channel between two adjacent jacks",
         ],
         a: 0,
         why: "Phase is where grooves stop being grids: a quarter-cycle fine shift on the snare channel is a push or drag you programmed on purpose. The subtlety trap: a channel at ×4 fires on every tempo pulse anyway, so whole-cycle offsets vanish — phase bites hardest on divisions and non-integer clocks.",
@@ -4298,10 +4298,10 @@ const CORE_DEVICES = [
         id: "tp10", kind: "mc", zone: "tempoz", tags: [],
         q: "How many ways can the Leading Tempo be set — and what are they?",
         options: [
-          "Five: the last-Stored tempo, an external clock (locks after 2 pulses), the Tempo Bus, Channel 1 tap (if enabled in Clock Edit), or the State pot/CV when tap is off",
-          "One: the external clock input only",
-          "Two: tap or clock",
-          "It's fixed at 120 BPM until clocked"
+          "Five: the stored tempo, an external clock, the Tempo Bus, Channel-1 tap (if enabled), or the State pot/CV with tap off",
+          "Three: an external clock, tap tempo, or the MOD input's average gate rate as measured over one full bar",
+          "Two: the clock input or the State knob — every other control on the panel selects States, nothing else",
+          "Four: external clock, tap tempo, MIDI over the Select Bus, and a calibration trimmer on the module's back",
         ],
         a: 0,
         why: "The module always has a tempo from somewhere — which is why it plays immediately on power-up (the stored one) and why tap tempo temporarily overrides an external clock. Knowing the priority order is knowing why the rig sped up when you tapped absent-mindedly.",
@@ -4334,9 +4334,9 @@ const CORE_DEVICES = [
         q: "The center button cycles the ramp modes. What are they, and what colors?",
         options: [
           "AD one-shot (green) · looping/cyclic (yellow) · AR gated sustain (red)",
-          "Sine, square, saw (white, blue, red)",
-          "Slow, medium, fast (green, yellow, red)",
-          "Mono, stereo, quad"
+          "Sine (green) · triangle (yellow) · ramp (red) — it chooses waveform, not behavior",
+          "Slow (green) · medium (yellow) · fast (red) — a second range switch by another name",
+          "Free-running (green) · clock-synced (yellow) · triggered (red) — three sync relationships",
         ],
         a: 0,
         why: "The ramp mode decides what a 'cycle' means: AD fires once per trigger and ignores the gate length; AR rises, HOLDS while the gate is high, and releases; looping just goes — an LFO or, in the red range, an oscillator. Colors verified straight from the firmware's palette.",
@@ -4345,10 +4345,10 @@ const CORE_DEVICES = [
         id: "td2", kind: "mc", zone: "topbtns", tags: [],
         q: "The OUTPUT MODE button re-wires what the four outputs mean. The four configurations:",
         options: [
-          "LED off: four different waveshapes · green: amplitude distribution across outputs · yellow: four copies shifted in time/phase · red: four related frequencies",
-          "Four different octaves, always",
-          "Mono, dual, triple, quad mixes of one signal",
-          "Each mode just changes the output level"
+          "Off: four different waveshapes · green: amplitude distribution · yellow: time-shifted copies · red: related frequencies",
+          "Off: mono output · green: stereo pair · yellow: quad spread · red: mid-side encoded pairs",
+          "Off: one octave apart · green: two · yellow: three · red: four-octave output stacks",
+          "Off: all four outputs muted · green: outputs 1 and 2 live · yellow: outputs 1 through 3 live · red: all four outputs live",
         ],
         a: 0,
         why: "One generator, four projections of it. Shapes mode taps different points of the processing chain; amplitude mode turns SHIFT/LEVEL into a four-way signal router; time mode staggers the same event across four jacks; frequency mode relates the outputs by ratio. The firmware calls them GATES, AMPLITUDE, SLOPE_PHASE, FREQUENCY.",
@@ -4357,10 +4357,10 @@ const CORE_DEVICES = [
         id: "td3", kind: "mc", zone: "midknobs", tags: [],
         q: "SMOOTHNESS is bipolar. What lives on each side of noon?",
         options: [
-          "Counterclockwise: low-pass filtering (rounder, darker) · Clockwise: wavefolding (kinks and harmonics)",
-          "Left mono, right stereo",
-          "Left slower, right faster",
-          "It's just a tone control, one-directional"
+          "Counterclockwise: low-pass filtering, rounder and darker · clockwise: wavefolding, kinks and added harmonics",
+          "Counterclockwise: portamento between values · clockwise: sample-and-hold stepping of the output voltage",
+          "Counterclockwise: longer attack curves · clockwise: longer decay curves, symmetric around noon",
+          "Counterclockwise: stereo narrowing · clockwise: widening — noon is the exact mono null",
         ],
         a: 0,
         why: "The final character stage: one knob sweeps from mellowed-out curves through untouched at noon into folded, angular territory. With SHAPE choosing the waveform's family and SLOPE setting the rise/fall ratio, these three knobs are the entire timbre vocabulary — and all three have CV inputs with attenuverters.",
@@ -4369,10 +4369,10 @@ const CORE_DEVICES = [
         id: "td4", kind: "mc", zone: "botrow", hard: true, tags: ["idm"],
         q: "TRIG unpatched, CLOCK patched, looping mode. Then you also patch TRIG. What changes?",
         options: [
-          "Unpatched: the cycle simply phase-locks to the clock · Patched: each trigger launches an event whose DURATION stays synced to the clock rate",
-          "Nothing; TRIG is ignored when CLOCK is patched",
-          "The module switches to audio range",
-          "CLOCK becomes an output"
+          "Unpatched: the cycle simply phase-locks to the clock · patched: each trigger launches an event whose duration stays clock-synced",
+          "Patching TRIG disconnects CLOCK — the inputs are exclusive by design, and the most recent cable wins",
+          "TRIG becomes a reset input that also re-measures the incoming clock period, doubling the accuracy of the phase lock on every hit",
+          "The module jumps to audio range automatically and treats the trigger stream itself as a waveform",
         ],
         a: 0,
         why: "The two jacks answer different questions: CLOCK says how long a cycle is, TRIG says when one starts. Together they give clocked-length events fired on demand — an envelope whose attack and decay are musical durations regardless of when you hit it.",
@@ -4381,10 +4381,10 @@ const CORE_DEVICES = [
         id: "td5", kind: "mc", zone: "topbtns", hard: true, tags: ["ambient"],
         q: "Frequency output mode (red LED), audio range, looping. What is Tides now?",
         options: [
-          "A four-voice chord machine — the outputs are related by just-intonation ratios chosen with SHIFT/LEVEL",
-          "A four-band filter bank",
-          "A drum machine",
-          "Silent — those settings conflict"
+          "A four-voice chord machine — the outputs related by just-intonation ratios that SHIFT/LEVEL selects",
+          "A four-band filter bank — each output isolates one region of whatever spectrum arrives at the FM input",
+          "A four-step arpeggiator — the outputs take turns sounding, rotating on every trigger received",
+          "Silent — frequency mode functions only below audio range, per the spec table in the manual",
         ],
         a: 0,
         why: "The same mode that gives polyrhythmic LFOs at low ranges gives chords at audio rate, because both are just ratios. Mix the four outputs and SHIFT/LEVEL walks through chord voicings; the V/OCT input transposes the whole stack in tune.",
@@ -4393,10 +4393,10 @@ const CORE_DEVICES = [
         id: "td6", kind: "mc", zone: "cvrow", tags: [],
         q: "Which CV input has NO attenuverter?",
         options: [
-          "V/OCT — pitch tracking is meant to be exact; FM is the scaled frequency input, with its attenuverter",
-          "FM — it's always full depth",
-          "SHAPE — it's fixed",
-          "They all have attenuverters"
+          "V/OCT — exact pitch tracking shouldn't pass through a knob; FM is the scaled frequency input instead",
+          "FM — its depth is factory-fixed so the modulation ratio stays calibrated across all three ranges",
+          "SHAPE — its curve is internally stepped, and an attenuverter would land between the defined shapes",
+          "SMOOTHNESS — the folder stage is too sensitive for anything except full-scale control voltages",
         ],
         a: 0,
         why: "The attenuverter row serves FM, SLOPE, SHAPE, SMOOTHNESS, and SHIFT — five knobs for six jacks, and the dashed panel lines show V/OCT walking straight past. Calibrated tracking shouldn't pass through a knob; wobbly, musical frequency modulation should.",
@@ -4405,10 +4405,10 @@ const CORE_DEVICES = [
         id: "td7", kind: "mc", zone: "midknobs", tags: ["jazz"],
         q: "SLOPE and SHAPE divide the waveform's design between them. Who does what?",
         options: [
-          "SLOPE sets the RATIO of rise to fall time · SHAPE morphs the waveform's character across both segments",
-          "They're duplicates with different ranges",
-          "SLOPE is volume, SHAPE is pitch",
-          "SHAPE only works in audio range"
+          "SLOPE sets the ratio of rise to fall time · SHAPE morphs the waveform's character across both segments",
+          "SLOPE sets the total event duration · SHAPE sets the octave range the wave sweeps through per cycle",
+          "SLOPE sets the output level per jack · SHAPE places each output across the stereo field",
+          "SLOPE picks the quantizer's scale · SHAPE detunes against that scale for slow beating effects",
         ],
         a: 0,
         why: "Slope is geometry — from sharp-attack/long-decay through symmetric to swelling reverse shapes; in envelope modes it's the attack/decay balance. Shape is personality on top of that geometry. Between them, one function covers plucks, swells, sines, and everything the rig's Maths does with two channels.",
@@ -4423,10 +4423,10 @@ const CORE_DEVICES = [
         id: "td8", kind: "mc", zone: "botrow", tags: [],
         q: "AD mode, and you hold the gate down long. The envelope…",
         options: [
-          "Ignores the gate length entirely — AD is a one-shot fired by the rising edge; sustain-while-held is AR mode's (red) job",
-          "Sustains at the peak while held",
-          "Repeats for as long as the gate is high",
-          "Inverts on release"
+          "Ignores the gate's length entirely — AD fires on the rising edge; sustain-while-held is AR mode's job",
+          "Sustains at the peak for as long as the gate is held — that's what the D stands for on this module",
+          "Repeats the envelope over and over while the gate stays high, like a burst-gated LFO",
+          "Inverts its polarity on release, producing the 'undershoot' figure documented in the manual",
         ],
         a: 0,
         why: "The classic Tides head-scratcher: 'my sustain vanished' means green mode, 'it drones forever' usually means looping with TRIG empty. AD answers the edge, AR answers the level — the ramp button is choosing which question the gate gets to ask.",
@@ -4436,9 +4436,9 @@ const CORE_DEVICES = [
         q: "Shapes mode (output LED off): outputs 2–4 carry…",
         options: [
           "Different TAPS of the processing chain — related but distinct waveshapes, not copies of output 1",
-          "Identical copies of output 1",
-          "Silence unless patched in order",
-          "The three previous notes"
+          "Identical buffered copies, provided for driving long cable runs without any voltage sag",
+          "The previous three events replayed in order — a three-deep analog memory of the main output",
+          "Silence until each output's own trigger arrives; in this mode they are four independent channels",
         ],
         a: 0,
         why: "Four flavors of the same event for free: patch different taps to different destinations and one gesture animates them all in family resemblance rather than unison. If a modulation feels subtly wrong, check which tap the cable is actually in — they are siblings, not clones.",
@@ -4652,11 +4652,11 @@ const COMBO_DEVICE = {
       id: "x5", kind: "mc", zone: null, tags: ["idm"],
       q: "One Tempi output multed to BOTH the Mimeophon's TEMPO and the Erbe-Verb's TEMPO. What just happened to the two time effects?",
       options: [
-        "Both Rate and Pre-Delay became division/multiple pickers of the same master clock — doppler-free repeats and beat-locked pre-delay, one tempo",
-        "They sync to each other but drift from the rig",
-        "Nothing; effect modules ignore clocks",
-        "The clock overloads and both mute"
-      ],
+          "Both Rate and Pre-Delay became division pickers of one master clock — doppler-free repeats and beat-locked reflections, one tempo",
+          "They sync to each other but slowly drift away from the rest of the rig, since each module measures the incoming clock independently",
+          "Nothing — effect modules read TEMPO only at boot, so live clocking needs a power cycle to land",
+          "The clock overloads the normalling and both modules fall back to their internal tempos",
+        ],
       a: 0,
       why: "Clocked, both modules trade continuous knobs for ratio knobs with 1/1 at noon — the same grammar. Every echo and every early reflection now lands on an arithmetic subdivision of the groove, and changing tempo at Tempi re-times the whole atmosphere at once.",
     },
@@ -4664,11 +4664,11 @@ const COMBO_DEVICE = {
       id: "x6", kind: "mc", zone: null, tags: ["ambient"],
       q: "Tides in time-shift output mode (yellow LED) is one LFO with four staggered copies. The classic destination set in this rig:",
       options: [
-        "QPAS Radiate-L (the normalling carries it to R), Erbe-Verb Depth, and Mimeophon µRate — one breath moving through filter, room, and repeats in sequence",
-        "Four VCO pitch inputs for a chord",
-        "All four into one mixer channel",
-        "The four René gate inputs"
-      ],
+          "QPAS Radiate-L (normalling carries it to R), Erbe-Verb Depth, and Mimeophon µRate — one breath through filter, room, and repeats",
+          "Four separate VCO pitch inputs for one slow-motion chord — the staggered copies arpeggiate through whatever the current tuning allows",
+          "All four into one mixer channel, where the phase offsets sum into a single deeper LFO",
+          "The four René gate inputs, turning the sequencer's grid into a rotating wave of resets",
+        ],
       a: 0,
       why: "The staggering is the point: the same gesture arrives at each destination a beat apart, so the animation flows THROUGH the signal chain instead of pumping everything in unison. Clock Tides from Tempi and the cascade rides the master tempo.",
     },
@@ -4676,11 +4676,11 @@ const COMBO_DEVICE = {
       id: "x7", kind: "mc", zone: null, hard: true, tags: ["idm"],
       q: "Unlikely duo: René's C-GATE into the Erbe-Verb's REVERSE gate input. Why is that pairing stranger — and better — than a plain clock?",
       options: [
-        "With TRIG off, the Cartesian gate stays high until BOTH clocks drop — variable-LENGTH gates, so the reverb reverses for musically varying windows",
-        "It transposes the reverb",
-        "It's identical to any clock",
-        "It resets the reverb buffer"
-      ],
+          "With TRIG off, the Cartesian gate stays high until BOTH clocks drop — variable-LENGTH gates, so the reverb reverses for varying windows",
+          "It transposes the reverb's pre-delay buffer by the incoming gate's pitch — a hidden 1V/oct response the Reverse input never officially documents",
+          "It's identical to any clock — the Reverse input only sees rising edges, so gate length is irrelevant",
+          "It resets the reverb buffer on each gate, which reads as rhythmic silence rather than reversal",
+        ],
       a: 0,
       why: "The C channel's tied notes become tied time-reversals: short gates flip a syllable of the room, long overlapping ones flip whole phrases. The Reverse input only needs 1.5V, and the buffer length rides Pre-Delay — patch Tempi into Erbe-Verb's TEMPO and even the reversals are beat-length.",
     },
@@ -4688,11 +4688,11 @@ const COMBO_DEVICE = {
       id: "x8", kind: "mc", zone: null, hard: true, tags: ["idm"],
       q: "Unlikely duo: Morphagene EOSG → DFAM ADV/CLOCK. What knob did the DFAM just grow?",
       options: [
-        "MORPH (and Gene-Size) — EOSG fires faster as they rise, so the tape machine's texture knobs become drum-fill controls",
-        "A volume knob",
-        "A swing knob only",
-        "None; EOSG is too weak to clock it"
-      ],
+          "MORPH (and Gene-Size) — EOSG fires faster as they rise, so the texture knobs become drum-fill controls",
+          "A swing knob — EOSG's irregular spacing translates directly into shuffle on the DFAM's grid",
+          "A volume knob — the gate density sets how hard the DFAM's VCA is struck on average",
+          "None; EOSG's 10Vpp gate is too hot for ADV/CLOCK and needs an attenuator to register at all",
+        ],
       a: 0,
       why: "The DFAM advances one step per pulse, no questions asked — and EOSG's rate is a function of Gene-Size and Morph. Shrink the genes and the drums sprint; open Morph past 2/1 and the fill stutters in. Two knobs on one module now conduct percussion on another.",
     },
