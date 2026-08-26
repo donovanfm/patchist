@@ -3,9 +3,9 @@ Generated: 2026-08-25
 
 ## Identity
 - Build: "Generative Pack" + patch·ist rebrand + Make Noise wing (Mimeophon, Morphagene, Strega, René, DPO, QPAS, Erbe-Verb, Tempi) + MI additions (Stages, Tides) (formerly Patch Dojo; v12 per session records; no version constant embedded in code)
-- Canonical single-file: patchist.jsx — 3,441,296 bytes, 6,252 lines
-- sha256: 751d9e510c2596dab189be0dcb160f39ad5338a5a22eb2f741154fee78973df3
-- Storage key: patchist-v1 · 22 devices on home screen
+- Canonical single-file: patchist.jsx — 3,472,593 bytes, 6,710 lines
+- sha256: 34c0c0b68f5ef0c58d2edb327978993ee92fc7dde1ec41085157b75ff4ae137a
+- Storage key: patchist-v1 · 22 devices · 361 items (331 device + 30 combo) after the 2026-08-26 deepening pass
 
 ## Split format (context-safe working files)
 - patchist-code.jsx (~620 KB) — all app code/data; 22 image placeholders "__ASSET_<name>__"; parses clean under esbuild
