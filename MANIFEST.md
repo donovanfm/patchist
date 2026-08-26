@@ -2,14 +2,14 @@
 Generated: 2026-08-25
 
 ## Identity
-- Build: "Generative Pack" + patch·ist rebrand + Make Noise wing (Mimeophon, Morphagene, Strega, René; formerly Patch Dojo; v12 per session records; no version constant embedded in code)
-- Canonical single-file: patchist.jsx — 2,326,762 bytes, 5,258 lines
-- sha256: efebcf1d344599b5f26dbcb65778c6dbcb3ba19640c7beac5db5a25fda55b08c
-- Storage key: patchist-v1 · 16 devices on home screen
+- Build: "Generative Pack" + patch·ist rebrand + Make Noise wing (Mimeophon, Morphagene, Strega, René, DPO; formerly Patch Dojo; v12 per session records; no version constant embedded in code)
+- Canonical single-file: patchist.jsx — 2,564,380 bytes, 5,455 lines
+- sha256: c3aec39f062b286eb016e81a1d414d4f6b6bafb79a55510e5bdacfe023204393
+- Storage key: patchist-v1 · 17 devices on home screen
 
 ## Split format (context-safe working files)
-- patchist-code.jsx (~450 KB) — all app code/data; 16 image placeholders "__ASSET_<name>__"; parses clean under esbuild
-- patchist-assets.json (~1.9 MB) — 16 base64 panel images keyed by placeholder name
+- patchist-code.jsx (~490 KB) — all app code/data; 17 image placeholders "__ASSET_<name>__"; parses clean under esbuild
+- patchist-assets.json (~2.1 MB) — 17 base64 panel images keyed by placeholder name
 - rebuild.py — merges the two back into patchist.jsx (verified byte-identical via cmp)
 - split.py — regenerates the split from a canonical single file
 
