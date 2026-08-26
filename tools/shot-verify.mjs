@@ -43,7 +43,7 @@ const DEVICE_NAMES = [
   "MI Plaits", "MI Beads", "MI Rings", "MI Elements", "Make Noise Mimeophon",
   "Make Noise Morphagene", "Make Noise Strega", "Make Noise René",
   "Make Noise DPO", "MI Stages", "Make Noise QPAS", "Make Noise Erbe-Verb",
-  "Make Noise Tempi",
+  "Make Noise Tempi", "MI Tides",
 ];
 
 const html = readFileSync(INDEX);
