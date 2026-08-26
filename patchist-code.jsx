@@ -2156,6 +2156,30 @@ const CORE_DEVICES = [
         ans: "Set two (or more) RHYTHM generators to different divisions of the clock (÷1–÷16). Assign them to the same sequencer — it advances on the union of their pulses. Set QUANTIZE to a JI mode so the stepped pitches lock with the subharmonic ratios. Then perform: re-assign rhythms live, RESET on the downbeat, ride the sub levels.",
         why: "The manual itself frames this as a performance instrument: changing rhythm assignments and mix levels in real time IS the piece. The architecture generates the complexity; you steer it.",
       },
+      {
+        id: "sh7", kind: "mc", zone: "envs", tags: ["idm"],
+        q: "Turn VCF EG AMT counterclockwise from center. Each note now…",
+        options: [
+          "DUCKS the filter — a negative envelope closes it per hit for a reverse-bite attack, the same trick the DFAM plays",
+          "Opens the filter twice as far",
+          "Bypasses the envelope entirely",
+          "Triggers both sequencers"
+        ],
+        a: 0,
+        why: "Negative envelope amount inverts the articulation: instead of a bright attack that darkens, you get a swallowed attack that blooms. On subharmonic drones it reads as the chord chewing its own downbeats — free rhythm from the filter section.",
+      },
+      {
+        id: "sh8", kind: "mc", zone: "oscs", tags: ["ambient"],
+        q: "SEQ OCT switches the sequencers' step reach between…",
+        options: [
+          "±1, ±2, or ±5 octaves — from tight melodic motion to register-leaping sequences",
+          "Major, minor, and chromatic scales",
+          "2, 3, or 4 steps per sequence",
+          "Forward, reverse, and pendulum"
+        ],
+        a: 0,
+        why: "The same four knobs write a gentle two-octave line or a five-octave gesture depending on this switch — and since each sequencer can drive any combination of the VCO and subs via SEQ ASSIGN, wide reach on one sequencer against narrow reach on the other is instant counterpoint.",
+      },
     ],
   },
   {
@@ -2425,6 +2449,18 @@ const CORE_DEVICES = [
         ans: "Let it roll fresh (DEJA VU fully CCW). Hear something promising? Sweep DEJA VU to 12 o'clock — the loop seals (buttons blink). Set LENGTH, including the odd in-betweens like 7. To evolve it: nudge BELOW noon so occasional fresh values leak in, then return to noon to re-seal. Push PAST noon to shuffle the loop's order without new material. STEPS clockwise keeps everything in scale throughout.",
         why: "It's the Labyrinth's corrupt-and-buffer philosophy with knobs instead of buttons: leak, listen, lock. The module never needed you to write a melody — it needed you to recognize one.",
       },
+      {
+        id: "mb9", kind: "mc", zone: "rate", hard: true, tags: ["idm"],
+        q: "DEJA VU below noon versus past noon — two different kinds of not-quite-loop:",
+        options: [
+          "Below noon LEAKS fresh random values into the loop; past noon keeps the values but SHUFFLES their order",
+          "Below noon is slower, past noon faster",
+          "Both directions just change loop length",
+          "Past noon disables the loop"
+        ],
+        a: 0,
+        why: "Noon is the sealed loop. Counterclockwise, the material itself slowly mutates — a melody that erodes. Clockwise, the notes stay but the sequence re-deals them — same vocabulary, new sentences. Two distinct kinds of variation on one knob, either side of the lock.",
+      },
     ],
   },
   {
@@ -2468,7 +2504,7 @@ const CORE_DEVICES = [
         why: "Eight octaves is for exploring; fourteen semitones is for TUNING. The narrow mode turns a twitchy full-range knob into a musician's fine-tune — worth setting once and forgetting on a melodic voice.",
       },
       {
-        id: "p3", kind: "mc", zone: "io", tags: [],
+        id: "p3", kind: "mc", zone: "io", tags: ["idm"],
         q: "The manual lists TRIG's 'four percussive purposes.' Three of them are:",
         options: [
           "Fires the internal envelope, excites the physical models, strikes the internal low-pass gate",
@@ -2480,7 +2516,7 @@ const CORE_DEVICES = [
         why: "One jack turns an oscillator into an instrument: envelope, excitation, and LPG strike all at once (the fourth job is a sample-and-hold of modulation). The LPG strike steps aside if LEVEL is patched — external dynamics take over.",
       },
       {
-        id: "p4", kind: "mc", hard: true, zone: "attens", tags: [],
+        id: "p4", kind: "mc", hard: true, zone: "attens", tags: ["idm"],
         q: "TRIG is patched. The TIMBRE CV jack is empty. What is the TIMBRE attenuverter now doing?",
         options: [
           "Setting how much the INTERNAL envelope modulates timbre — reset it to noon or the envelope takes over",
@@ -2492,7 +2528,7 @@ const CORE_DEVICES = [
         why: "Straight from the manual, warning included: with TRIG patched, unpatched attenuverters route the internal decaying envelope to their parameter. Forget this and a 'dead' knob mysteriously animates your sound — or your sound refuses to sit still. Noon is off.",
       },
       {
-        id: "p5", kind: "mc", zone: "io", tags: [],
+        id: "p5", kind: "mc", zone: "io", tags: ["ambient"],
         q: "Patching the LEVEL input changes what?",
         options: [
           "External CV takes over the internal low-pass gate — your envelope, your dynamics",
@@ -2504,7 +2540,7 @@ const CORE_DEVICES = [
         why: "LEVEL is the handoff jack: TRIG's built-in strike bows out and whatever you patch — a Maths function, a sequencer's velocity lane — shapes loudness and brightness together, LPG-style. Plaits stops being self-contained and joins the rack.",
       },
       {
-        id: "p6", kind: "mc", zone: "cvins", tags: [],
+        id: "p6", kind: "mc", zone: "cvins", tags: ["idm"],
         q: "While MODEL CV is being modulated, the LED column shows:",
         options: [
           "Steady = the model playing now; slow-blinking = the center the buttons still adjust",
@@ -2516,7 +2552,7 @@ const CORE_DEVICES = [
         why: "Two LEDs, two truths: where the CV has taken you, and where home is. The buttons keep moving the blinking center even mid-modulation — so you can steer WHICH neighborhood the CV explores, live.",
       },
       {
-        id: "p7", kind: "mc", zone: "harm", tags: [],
+        id: "p7", kind: "mc", zone: "harm", tags: ["ambient"],
         q: "HARMONICS, TIMBRE and MORPH mean…",
         options: [
           "Different things per model — three macro axes whose roles the engine defines",
@@ -2528,10 +2564,22 @@ const CORE_DEVICES = [
         why: "The macro-oscillator contract: every engine exposes its three most musical dimensions on the same three knobs. Chords voicing on one model, bow pressure on another, formants on a third. Learning Plaits = learning what the trio means SIXTEEN times.",
       },
       {
-        id: "pr1", kind: "recall", zone: "io", tags: [],
+        id: "pr1", kind: "recall", zone: "io", tags: ["idm"],
         q: "Free recall: TRIG's four jobs, and the attenuverter trap that comes with patching it.",
         ans: "TRIG fires the internal decaying envelope, excites the physical/percussive models, strikes the internal low-pass gate (unless LEVEL is patched), and samples-and-holds modulation. The trap: once TRIG is patched, any attenuverter whose CV jack is EMPTY becomes an internal-envelope amount — leave one off noon and the envelope silently modulates that parameter. Reset to 12 o'clock to disarm.",
         why: "One cable changes the meaning of three knobs. That's either a bug that haunts you or the fastest percussion-design workflow in the rack — depending entirely on whether you can recite this card.",
+      },
+      {
+        id: "p8", kind: "mc", zone: "io", tags: ["ambient"],
+        q: "Mult OUT and AUX into a crossfader (or X-Pan). What have you gained?",
+        options: [
+          "A free extra timbral axis — every model's main voice fading against its own variant under CV control",
+          "Twice the volume",
+          "Stereo width only",
+          "Nothing; AUX mirrors OUT"
+        ],
+        a: 0,
+        why: "AUX is never a copy — it's each model's alter ego (the sub, the noise, the raw layer). Crossfading between the pair is a fourth macro knob the panel doesn't have, and with the fader CV'd it becomes per-note timbre articulation on top of HARMONICS/TIMBRE/MORPH.",
       },
     ],
   },
@@ -2616,6 +2664,30 @@ const CORE_DEVICES = [
         q: "Free recall: the Beads clarinet ritual — from sound-check to a bed you can play over.",
         ans: "Hold the quality button and play at performance volume — auto-gain calibrates to you. Choose the quality for its feedback character (clean limiting vs tape grit). Play a rich phrase, FREEZE at the bloom; hold the freeze past ten seconds if it deserves to survive power-off. Balance DRY/WET so the horn leads, add REVERB to glue, and ride FEEDBACK for how long the past keeps singing.",
         why: "Calibrate, choose your flavor of misbehavior, capture, balance. Ten minutes of this and Beads stops being an effect and starts being the other musician — the same promise as the Microcosm's HOLD, one layer deeper in the rack.",
+      },
+      {
+        id: "bd6", kind: "mc", zone: "quality", hard: true, tags: ["idm"],
+        q: "A feedback patch that purred at high quality snarls after you switch to a lower quality. Why?",
+        options: [
+          "Feedback's character is tied to the quality mode — clean brickwall limiting at high fidelity, tape-style saturation at low",
+          "Lower quality raises the gain",
+          "The buffer cleared on the switch",
+          "The seed rate doubled"
+        ],
+        a: 0,
+        why: "The quality button is a misbehavior selector, not just a resolution knob: the same feedback amount that stayed politely limited in hi-fi mode saturates and folds in lo-fi. Choose the mode for how you want the module to fail, then set feedback for how close to failure you fly.",
+      },
+      {
+        id: "bd7", kind: "mc", zone: "freeze", tags: ["ambient"],
+        q: "Patching a slow envelope or sequencer gate into the FREEZE input turns freezing into…",
+        options: [
+          "An ARRANGEMENT tool — the patch decides when time stops and resumes, no hands needed",
+          "A volume duck",
+          "A grain-size modulator",
+          "A reset for the buffer"
+        ],
+        a: 0,
+        why: "A gate at FREEZE does exactly what the button does, which means any part of the rig can conduct the freezing: a Matriarch envelope's end, a divided clock, a René gate. Freeze on the phrase boundaries and the granulator breathes with the music instead of with your free hand.",
       },
     ],
   },
@@ -2725,6 +2797,30 @@ const CORE_DEVICES = [
         ans: "Patch a single CV — Marbles X1, a sequencer lane — into V/OCT. Rings detects each note change and strums itself (STRUM's normalization), and synthesizes a pulse or noise burst as the excitation (IN's normalization). Set polyphony to 2 or 4 so tails overlap; strum fast for chords. Both output jacks for stereo; one for the mono mix. FREQUENCY attenuverter = fine-tune while its jack is empty.",
         why: "The whole module is designed around graceful degradation: every missing cable is replaced by intelligence. Know the chain and you know exactly which cable to ADD when you want manual control back.",
       },
+      {
+        id: "rg8", kind: "mc", zone: "iorow", tags: ["jazz"],
+        q: "You patch a quiet line-level source straight into Rings' IN and barely anything happens. The reason:",
+        options: [
+          "The audio input expects MODULAR levels — a quiet source barely tickles the modes; add gain upstream before blaming the resonator",
+          "IN only accepts triggers",
+          "The polyphony setting is eating it",
+          "DAMPING is too low"
+        ],
+        a: 0,
+        why: "A resonator answers energy: whisper at it and it whispers back. The fix is a preamp or VCA stage before IN — the same lesson as the Morphagene's Auto-Level and the Erbe-Verb's 3:00 unity, spelled differently: know each box's idea of 'loud enough.'",
+      },
+      {
+        id: "rg9", kind: "mc", zone: "iorow", hard: true, tags: ["ambient"],
+        q: "You patch a cable into STRUM and the module goes quiet. What law did you just invoke?",
+        options: [
+          "Patching an input DISABLES the corresponding internal intelligence — you took over strum duty and then didn't send any strums",
+          "STRUM mutes the outputs by design",
+          "The cable shorted V/OCT",
+          "Polyphony reset to 1"
+        ],
+        a: 0,
+        why: "Rings' magic is a chain of smart normalizations — V/OCT changes trigger internal strums, IN gets an internal exciter — and every cable you add politely fires one of those brains. Silence after patching means a job transferred to you that you haven't started doing yet.",
+      },
     ],
   },
   {
@@ -2832,6 +2928,30 @@ const CORE_DEVICES = [
         q: "Free recall: the clarinet-into-Elements ritual — horn to frozen cathedral.",
         ans: "Clarinet → preamp → BLOW EXT IN (phantom off for the ribbon). Zero the internal BOW/BLOW/STRIKE levels so only your audio excites. Choose the instrument: GEOMETRY for structure, BRIGHTNESS for material, DAMPING for ring. Play — long tones bloom, articulation strikes. SPACE past noon for the hall; at maximum, hit its CV input hard and the tail freezes: overdub yourself into a chord, then release.",
         why: "It's the deepest version of the accompanist idea in your rig: not an effect ON the clarinet but a body the clarinet inhabits. The freeze turns one horn into a choir of its own past.",
+      },
+      {
+        id: "el8", kind: "mc", zone: "bow", tags: ["ambient"],
+        q: "Raise BOW, BLOW, and STRIKE together. What kind of instrument results?",
+        options: [
+          "An impossible one — a breathy, bowed sustain with a mallet transient, all exciting one resonator at once",
+          "The three cancel each other out",
+          "Three separate voices in unison",
+          "A feedback loop"
+        ],
+        a: 0,
+        why: "Physical modeling's cheat over physics: a real string is bowed OR struck, but here all three energies pour into the same body simultaneously. The mix of exciters is as much the sound's identity as the resonator's GEOMETRY — orchestration inside a single note.",
+      },
+      {
+        id: "el9", kind: "mc", zone: "mallet", tags: ["jazz"],
+        q: "An LFO into FLOW does what to the blown exciter?",
+        options: [
+          "Scans through colors of noise like a wavetable — turbulent, shifting air instead of one static breath",
+          "Changes the blowing volume only",
+          "Detunes the resonator",
+          "Gates the reverb"
+        ],
+        a: 0,
+        why: "FLOW is the air's spectrum, and modulating it is weather: the breath component swirls from dark rush to thin hiss while the pitch holds still. Under a clarinet at the EXT IN it reads as a second, synthetic breath circling the real one.",
       },
     ],
   },
@@ -2970,6 +3090,30 @@ const CORE_DEVICES = [
         ans: "Mult your system clock to TEMPO so Rate becomes clean division-picking (1/1 near 12:30). Zone 3–5, Repeats around noon, Color and Halo to taste — then ride REPEATS toward full clockwise and past ∞ so the feedback blooms into a wash, and ease it back down before it swallows the mix. FLIP for a backwards passage; HOLD to freeze the best bar and Zone-travel with it, Repeats scrubbing the start point.",
         why: "Every panel section gets touched: clock discipline from TEMPO, structure from Zone/Rate, danger from Repeats, character from Color/Halo, and the two time-machine buttons. It's the Strega chain's time half — dirt first, then this, and the repeats echo finished sound.",
       },
+      {
+        id: "mp10", kind: "mc", zone: "zonectl", hard: true, tags: ["idm"],
+        q: "Why does jumping Zones mid-groove never throw the echoes out of time?",
+        options: [
+          "Every Zone's range is exactly 2, 4, or 8 times its neighbor's, and adjacent Zones overlap — so the repeats land on related divisions",
+          "The Zones resync to the next downbeat automatically",
+          "It does throw them out of time; you must re-tune Rate",
+          "Zone changes mute the output until the next bar"
+        ],
+        a: 0,
+        why: "The ranges are engineered: Zones 2–7 each overlap their neighbor by 50%, and every boundary is a power-of-two relationship. Zones 0 and 7 are the wild ones — each spans 16× (Zone 0 is a 4-octave Karplus playground) where the middle Zones span 4×. Time travel with a seatbelt.",
+      },
+      {
+        id: "mp11", kind: "mc", zone: "io", tags: ["idm"],
+        q: "Dual-mono: a drum bus into L, a synth into R, taking both outputs separately. What still leaks between them?",
+        options: [
+          "Halo and Ping Pong — both push some repeats of each input to the OPPOSITE output; Skew stays clean per side",
+          "Nothing — the channels are fully isolated",
+          "Everything — the inputs are always summed",
+          "Only the dry signals cross over"
+        ],
+        a: 0,
+        why: "The manual blesses dual-mono — two delay lines sharing one set of knobs, with Skew giving each side its own Rate — but warns that Halo's stereo smear and Ping Pong's bouncing deliberately cross the streams. Isolation purists keep both off; everyone else calls the bleed glue.",
+      },
     ],
   },
   {
@@ -3107,6 +3251,30 @@ const CORE_DEVICES = [
         ans: "Auto-Level first (hold REC, tap SHIFT while playing). Record the phrase — hold REC, press SPLICE for a fresh Splice. Chop it: tap SPLICE at musical moments to drop markers. Explore: Organize picks the chunk, Gene-Size shrinks the window into grains, Slide scrubs, Morph stacks and smears, Vari-Speed bends speed and direction. When the mangling sings, hold REC + press SPLICE again — the performance prints into a new Splice, because what you hear is what you get. Reset to the init settings for clean 1/1 playback of your new sound.",
         why: "It's the whole machine in one loop: tape moves (record, splice, overdub) feeding microsound moves (genes, slide, morph), then the output recaptured as source. The clarinet phrase you played this morning comes back as a texture you couldn't have written.",
       },
+      {
+        id: "mg10", kind: "mc", zone: "io", hard: true, tags: ["ambient"],
+        q: "During Sound-On-Sound, playback can run in REVERSE while you record. What does that make possible?",
+        options: [
+          "Two sounds playing in opposite directions in one Splice — the machine records forward while playing you backward",
+          "Nothing; recording disables reverse",
+          "Automatic palindrome loops",
+          "It erases the previous layer"
+        ],
+        a: 0,
+        why: "The Morphagene never records in reverse — but it happily plays in reverse while recording, so your new forward layer lands on top of a backwards one. Overdub against a reversed, pitched-down copy of yourself and the Splice contains both time directions at once.",
+      },
+      {
+        id: "mg11", kind: "mc", zone: "buttons", hard: true, tags: ["idm"],
+        q: "Patch EOSG back into the SPLICE gate input. The manual endorses this — with a warning. What happens?",
+        options: [
+          "Automatic quasi-random micromontage: each window's end drops a new Splice marker — but you can hit the 300-Splice cap fast or pile markers unevenly",
+          "The module enters a test mode",
+          "All existing Splices merge into one",
+          "Nothing; SPLICE ignores its own outputs"
+        ],
+        a: 0,
+        why: "Self-patching the end-of-gene gate into the splice-marker input makes the machine chop itself while Slide and Organize wander — instant, evolving micromontage. The caveat is bookkeeping: 300 Splices maximum, and markers can crowd one end of the Reel. Perform it, then prune.",
+      },
     ],
   },
   {
@@ -3219,6 +3387,30 @@ const CORE_DEVICES = [
         q: "Free recall: the Strega séance — from silence to controlled annihilation and back.",
         ans: "Level full CCW first, then bring it up — always. Set the drone: Tonic for pitch, Tones for flavor, Activation Constant pouring it in. Open Time and Decay until the echoes dwell, pull Filter CCW from noon so each pass darkens, and let Absorb decide what survives. Feed the horn in through Strength with External Constant up. Play the gold plates — square gateway plus circle bridge — for hand-agitation. For the final act, patch output back to input and let the feedback bloom; ride Blend and Decay to pull it back from annihilation before it swallows everything.",
         why: "It's the dirt half of the Strega-into-Mimeophon chain: this box makes the finished, decaying, haunted sound, and the repeater downstream copies it like generations of tape. Cortini's instrument rewards exactly this — slow hands, high Decay, and the nerve to let it almost fall apart.",
+      },
+      {
+        id: "st8", kind: "mc", zone: "agitation", tags: ["ambient"],
+        q: "The Agitation generator's SPEED covers what range — and what keeps it cycling forever?",
+        options: [
+          "About one minute per cycle up to audio rate (~1kHz) — and the Begin/End input is normalled to gate-high, so it self-loops until a cable says otherwise",
+          "1–10 Hz, and it needs a clock to run at all",
+          "Only audio rates; it's an oscillator",
+          "It cycles once per power-on"
+        ],
+        a: 0,
+        why: "Geological to audible on one knob, with Angle leaning the rise against the fall. The normalled-high Begin/End is why it never stops by default — a gate takes command of when agitation happens, and the manual's dummy-cable trick is the plain off-switch.",
+      },
+      {
+        id: "st9", kind: "mc", zone: "external", tags: ["jazz"],
+        q: "How do you SET the right Strength for your instrument, by eye?",
+        options: [
+          "Watch the CV 1 LED — set Strength so the LED follows your playing's loudness; CV 1 is the DC envelope of the external input",
+          "Turn Strength up until it distorts, then back off",
+          "There's a meter mode in a hidden menu",
+          "Strength is auto-calibrated"
+        ],
+        a: 0,
+        why: "The manual's own method: CV 1 is an envelope follower on your signal, and its LED is therefore a level meter for free. Bonus trick from the same page: patch CV 1 to Activation CV and the internal tones swell with your clarinet's dynamics — the drone breathes when you do.",
       },
     ],
   },
@@ -3344,6 +3536,30 @@ const CORE_DEVICES = [
         q: "Free recall: from empty grid to a bank of sequenced sequences — the full René ritual.",
         ans: "Clock X and Y from related divisions of the rig's one clock. Tune the 16 knobs, shape the loop on ACCESS, give it rhythm on GATE, mark a few GLIDE steps, then QUANT: pick the scale notes, set an octave range. Check the Cartesian channel — it's already composing from your two clocks. Save: ◄+► into States, C for Global, press STORE and wait out the sparkle-red 8 seconds. Then variations: M-Paste the state across a bank, tweak each copy (a different key, a different Snake, a different ACCESS shape), enable them on Select State, and let Z-MOD step the bank — sequencing sequences, with Latch on top for hands.",
         why: "This is the rig-doctrine module: one clock, warped on purpose, becomes three interlocked melodies times 64 recallable worlds. It's also the answer to 'why not just use a linear sequencer' — nothing linear gives you the C channel or the Z axis.",
+      },
+      {
+        id: "rn9", kind: "mc", zone: "pads", hard: true, tags: ["jazz"],
+        q: "FUN.CV.ADD does something no ordinary CV input does. What?",
+        options: [
+          "It adds the CV to the current location's value and THEN quantizes — an in-scale transposer that can never play a wrong note",
+          "It doubles the sequence length",
+          "It bypasses the quantizer entirely",
+          "It averages the CV with the knob"
+        ],
+        a: 0,
+        why: "CV plus knob value, then through the QUANT page's scale: shift the whole melody or ornament single notes and everything stays in key. Its sibling FUN.CV.S&H is the same idea sampled on the MOD input's edges — and the two are mutually exclusive per channel, like RUNSTP and DIR.",
+      },
+      {
+        id: "rn10", kind: "mc", zone: "pads", hard: true, tags: ["idm"],
+        q: "FUN.CV.LOC addresses locations by voltage. Two fine-print rules:",
+        options: [
+          "The scaling is ABSOLUTE (access-off locations become dead zones, not skipped), and the Cartesian axes get one QUARTER the range — four locations, not sixteen",
+          "It only works with quantized CV",
+          "It disables the clock input",
+          "It wraps around at the grid edges"
+        ],
+        a: 0,
+        why: "Voltage maps to position regardless of what's enabled — disable half the ACCESS page and half your CV range points at silence. And since an axis is only four cells against a Snake's sixteen, the same sweep that walks X across the whole grid nudges C by four. Same jack, different geometry.",
       },
     ],
   },
@@ -3482,6 +3698,30 @@ const CORE_DEVICES = [
         ans: "Sequence into B's 1V/oct, monitor FINAL. Follow full clockwise so A keeps the ratio. Put A in LFO mode (amber) and set the Mod Bus Index to taste — A's sine now breathes through Shape, Angle, and Fold together, and because A tracks B, the wobble speed follows the melody's pitch. Mult the sequencer's gate to STRIKE for articulation. Keep the FM Bus low or closed; when you want teeth, raise the Index and let a touch of bidirectional FM roughen the note-changes — or back Follow off to 3:00 for the skronk. Shape near noon, Angle slow, Fold riding just past the 30% threshold: that's the sweet spot where everything animates at once.",
         why: "It's the manual's Animated Lead and Wobble Bass fused into one habit: the DPO plays itself through its own buses, and your one sequence controls pitch, tempo-of-timbre, and articulation simultaneously. This is the module the black case is built around — everything else in that row is seasoning for FINAL.",
       },
+      {
+        id: "dp10", kind: "mc", zone: "bcv", hard: true, tags: ["ambient"],
+        q: "The X-LOCK amplitude-modulation trick ends with a move: how do you bring the volume BACK?",
+        options: [
+          "Knock VCO B out of lock — a push at its Expo CV breaks the phase-reversed cancellation and the amplitude returns",
+          "Turn up the Fold control",
+          "Unplug the X-LOCK cable mid-note",
+          "You can't; the patch is one-way"
+        ],
+        a: 0,
+        why: "Locked and phase-reversed, B cancels against the VCO that locks it when the two are summed — quiet on purpose. Modulating B's frequency breaks the lock, cancellation collapses, and the sound swells back in. An envelope into Expo CV turns destructive interference into a dynamics control.",
+      },
+      {
+        id: "dp11", kind: "mc", zone: "outs", tags: [],
+        q: "For modulating SHAPE via the Mod Bus's EXT SRC, the manual prefers VCO A's TRIANGLE over its sine. Why?",
+        options: [
+          "The triangle's narrower peaks let the Shape circuit breathe — deeper modulation before the circuit saturates",
+          "The triangle is louder",
+          "Sine waves can't enter the Mod Bus",
+          "Triangle tracks pitch better"
+        ],
+        a: 0,
+        why: "Each tap has a modulation personality, not just a sound: triangle for Shape depth, saw for a completely different Fold character through EXT SRC, sine for clean FM. Choosing the waveform IS choosing how the timbre section behaves under modulation.",
+      },
     ],
   },
   {
@@ -3595,6 +3835,30 @@ const CORE_DEVICES = [
         ans: "Gate into GATE 1 only: six segments, one group. Spell it — ramp up (curve on the pot), hold at the peak, ramp down to a shoulder, then loop two middle segments so the sustain undulates while the key is held; last ramp falls to zero for the release. Sliders sculpt the levels and times; the extra outputs give per-stage activity ramps to animate the filter and the space. Then dissolve: pull the gate, patch gates into several jacks, retype the segments — an LFO here, a sample-and-hold there, a step sequencer across three — and the envelope you built becomes six utilities without a single module swap.",
         why: "Stages is the rig's shape-shifter: the same six channels are one instrument or six depending on where the cables sit. Knowing the grammar — types, groups, loops, position rules — means never being one envelope short again.",
       },
+      {
+        id: "sg8", kind: "mc", zone: "gaterow", tags: ["idm"],
+        q: "A single red STEP segment with a gate patched is secretly which classic utility?",
+        options: [
+          "A sample-and-hold with built-in slew — it captures the slider/CV value at each trigger, and the pot adds glide to every jump",
+          "A clock divider",
+          "A VCA",
+          "A white-noise source"
+        ],
+        a: 0,
+        why: "Random voltage in, trigger clocking it, glide smoothing the staircase: the lag-processed S&H patch that usually takes two modules, in one segment — five more still free. The step's level CV can even swing to −8V under modulation, below what the slider alone reaches.",
+      },
+      {
+        id: "sg9", kind: "mc", zone: "typerow", tags: ["ambient"],
+        q: "You own one Stages but crave twelve segments. The hardware answer:",
+        options: [
+          "Chain multiple Stages via the rear connector — they discover each other and behave as one long module, groups flowing across the seam",
+          "There's a 12-segment firmware mode",
+          "Impossible; six is the hard limit",
+          "Use MIDI to link them"
+        ],
+        a: 0,
+        why: "The daisy-chain link is the same bus the Ouroboros easter egg abuses: modules ping their neighbors on boot and merge into a single segment chain, so an envelope can span two panels. One module is a toolbox; two are an instrument with a wingspan.",
+      },
     ],
   },
   {
@@ -3707,6 +3971,30 @@ const CORE_DEVICES = [
         q: "Free recall: the transient-resonator ritual — QPAS and Morphagene as one instrument.",
         ans: "Morphagene outputs into both QPAS inputs, its CV OUT into Q CV with the attenuverter clockwise — now the reel's own dynamics push the resonance, so every transient in the splice grows a ringing tail. FREQ below noon to pick where the tails bloom, monitor HP or LP to choose their color. Then animate: one slow LFO into Radiate-L CV, both attenuverters set opposite, so the four peaks pull apart across the stereo field as the splices play. When the material goes quiet, send the clock to the !!¡¡ inputs to keep the filter twitching in rhythm.",
         why: "Straight from the manual's Transient Resonator idea, tuned for this rig: the tape machine supplies both the audio and the modulation, and QPAS turns dynamics into resonance. It's the missing link between the Morphagene's chopped material and the Mimeophon's time — filter the splices, then repeat the rings.",
+      },
+      {
+        id: "qp9", kind: "mc", zone: "levelz", hard: true, tags: [],
+        q: "Q is cranked and the output is ALL scream, no source. Which knob is the cure — and why does it work?",
+        options: [
+          "LEVEL — with high Q, a lower input level lets self-resonance overpower the signal; Level sets the balance between filter-as-effect and filter-as-oscillator",
+          "FREQ — detune away from the resonance",
+          "Radiate — spread the peaks apart",
+          "There's no cure; lower Q"
+        ],
+        a: 0,
+        why: "Because the VCA sits BEFORE the filter, input level and resonance are on a see-saw: quiet input, loud ringing; hot input, drive and body. Level is therefore two controls in one — an envelope destination and the mix knob between your sound and the filter's own voice.",
+      },
+      {
+        id: "qp10", kind: "mc", zone: "outs", tags: ["ambient"],
+        q: "The Spectral Crossfader patch: two voices in L and R, dummy in LP-R, mix LP-L with HP-R. What does FREQ become?",
+        options: [
+          "A crossfader between the two voices — sweeping the cutoff hands the spectrum from one source to the other while filtering both",
+          "A pitch control for both voices",
+          "A pan control",
+          "Nothing unusual; it's still just cutoff"
+        ],
+        a: 0,
+        why: "Voice 1 lives below the cutoff (LP-L), voice 2 above it (HP-R); moving FREQ moves the border between their territories. One knob performs a mix decision and a timbre decision simultaneously — the QPAS as DJ mixer, from the manual's own patch page.",
       },
     ],
   },
@@ -3845,6 +4133,30 @@ const CORE_DEVICES = [
         ans: "Start from the Hall recipe: Size 3:00, Pre-Delay 11:00, Decay around 1:00, Absorb 11:00, a little Depth. Ride Decay to the edge — the point just before the wash goes infinite. Pressure Points pressure into Decay CV, attenuverter full clockwise: pressing a touchplate now shoves the room past 100% into blooming feedback, and releasing lets it exhale back. Then install the safety net: CV OUT into Absorb CV — or into Decay CV inverted — so when the energy peaks, the reverb darkens and reins itself in automatically. Finish with Depth toward Ergodic for shimmer in the sustain, and Tilt to seat the wash under the horn.",
         why: "It's the manual's Decay Hell patch plus its own self-patching cure, using the rig's touchplates as the expression control. The reverb stops being an ending and becomes an instrument that pushes back — the Erbe-Verb argument in one patch.",
       },
+      {
+        id: "ev10", kind: "mc", zone: "sizez", tags: ["jazz"],
+        q: "From the manual's room recipes: Size at 1:00, Pre-Delay fully counterclockwise, Depth at noon. Which classic space is this?",
+        options: [
+          "Plate — instant reflections, medium-large body, no modulation: the studio vocal-and-horn reverb",
+          "Cathedral",
+          "Spring tank",
+          "Gated room"
+        ],
+        a: 0,
+        why: "Plates are sheets of steel, not rooms — sound hits them immediately, so the recipe kills Pre-Delay entirely and parks Size just past noon. The recipes are worth memorizing as landmarks: Room is everything-at-noon, Hall pulls Size to 3:00, Heaven is everything clockwise.",
+      },
+      {
+        id: "ev11", kind: "mc", zone: "modz", tags: ["ambient"],
+        q: "Besides making choruses and shimmers, a SMALL amount of internal modulation does quiet maintenance work. What?",
+        options: [
+          "It smooths metallic resonances and reins in the Decay — the glue setting that makes long tails sound natural instead of ringing",
+          "It raises the output level slightly",
+          "It reduces CPU noise",
+          "It widens the stereo image only"
+        ],
+        a: 0,
+        why: "A touch of Depth with brisk Speed breaks up the standing waves that make digital reverbs whistle on long decays. That's why the Hall and Ambient recipes all include a little Depth — the modulation you don't hear is what makes the tail believable.",
+      },
     ],
   },
   {
@@ -3970,6 +4282,30 @@ const CORE_DEVICES = [
         ans: "Master clock into TEMPO; two pulses and it's the Leading Tempo. Deal the time out: Machine-program the drum channels with held-PGM taps (doubling with the opposite button for the deep divisions), Human-tap the melodic channels at 50% resolution so they carry your feel. Send one output to René's X-CLK and a different division to Y-CLK — the Cartesian channel now composes from Tempi's arithmetic. Another division gates Echophon's Freeze for synchronized stutters. Mod-enable two channels and let a slow gate Shift their values back and forth for orchestration changes; mute a channel, quietly reprogram it, unmute on the downbeat. Store the State, Copy, Mutate into the next slot — then put René in LEAD and Tempi in Follow so one touch changes both machines' worlds at once.",
         why: "This is the doctrine chapter made hardware: every rhythm in the case is one clock viewed through different arithmetic, and Tempi is where the arithmetic lives. The Select Bus handshake with René means the sequencer and the clock distributor change scenes as a single instrument.",
       },
+      {
+        id: "tp9", kind: "mc", zone: "pgm", hard: true, tags: ["idm"],
+        q: "The Phase page (press PGM_A + PGM_B together): what do coarse and fine adjustments actually move?",
+        options: [
+          "Coarse offsets a channel by a WHOLE cycle of the Leading Tempo; fine by a QUARTER cycle — and on integer multiples, coarse phase is nearly inaudible",
+          "Coarse changes tempo, fine changes swing",
+          "They rotate the outputs between jacks",
+          "Phase only works on channel 1"
+        ],
+        a: 0,
+        why: "Phase is where grooves stop being grids: a quarter-cycle fine shift on the snare channel is a push or drag you programmed on purpose. The subtlety trap: a channel at ×4 fires on every tempo pulse anyway, so whole-cycle offsets vanish — phase bites hardest on divisions and non-integer clocks.",
+      },
+      {
+        id: "tp10", kind: "mc", zone: "tempoz", tags: [],
+        q: "How many ways can the Leading Tempo be set — and what are they?",
+        options: [
+          "Five: the last-Stored tempo, an external clock (locks after 2 pulses), the Tempo Bus, Channel 1 tap (if enabled in Clock Edit), or the State pot/CV when tap is off",
+          "One: the external clock input only",
+          "Two: tap or clock",
+          "It's fixed at 120 BPM until clocked"
+        ],
+        a: 0,
+        why: "The module always has a tempo from somewhere — which is why it plays immediately on power-up (the stored one) and why tap tempo temporarily overrides an external clock. Knowing the priority order is knowing why the rig sped up when you tapped absent-mindedly.",
+      },
     ],
   },
   {
@@ -4082,6 +4418,30 @@ const CORE_DEVICES = [
         q: "Free recall: one Tides, four careers in a single patch session.",
         ans: "Start green-range AD: trigger from René's gate, SLOPE for pluck-versus-swell, and it's the filter envelope. Press the ramp button to yellow looping and it's an LFO — switch the output mode to time-shift (yellow LED) and four staggered copies of the same wave animate QPAS Radiate, Erbe-Verb Depth, and the Mimeophon's µRate in cascade. Clock it from Tempi so FREQUENCY becomes a division of the rig's one tempo. Then go red range, frequency mode, looping: a four-output chord machine in just intonation, V/OCT from René, SHIFT/LEVEL choosing voicings, SMOOTHNESS folding the tone from flute to buzz. Same six knobs the whole way — only the buttons changed careers.",
         why: "Tides is the rig's shape-shifter for voltage the way Stages is for structure: envelope, LFO bank, clock animal, chord machine — all one core with different projections. Knowing the buttons IS knowing the module.",
+      },
+      {
+        id: "td8", kind: "mc", zone: "botrow", tags: [],
+        q: "AD mode, and you hold the gate down long. The envelope…",
+        options: [
+          "Ignores the gate length entirely — AD is a one-shot fired by the rising edge; sustain-while-held is AR mode's (red) job",
+          "Sustains at the peak while held",
+          "Repeats for as long as the gate is high",
+          "Inverts on release"
+        ],
+        a: 0,
+        why: "The classic Tides head-scratcher: 'my sustain vanished' means green mode, 'it drones forever' usually means looping with TRIG empty. AD answers the edge, AR answers the level — the ramp button is choosing which question the gate gets to ask.",
+      },
+      {
+        id: "td9", kind: "mc", zone: "botrow", tags: ["ambient"],
+        q: "Shapes mode (output LED off): outputs 2–4 carry…",
+        options: [
+          "Different TAPS of the processing chain — related but distinct waveshapes, not copies of output 1",
+          "Identical copies of output 1",
+          "Silence unless patched in order",
+          "The three previous notes"
+        ],
+        a: 0,
+        why: "Four flavors of the same event for free: patch different taps to different destinations and one gesture animates them all in family resemblance rather than unison. If a modulation feels subtly wrong, check which tap the cable is actually in — they are siblings, not clones.",
       },
     ],
   },
@@ -4287,6 +4647,104 @@ const COMBO_DEVICE = {
         "PRE-FX — the loop feeds the engine and mutates forever; that's the magic",
       ],
       take: "Post-FX as default. On a horn, the loop is usually your accompanist — you want it stable while YOUR live line wears the effects, and a clean bed also survives preset scrolling. PRE-FX is the deeper rabbit hole, and exactly the right one for Loop Séance nights — a deliberate mode, not the resting state.",
+    },
+    {
+      id: "x5", kind: "mc", zone: null, tags: ["idm"],
+      q: "One Tempi output multed to BOTH the Mimeophon's TEMPO and the Erbe-Verb's TEMPO. What just happened to the two time effects?",
+      options: [
+        "Both Rate and Pre-Delay became division/multiple pickers of the same master clock — doppler-free repeats and beat-locked pre-delay, one tempo",
+        "They sync to each other but drift from the rig",
+        "Nothing; effect modules ignore clocks",
+        "The clock overloads and both mute"
+      ],
+      a: 0,
+      why: "Clocked, both modules trade continuous knobs for ratio knobs with 1/1 at noon — the same grammar. Every echo and every early reflection now lands on an arithmetic subdivision of the groove, and changing tempo at Tempi re-times the whole atmosphere at once.",
+    },
+    {
+      id: "x6", kind: "mc", zone: null, tags: ["ambient"],
+      q: "Tides in time-shift output mode (yellow LED) is one LFO with four staggered copies. The classic destination set in this rig:",
+      options: [
+        "QPAS Radiate-L (the normalling carries it to R), Erbe-Verb Depth, and Mimeophon µRate — one breath moving through filter, room, and repeats in sequence",
+        "Four VCO pitch inputs for a chord",
+        "All four into one mixer channel",
+        "The four René gate inputs"
+      ],
+      a: 0,
+      why: "The staggering is the point: the same gesture arrives at each destination a beat apart, so the animation flows THROUGH the signal chain instead of pumping everything in unison. Clock Tides from Tempi and the cascade rides the master tempo.",
+    },
+    {
+      id: "x7", kind: "mc", zone: null, hard: true, tags: ["idm"],
+      q: "Unlikely duo: René's C-GATE into the Erbe-Verb's REVERSE gate input. Why is that pairing stranger — and better — than a plain clock?",
+      options: [
+        "With TRIG off, the Cartesian gate stays high until BOTH clocks drop — variable-LENGTH gates, so the reverb reverses for musically varying windows",
+        "It transposes the reverb",
+        "It's identical to any clock",
+        "It resets the reverb buffer"
+      ],
+      a: 0,
+      why: "The C channel's tied notes become tied time-reversals: short gates flip a syllable of the room, long overlapping ones flip whole phrases. The Reverse input only needs 1.5V, and the buffer length rides Pre-Delay — patch Tempi into Erbe-Verb's TEMPO and even the reversals are beat-length.",
+    },
+    {
+      id: "x8", kind: "mc", zone: null, hard: true, tags: ["idm"],
+      q: "Unlikely duo: Morphagene EOSG → DFAM ADV/CLOCK. What knob did the DFAM just grow?",
+      options: [
+        "MORPH (and Gene-Size) — EOSG fires faster as they rise, so the tape machine's texture knobs become drum-fill controls",
+        "A volume knob",
+        "A swing knob only",
+        "None; EOSG is too weak to clock it"
+      ],
+      a: 0,
+      why: "The DFAM advances one step per pulse, no questions asked — and EOSG's rate is a function of Gene-Size and Morph. Shrink the genes and the drums sprint; open Morph past 2/1 and the fill stutters in. Two knobs on one module now conduct percussion on another.",
+    },
+    {
+      id: "ch5", kind: "chain", zone: null, tags: ["ambient"],
+      target: "Ghost choir: a complex voice, filtered in stereo, dissolving into an infinite modulated wash.",
+      hint: "Voice, then filter, then the room. Three devices.",
+      pool: ["DPO", "QPAS", "Erbe-Verb", "Tempi", "René"],
+      accept: [["DPO", "QPAS", "Erbe-Verb"]],
+      why: "DPO's FINAL brings the folded, animated timbre; QPAS spreads it across four breathing peaks; the Erbe-Verb at high Decay with Ergodic Depth turns the residue into shimmer. Tempi and René are conductors, not singers — they'd clock this chain, not stand in it.",
+    },
+    {
+      id: "ch6", kind: "chain", zone: null, tags: ["idm"],
+      target: "Sequencing sequences: master pulse → dealt-out clocks → Cartesian melody → complex voice.",
+      hint: "The clock distributor comes before the sequencer. Four devices.",
+      pool: ["Tempi", "René", "DPO", "Beads", "X-Pan"],
+      accept: [["Tempi", "René", "DPO"], ["Tempi", "René", "DPO", "Beads"]],
+      why: "Tempi warps the one clock into related divisions, two of them drive René's X and Y, and the C channel's interdependent melody plays the DPO. Beads after the voice is a legitimate garnish — granulating the sequence — which is why both answers are accepted.",
+    },
+    {
+      id: "ch7", kind: "chain", zone: null, tags: ["jazz"],
+      target: "Clarinet séance: horn into the witch's kitchen, repeats tinting each pass, seated in one room.",
+      hint: "Dirt, then time, then space — after the gain stage.",
+      pool: ["Mic preamp", "Strega", "Mimeophon", "Erbe-Verb", "Tempi"],
+      accept: [["Mic preamp", "Strega", "Mimeophon", "Erbe-Verb"]],
+      why: "Preamp brings the horn to modular level (Strength finishes the job — watch the CV 1 LED), Strega decays it through the filter-in-the-loop, the Mimeophon copies the finished haunting with Color drifting each repeat, and the Erbe-Verb seats everything in one modeless space. Dirt before time before space — the x1 doctrine, extended by one stage.",
+    },
+    {
+      id: "j9", kind: "judgment", zone: null, tags: ["ambient"],
+      q: "One send effect for the whole rig, forever: Erbe-Verb or Mimeophon?",
+      options: [
+        "Erbe-Verb — a shared space is the glue every source needs; its CV out even talks back to the rig",
+        "Mimeophon — repeats are rhythm, and rhythm is this rig's whole doctrine",
+        "Split the difference: Mimeophon on the send, Erbe-Verb hard-wired at the end"
+      ],
+      take: "Erbe-Verb on the send. A send effect's job is to make disparate voices share a world, and 'one shared space' is literally the Size knob's job description — plus the CV out closes the loop by letting the room duck itself. The Mimeophon earns something better than a send: an insert on whatever needs to become rhythm, clocked from Tempi. The third option is the studio answer, but if it's truly ONE, the room wins.",
+    },
+    {
+      id: "j10", kind: "judgment", zone: null, tags: ["idm"],
+      q: "Master clock for the modular side: Tempi or Pamela's NEW Workout?",
+      options: [
+        "Tempi — the Select Bus handshake with René makes scene changes one gesture, and its mute/shift grammar is performance",
+        "Pamela's — Euclidean patterns, ratchets, and a screen full of precision Tempi can't match",
+        "Both at once, split by case"
+      ],
+      take: "Tempi, for this rig. The deciding feature isn't clock quality — both are excellent — it's that Tempi and René change STATES together over the Select Bus, which turns 'new section' into one press instead of a scramble. Pamela's is the deeper clock in isolation; park it as a follower for Euclidean seasoning. And never both as masters: the xs1 rule stands — one brain, everyone follows.",
+    },
+    {
+      id: "xh2", kind: "recall", zone: null, tags: ["idm", "ambient"],
+      q: "Free recall: the one-press scene change — how does this rig move from section A to section B without touching a cable?",
+      ans: "René set to LEAD on its Global page, Tempi set to Follow on its Bank Edit page (Tempo LED green). Every scene is a pair: a René State (all three channels' melodies, gates, quantizer, FUN settings) stored alongside a Tempi State (six clock relationships, mutes, mod-enables). Press a location on René's Select State page — or step it with Z-MOD from the master clock — and both machines flip worlds on the same gesture: new melody, new clocking, same tempo. Build variations beforehand with René's Multi-Paste and Tempi's Copy→Mutate, and STORE on both, because neither machine keeps anything past power-off without it.",
+      why: "This is the rig's deepest combo: two 64-state memories welded into one instrument by a bus that needs no patch cable. The performance stops being knob choreography and becomes composition — scenes you wrote, recalled in time with the music.",
     },
   ],
 };
