@@ -44,7 +44,8 @@ const DEVICE_NAMES = [
   "Make Noise Morphagene", "Make Noise Strega", "Make Noise René",
   "Make Noise DPO", "MI Stages", "Make Noise QPAS", "Make Noise Erbe-Verb",
   "Make Noise Tempi", "MI Tides", "Make Noise Echophon", "The Utilities Row",
-  "Make Noise Wogglebug",
+  "Make Noise Wogglebug", "MI Warps", "Make Noise XPO",
+  "4ms Ensemble Oscillator", "4ms Spherical Wavetable Navigator",
 ];
 
 const html = readFileSync(INDEX);
