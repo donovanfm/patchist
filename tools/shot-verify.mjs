@@ -46,6 +46,8 @@ const DEVICE_NAMES = [
   "Make Noise Tempi", "MI Tides", "Make Noise Echophon", "The Utilities Row",
   "Make Noise Wogglebug", "MI Warps", "Make Noise XPO",
   "4ms Ensemble Oscillator", "4ms Spherical Wavetable Navigator",
+  "Death By Audio Rooms", "Hologram Chroma Console", "Chase Bliss Mood MkII",
+  "Chase Bliss Bad Mood", "Chase Bliss Lost + Found",
 ];
 
 const html = readFileSync(INDEX);
