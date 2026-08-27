@@ -3,9 +3,9 @@ Generated: 2026-08-27
 
 ## Identity
 - Build: "Generative Pack" + patch·ist rebrand + full Eurorack roster + pedal wing — Make Noise wing (Mimeophon, Morphagene, Strega, René, DPO, QPAS, Erbe-Verb, Tempi, Echophon, Wogglebug, XPO), MI (Stages, Tides, Warps), 4ms (Ensemble Oscillator, SWN), Utilities Row, pedals (DBA Rooms, Hologram Chroma Console, Chase Bliss Mood MkII / Bad Mood / Lost + Found) (formerly Patch Dojo; no version constant embedded in code)
-- Canonical single-file: patchist.jsx — 5,512,641 bytes, 8,514 lines
-- sha256: 73ac06fc27ea07b717d1758acbfe7a4524516b3b9e3d3c117fa37772b9960fae
-- Storage key: patchist-v1 · 34 devices · ~493 items · 34 field-manual chapters · answer-tell audit clean (0 strong tells, 0 leaks) · Focus Mix feature live · every owned Eurorack module covered + first five pedals
+- Canonical single-file: patchist.jsx — 5,515,684 bytes, 8,624 lines
+- sha256: 96ac4ac1da360b0f263bebcce7c0d6f871aa97cae1b1a4d1e9c368f588f411cc
+- Storage key: patchist-v1 · 34 devices · ~503 items · 34 field-manual chapters · answer-tell audit clean (0 strong tells, 0 leaks) · Focus Mix feature live · every owned Eurorack module covered + first five pedals + pedal-wing combo pass (xp1–xhp1)
 
 ## Split format (context-safe working files)
 - patchist-code.jsx (~700 KB) — all app code/data; 33 image placeholders "__ASSET_<name>__"; parses clean under esbuild
