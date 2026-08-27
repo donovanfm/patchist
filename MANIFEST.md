@@ -2,10 +2,10 @@
 Generated: 2026-08-25
 
 ## Identity
-- Build: "Generative Pack" + patch·ist rebrand + Make Noise wing (Mimeophon, Morphagene, Strega, René, DPO, QPAS, Erbe-Verb, Tempi, Echophon, Wogglebug) + MI additions (Stages, Tides) + Utilities Row (formerly Patch Dojo; v12 per session records; no version constant embedded in code)
-- Canonical single-file: patchist.jsx — 3,910,965 bytes, 7,246 lines
-- sha256: 397097d4f065af4142e2f9448c2bdd93c680db6e47a0ac0e3b3c2b37f85ef102
-- Storage key: patchist-v1 · 25 devices · ~395 items · answer-tell audit clean (0 strong tells, 0 leaks) · Focus Mix feature live
+- Build: "Generative Pack" + patch·ist rebrand + full Eurorack roster — Make Noise wing (Mimeophon, Morphagene, Strega, René, DPO, QPAS, Erbe-Verb, Tempi, Echophon, Wogglebug, XPO), MI (Stages, Tides, Warps), 4ms (Ensemble Oscillator, SWN), Utilities Row (formerly Patch Dojo; v12 per session records; no version constant embedded in code)
+- Canonical single-file: patchist.jsx — 4,663,753 bytes, 7,741 lines
+- sha256: e09417df01cf1a9e896f23728e7e8fb5d8792ceaa9118cdfb6112be78f02d2a0
+- Storage key: patchist-v1 · 29 devices · ~435 items · answer-tell audit clean (0 strong tells, 0 leaks) · Focus Mix feature live · every owned Eurorack module covered
 
 ## Split format (context-safe working files)
 - patchist-code.jsx (~620 KB) — all app code/data; 22 image placeholders "__ASSET_<name>__"; parses clean under esbuild
