@@ -6765,6 +6765,30 @@ const BUILDS = [
     ],
     outro: "Control → voice → grains → space, with a drone floor underneath. This exact recipe re-scales to any voice in your case — swap Plaits for Rings or the DPO and the architecture holds.",
   },
+  {
+    id: "b-pedal-wing",
+    title: "Pedal Wing: The Floor Rig",
+    device: null,
+    desc: "The five pedals in signal order: level handshake, character console, the sibling loopers, the twelve-effect bridge, and the room at the end.",
+    steps: [
+      { lead: "Before any cable: the handshake between rack and floor.", ref: "xp1" },
+      { lead: "Start at the character console — the whole grid in one sentence.", ref: "cc1" },
+      { lead: "Learn the button grammar: press, hold, and the menu pairs.", ref: "loc-cc-btnchar" },
+      { lead: "Dial the malfunction on purpose.", ref: "cc6" },
+      { lead: "The footswitch that is secretly a looper.", ref: "loc-cc-tap" },
+      { lead: "Now the first sibling: two channels, one clock.", ref: "md1" },
+      { lead: "A looper with no stop command.", ref: "md2" },
+      { lead: "Find the knob that controls everything.", ref: "loc-md-clock" },
+      { lead: "Same skeleton, mischievous fillings.", ref: "bm1" },
+      { lead: "Loops become sequences that fight back.", ref: "bm4" },
+      { lead: "Cross the bridge: twelve effects behind six selectors.", ref: "lf1" },
+      { lead: "Wire the bridge's two engines together.", ref: "loc-lf-route" },
+      { lead: "The room at the end — knobs re-hired by every mode.", ref: "rm1" },
+      { lead: "Two rooms on one stomp.", ref: "rm4" },
+      { lead: "Finale: the genre map of the whole wing.", ref: "xhp1" },
+    ],
+    outro: "Attenuate in, re-amplify out. Character → capture → sabotage → bridge → room. Five pedals stop being five manuals and become one floor instrument — genre picks the candidates, signal flow makes the call.",
+  },
 ];
 
 /* ============================================================
