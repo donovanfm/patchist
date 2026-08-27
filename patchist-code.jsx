@@ -5710,6 +5710,22 @@ export default function App() {
     setTab("session");
   }
 
+  // Focus mix: a practice run scoped to chosen devices. Unlike startMix it
+  // always fills the queue — due first, then unseen, then already-learned
+  // items by nearest due date — so a well-studied device still gives a run.
+  function startFocusMix(deviceIds) {
+    const pool = allItems.filter((it) => deviceIds.includes(it.deviceId));
+    const due = shuffle(pool.filter((it) => srs[it.id] && srs[it.id].due <= Date.now()));
+    const fresh = shuffle(pool.filter((it) => !srs[it.id]));
+    const learned = pool
+      .filter((it) => srs[it.id] && srs[it.id].due > Date.now())
+      .sort((x, y) => srs[x.id].due - srs[y.id].due);
+    const queue = [...due, ...fresh, ...learned].slice(0, 12).map((item) => ({ item, lead: null }));
+    if (queue.length === 0) return;
+    setSession({ mode: "mix", queue, idx: 0, results: [], retry: [] });
+    setTab("session");
+  }
+
   function finishSession(nextStats, nextSrs, buildId) {
     const tk = todayKey();
     let streak = nextStats.streak;
@@ -5804,6 +5820,7 @@ export default function App() {
           mastery={mastery}
           startMix={startMix}
           startBuild={startBuild}
+          startFocusMix={startFocusMix}
         />
       )}
       {tab === "session" && session && (
@@ -6378,8 +6395,11 @@ function Panel({ deviceId, highlight, wrong, interactive, onTap, fine }) {
 }
 
 /* ---------- HOME ---------- */
-function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuild }) {
+function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuild, startFocusMix }) {
   const trainable = devices.filter((d) => d.items.length > 0);
+  const [focusSel, setFocusSel] = useState([]);
+  const toggleFocus = (id) =>
+    setFocusSel((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]));
   return (
     <div>
       <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
@@ -6446,27 +6466,54 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
       </div>
 
       <Silk>Mastery</Silk>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {trainable.map((d) => (
-          <div key={d.id} style={{
-            background: T.panel, border: `1px solid ${T.line}`, borderRadius: 12, padding: "12px 14px",
-          }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-              <span style={{ fontSize: 14, fontWeight: 500 }}>{d.name}</span>
-              <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: T.dim }}>
-                {mastery(d)}%
-              </span>
-            </div>
-            <div style={{ height: 4, background: T.line, borderRadius: 2, marginTop: 8 }}>
-              <div style={{
-                height: "100%", width: `${mastery(d)}%`, borderRadius: 2,
-                background: `linear-gradient(90deg, ${T.orange}, ${T.teal})`,
-                transition: "width .4s ease",
-              }} />
-            </div>
-          </div>
-        ))}
+      <div style={{
+        fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: T.faint,
+        letterSpacing: "0.06em", margin: "-2px 2px 8px",
+      }}>
+        tap devices to build a focus mix
       </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {trainable.map((d) => {
+          const sel = focusSel.includes(d.id);
+          return (
+            <div key={d.id} onClick={() => toggleFocus(d.id)} style={{
+              background: sel ? "rgba(69,214,190,0.08)" : T.panel,
+              border: `1px solid ${sel ? T.teal : T.line}`,
+              borderRadius: 12, padding: "12px 14px", cursor: "pointer",
+              transition: "border-color .15s ease, background .15s ease",
+            }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+                <span style={{ fontSize: 14, fontWeight: 500, color: sel ? T.teal : T.ink }}>{d.name}</span>
+                <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: sel ? T.teal : T.dim }}>
+                  {sel ? "✓ " : ""}{mastery(d)}%
+                </span>
+              </div>
+              <div style={{ height: 4, background: T.line, borderRadius: 2, marginTop: 8 }}>
+                <div style={{
+                  height: "100%", width: `${mastery(d)}%`, borderRadius: 2,
+                  background: `linear-gradient(90deg, ${T.orange}, ${T.teal})`,
+                  transition: "width .4s ease",
+                }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {focusSel.length > 0 && (
+        <button
+          onClick={() => { startFocusMix(focusSel); setFocusSel([]); }}
+          style={{
+            position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: 74,
+            zIndex: 30, padding: "13px 22px", borderRadius: 999,
+            border: `1px solid ${T.teal}`, background: "#0E1512", color: T.teal,
+            fontSize: 14, fontWeight: 600, letterSpacing: "0.02em",
+            boxShadow: "0 6px 24px rgba(0,0,0,0.45)", cursor: "pointer",
+            whiteSpace: "nowrap",
+          }}
+        >
+          Focus mix — {focusSel.length} {focusSel.length === 1 ? "device" : "devices"}
+        </button>
+      )}
     </div>
   );
 }
