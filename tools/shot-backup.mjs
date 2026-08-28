@@ -69,6 +69,15 @@ try {
   await clickByText(pageA, "Export progress");
   await pageA.waitForSelector("textarea", { timeout: 5000 });
   const exported = await pageA.$eval("textarea", (t) => t.value);
+
+  // Copy button writes the export string to the real clipboard.
+  await ctxA.overridePermissions(URL.replace(/\/$/, ""), ["clipboard-read", "clipboard-write", "clipboard-sanitized-write"]);
+  await clickByText(pageA, "Copy to clipboard");
+  await new Promise((r) => setTimeout(r, 400));
+  const copiedMsg = await pageA.evaluate(() => document.body.innerText.includes("Copied to clipboard ✓"));
+  ok(copiedMsg, "A: copy button reports success");
+  const clip = await pageA.evaluate(() => navigator.clipboard.readText());
+  ok(clip === exported, "A: clipboard holds the exact export string");
   let wrapper = null;
   try { wrapper = JSON.parse(exported); } catch (e) {}
   ok(wrapper && wrapper.app === "patchist" && wrapper.version === 1, "A: export wrapper shape");

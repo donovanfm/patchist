@@ -1,4 +1,4 @@
-import { useState, useEffect, createContext, useContext } from "react";
+import { useState, useEffect, useRef, createContext, useContext } from "react";
 
 const FitCtx = createContext({ fit: false, setFit: () => {} });
 
@@ -8997,16 +8997,30 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
   const [backupText, setBackupText] = useState("");
   const [backupMsg, setBackupMsg] = useState(null);
   const [conflict, setConflict] = useState(null); // {existing, incoming} awaiting a merge/replace choice
+  const backupTaRef = useRef(null);
 
-  const openExport = async () => {
-    const text = exportProgress();
-    setBackupText(text);
+  const openExport = () => {
+    setBackupText(exportProgress());
+    setBackupMsg(null);
     setBackupMode("export");
+  };
+  // Copy must run synchronously on the button press — iOS treats the user
+  // gesture as spent once other work (state updates, awaits) runs first.
+  const copyExport = async () => {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(backupText);
       setBackupMsg("Copied to clipboard ✓ — paste it anywhere safe.");
     } catch (e) {
-      setBackupMsg("Tap the text below, Select All, and Copy.");
+      const ta = backupTaRef.current;
+      let done = false;
+      if (ta) {
+        ta.focus();
+        ta.select();
+        try { done = document.execCommand("copy"); } catch (e2) { /* fall through */ }
+      }
+      setBackupMsg(done
+        ? "Copied to clipboard ✓ — paste it anywhere safe."
+        : "Couldn't reach the clipboard — the text is selected, copy it manually.");
     }
   };
   const openImport = () => {
@@ -9166,6 +9180,7 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
           borderRadius: 12, padding: 12,
         }}>
           <textarea
+            ref={backupTaRef}
             value={backupText}
             readOnly={backupMode === "export"}
             onChange={(e) => { setBackupText(e.target.value); setConflict(null); }}
@@ -9179,6 +9194,15 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
               fontSize: 10, lineHeight: 1.4,
             }}
           />
+          {backupMode === "export" && (
+            <button onClick={copyExport} style={{
+              width: "100%", marginTop: 8, padding: "11px 15px", borderRadius: 10,
+              border: `1px solid ${T.teal}`, background: "#0E1512", color: T.teal,
+              fontSize: 14, fontWeight: 600, cursor: "pointer",
+            }}>
+              Copy to clipboard
+            </button>
+          )}
           {backupMode === "import" && !conflict && (
             <button onClick={() => applyImport()} style={{
               width: "100%", marginTop: 8, padding: "11px 15px", borderRadius: 10,
