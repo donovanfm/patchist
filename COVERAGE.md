@@ -1,5 +1,16 @@
 # patch·ist Content Coverage Audit — 2026-08-27
 
+> **STATUS 2026-08-28: PLAN COMPLETE.** All five waves shipped: Wave 0
+> (corrections), Wave 1 (Beads/M32/Labyrinth/Subh/DFAM), Wave 2
+> (Matriarch/Microcosm/Warps/XPO/EnOsc/SWN), Wave 3 (all remaining
+> MI/Make Noise + Utilities), Wave 4 (Chase Bliss platform cluster +
+> Chroma MIDI/calibration + combo items for all nine orphan devices).
+> ~284 items added (~515 → ~799); six accuracy corrections landed
+> (XPO sync, Beads bd4, Marbles mb1, Maths as1/ah2, plus wording
+> fixes). The matrices below are the audit as of 2026-08-27 and no
+> longer reflect current coverage — treat them as the historical
+> yardstick, not a to-do list.
+
 **What this is:** a completeness audit of every device's question set against its official
 manual, prompted by the observation that finishing a device's items should deliver "the
 whole loaf, not breadcrumbs." Each device's manual was read in full and grouped into
