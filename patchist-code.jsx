@@ -8198,7 +8198,12 @@ export default function App() {
       app: "patchist", version: 1, exported: new Date().toISOString(),
       state: { srs, stats, customDevices, userPatches, settings, opinions },
     });
-  const importProgress = (text) => {
+  // When was a record last reviewed? Derivable exactly from gradeItem's math:
+  // a correct answer sets due = now + iv days; a miss sets due = now + 10
+  // minutes with iv reset to 0. Subtracting the interval recovers "now".
+  const lastReviewed = (r) => r.due - (r.iv ? r.iv * DAY : 10 * 60 * 1000);
+
+  const importProgress = (text, mode) => {
     let parsed;
     try { parsed = JSON.parse(text.trim()); } catch (e) {
       return { error: "That text doesn't parse — paste the whole export string, nothing else." };
@@ -8209,12 +8214,55 @@ export default function App() {
     if (!s || typeof s !== "object" || Array.isArray(s) || !(s.srs || s.stats)) {
       return { error: "No patch·ist progress found in that text." };
     }
-    const nextSrs = s.srs || {};
-    const nextStats = { builds: {}, streak: 0, lastDay: null, answered: 0, ...(s.stats || {}) };
-    const nextCustom = Array.isArray(s.customDevices) ? s.customDevices : [];
-    const nextPatches = Array.isArray(s.userPatches) ? s.userPatches : [];
-    const nextSettings = { panelFit: false, ...(s.settings || {}) };
-    const nextOpinions = s.opinions || {};
+    const inSrs = s.srs || {};
+    const inStats = { builds: {}, streak: 0, lastDay: null, answered: 0, ...(s.stats || {}) };
+    const inCustom = Array.isArray(s.customDevices) ? s.customDevices : [];
+    const inPatches = Array.isArray(s.userPatches) ? s.userPatches : [];
+    const inSettings = { panelFit: false, ...(s.settings || {}) };
+    const inOpinions = s.opinions || {};
+
+    // An import into a context that already has history must be a deliberate
+    // choice between merging and replacing — never a silent overwrite.
+    const existingCount = Object.keys(srs).length;
+    if (!mode) {
+      if (existingCount === 0) mode = "replace";
+      else return { conflict: { existing: existingCount, incoming: Object.keys(inSrs).length } };
+    }
+
+    let nextSrs, nextStats, nextCustom, nextPatches, nextSettings, nextOpinions, summary;
+    if (mode === "merge") {
+      // Per-question resolution: each record is independent, so keep whichever
+      // side reviewed that question more recently. A fresh lapse beats a stale
+      // mature record — the lapse is the newer truth about your memory.
+      nextSrs = { ...srs };
+      let updated = 0, added = 0;
+      for (const id of Object.keys(inSrs)) {
+        if (!nextSrs[id]) { nextSrs[id] = inSrs[id]; added++; }
+        else if (lastReviewed(inSrs[id]) > lastReviewed(nextSrs[id])) { nextSrs[id] = inSrs[id]; updated++; }
+      }
+      nextStats = {
+        builds: { ...inStats.builds, ...stats.builds },
+        streak: Math.max(stats.streak || 0, inStats.streak || 0),
+        answered: Math.max(stats.answered || 0, inStats.answered || 0),
+        lastDay: [stats.lastDay, inStats.lastDay].filter(Boolean).sort().pop() || null,
+      };
+      const localCustomIds = new Set(customDevices.map((d) => d.id));
+      nextCustom = [...customDevices, ...inCustom.filter((d) => !localCustomIds.has(d.id))];
+      const localPatchIds = new Set(userPatches.map((p) => p.id));
+      nextPatches = [...userPatches, ...inPatches.filter((p) => !localPatchIds.has(p.id))];
+      nextSettings = settings; // display prefs stay per-device
+      nextOpinions = { ...inOpinions, ...opinions };
+      summary = { merged: true, added, updated, kept: existingCount - updated };
+    } else {
+      nextSrs = inSrs;
+      nextStats = inStats;
+      nextCustom = inCustom;
+      nextPatches = inPatches;
+      nextSettings = inSettings;
+      nextOpinions = inOpinions;
+      summary = { count: Object.keys(inSrs).length };
+    }
+
     setSrs(nextSrs);
     setStats(nextStats);
     setCustomDevices(nextCustom);
@@ -8225,7 +8273,7 @@ export default function App() {
       srs: nextSrs, stats: nextStats, customDevices: nextCustom,
       userPatches: nextPatches, settings: nextSettings, opinions: nextOpinions,
     });
-    return { count: Object.keys(nextSrs).length };
+    return summary;
   };
 
   const devices = [...CORE_DEVICES, ...customDevices, COMBO_DEVICE];
@@ -8948,6 +8996,7 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
   const [backupMode, setBackupMode] = useState(null); // null | "export" | "import"
   const [backupText, setBackupText] = useState("");
   const [backupMsg, setBackupMsg] = useState(null);
+  const [conflict, setConflict] = useState(null); // {existing, incoming} awaiting a merge/replace choice
 
   const openExport = async () => {
     const text = exportProgress();
@@ -8963,12 +9012,24 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
   const openImport = () => {
     setBackupText("");
     setBackupMsg(null);
+    setConflict(null);
     setBackupMode("import");
   };
-  const applyImport = () => {
-    const res = importProgress(backupText);
-    if (res.error) setBackupMsg(res.error);
-    else setBackupMsg(`Imported ✓ — history for ${res.count} ${res.count === 1 ? "item" : "items"} restored.`);
+  const applyImport = (mode) => {
+    const res = importProgress(backupText, mode);
+    if (res.error) {
+      setConflict(null);
+      setBackupMsg(res.error);
+    } else if (res.conflict) {
+      setConflict(res.conflict);
+      setBackupMsg(null);
+    } else if (res.merged) {
+      setConflict(null);
+      setBackupMsg(`Merged ✓ — ${res.added} added, ${res.updated} updated to a newer review, ${res.kept} kept.`);
+    } else {
+      setConflict(null);
+      setBackupMsg(`Imported ✓ — history for ${res.count} ${res.count === 1 ? "item" : "items"} restored.`);
+    }
   };
   const trainable = devices.filter((d) => d.items.length > 0);
   const [focusSel, setFocusSel] = useState([]);
@@ -9107,7 +9168,7 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
           <textarea
             value={backupText}
             readOnly={backupMode === "export"}
-            onChange={(e) => setBackupText(e.target.value)}
+            onChange={(e) => { setBackupText(e.target.value); setConflict(null); }}
             onFocus={(e) => { if (backupMode === "export") e.target.select(); }}
             placeholder={backupMode === "import" ? "Paste an exported progress string here…" : ""}
             spellCheck={false}
@@ -9118,14 +9179,40 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
               fontSize: 10, lineHeight: 1.4,
             }}
           />
-          {backupMode === "import" && (
-            <button onClick={applyImport} style={{
+          {backupMode === "import" && !conflict && (
+            <button onClick={() => applyImport()} style={{
               width: "100%", marginTop: 8, padding: "11px 15px", borderRadius: 10,
               border: `1px solid ${T.teal}`, background: "#0E1512", color: T.teal,
               fontSize: 14, fontWeight: 600, cursor: "pointer",
             }}>
               Apply import
             </button>
+          )}
+          {backupMode === "import" && conflict && (
+            <div style={{ marginTop: 8 }}>
+              <div style={{
+                fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, lineHeight: 1.5,
+                color: T.orange, marginBottom: 8,
+              }}>
+                This browser already has history for {conflict.existing} {conflict.existing === 1 ? "item" : "items"} (import carries {conflict.incoming}). Merge keeps whichever review of each question is newer; Replace discards everything here.
+              </div>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button onClick={() => applyImport("merge")} style={{
+                  flex: 1, padding: "11px 15px", borderRadius: 10,
+                  border: `1px solid ${T.teal}`, background: "#0E1512", color: T.teal,
+                  fontSize: 14, fontWeight: 600, cursor: "pointer",
+                }}>
+                  Merge
+                </button>
+                <button onClick={() => applyImport("replace")} style={{
+                  flex: 1, padding: "11px 15px", borderRadius: 10,
+                  border: `1px solid ${T.orange}`, background: "#171008", color: T.orange,
+                  fontSize: 14, fontWeight: 600, cursor: "pointer",
+                }}>
+                  Replace
+                </button>
+              </div>
+            </div>
           )}
           {backupMsg && (
             <div style={{

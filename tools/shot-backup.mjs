@@ -116,6 +116,86 @@ try {
   await pageB.waitForSelector("#root :first-child", { timeout: 10000 });
   const streakAfter = await pageB.evaluate(() => document.body.innerText.includes("4d"));
   ok(streakAfter, "B: streak renders after reload (4d)");
+
+  // ---- Context C: import INTO existing data → conflict prompt, then merge ----
+  // Local has: m1 reviewed RECENTLY as a lapse (iv 0, due in 10 min) and m2
+  // reviewed long ago. Import has: m1 stale-mature (later due but OLDER
+  // review) and m3 unknown locally. Correct merge: keep local m1 (fresh lapse
+  // beats stale record), take imported m2 only if newer (it is), add m3.
+  const NOW = Date.now();
+  const LOCAL = {
+    srs: {
+      m1: { iv: 0, ease: 2.3, reps: 0, lapses: 1, due: NOW + 10 * 60 * 1000 },        // lapsed just now
+      m2: { iv: 1, ease: 2.5, reps: 1, lapses: 0, due: NOW - 9 * 86400000 },          // reviewed 10 days ago
+    },
+    stats: { streak: 2, lastDay: "2026-08-20", answered: 10, builds: {} },
+    customDevices: [], userPatches: [], settings: { panelFit: false }, opinions: {},
+  };
+  const IMPORT_STATE = {
+    app: "patchist", version: 1, exported: new Date().toISOString(),
+    state: {
+      srs: {
+        m1: { iv: 6, ease: 2.7, reps: 3, lapses: 0, due: NOW + 4 * 86400000 },        // reviewed 2 days ago (stale vs local lapse)
+        m2: { iv: 3, ease: 2.6, reps: 2, lapses: 0, due: NOW + 2 * 86400000 },        // reviewed 1 day ago (newer than local)
+        m3: { iv: 1, ease: 2.5, reps: 1, lapses: 0, due: NOW + 86400000 },            // unknown locally
+      },
+      stats: { streak: 7, lastDay: "2026-08-27", answered: 99, builds: {} },
+      customDevices: [], userPatches: [], settings: { panelFit: true }, opinions: {},
+    },
+  };
+  const ctxC = await browser.createBrowserContext();
+  const pageC = await newPage(ctxC);
+  await pageC.goto(URL, { waitUntil: "networkidle0" });
+  await pageC.evaluate((seed) => localStorage.setItem("patchist-v1", JSON.stringify(seed)), LOCAL);
+  await pageC.reload({ waitUntil: "networkidle0" });
+  await pageC.waitForSelector("#root :first-child", { timeout: 10000 });
+
+  await clickByText(pageC, "Import progress");
+  await pageC.waitForSelector("textarea", { timeout: 5000 });
+  await pageC.$eval("textarea", (t, v) => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set;
+    setter.call(t, v);
+    t.dispatchEvent(new Event("input", { bubbles: true }));
+  }, JSON.stringify(IMPORT_STATE));
+  await clickByText(pageC, "Apply import");
+  await new Promise((r) => setTimeout(r, 300));
+  const conflictShown = await pageC.evaluate(() =>
+    document.body.innerText.includes("already has history for 2 items"));
+  ok(conflictShown, "C: conflict prompt appears instead of silent overwrite");
+
+  await clickByText(pageC, "Merge");
+  await new Promise((r) => setTimeout(r, 500));
+  const mergedMsg = await pageC.evaluate(() => document.body.innerText.includes("Merged ✓"));
+  ok(mergedMsg, "C: merge success message");
+  const merged = await pageC.evaluate(() => JSON.parse(localStorage.getItem("patchist-v1")));
+  ok(merged.srs.m1.lapses === 1 && merged.srs.m1.iv === 0, "C: fresh local lapse beats stale mature import (m1)");
+  ok(merged.srs.m2.reps === 2 && merged.srs.m2.iv === 3, "C: newer imported review wins (m2)");
+  ok(merged.srs.m3 && merged.srs.m3.reps === 1, "C: import-only item added (m3)");
+  ok(merged.stats.streak === 7 && merged.stats.answered === 99, "C: stats take the max");
+  ok(merged.stats.lastDay === "2026-08-27", "C: later lastDay wins");
+  ok(merged.settings.panelFit === false, "C: local display settings kept on merge");
+
+  // ---- Context D: same conflict, choose Replace ----
+  const ctxD = await browser.createBrowserContext();
+  const pageD = await newPage(ctxD);
+  await pageD.goto(URL, { waitUntil: "networkidle0" });
+  await pageD.evaluate((seed) => localStorage.setItem("patchist-v1", JSON.stringify(seed)), LOCAL);
+  await pageD.reload({ waitUntil: "networkidle0" });
+  await pageD.waitForSelector("#root :first-child", { timeout: 10000 });
+  await clickByText(pageD, "Import progress");
+  await pageD.waitForSelector("textarea", { timeout: 5000 });
+  await pageD.$eval("textarea", (t, v) => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set;
+    setter.call(t, v);
+    t.dispatchEvent(new Event("input", { bubbles: true }));
+  }, JSON.stringify(IMPORT_STATE));
+  await clickByText(pageD, "Apply import");
+  await new Promise((r) => setTimeout(r, 300));
+  await clickByText(pageD, "Replace");
+  await new Promise((r) => setTimeout(r, 500));
+  const replaced = await pageD.evaluate(() => JSON.parse(localStorage.getItem("patchist-v1")));
+  ok(replaced.srs.m1.reps === 3 && replaced.srs.m1.lapses === 0, "D: replace takes the import verbatim (m1)");
+  ok(replaced.stats.answered === 99 && replaced.settings.panelFit === true, "D: replace takes import stats and settings");
 } catch (e) {
   fails.push("exception: " + e.message);
   console.log("FAIL exception: " + e.message);
