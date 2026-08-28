@@ -8190,6 +8190,44 @@ export default function App() {
     persist(null, null, null, null, null, next);
   };
 
+  // Progress backup. iOS gives a Home-Screen web app a storage container
+  // separate from Safari's, so progress can't move between them on its own —
+  // export in one context, import in the other. Also doubles as a plain backup.
+  const exportProgress = () =>
+    JSON.stringify({
+      app: "patchist", version: 1, exported: new Date().toISOString(),
+      state: { srs, stats, customDevices, userPatches, settings, opinions },
+    });
+  const importProgress = (text) => {
+    let parsed;
+    try { parsed = JSON.parse(text.trim()); } catch (e) {
+      return { error: "That text doesn't parse — paste the whole export string, nothing else." };
+    }
+    // Accept our export wrapper, or a bare saved-state object (a raw
+    // localStorage value pasted directly) as a courtesy.
+    const s = parsed && parsed.app === "patchist" && parsed.state ? parsed.state : parsed;
+    if (!s || typeof s !== "object" || Array.isArray(s) || !(s.srs || s.stats)) {
+      return { error: "No patch·ist progress found in that text." };
+    }
+    const nextSrs = s.srs || {};
+    const nextStats = { builds: {}, streak: 0, lastDay: null, answered: 0, ...(s.stats || {}) };
+    const nextCustom = Array.isArray(s.customDevices) ? s.customDevices : [];
+    const nextPatches = Array.isArray(s.userPatches) ? s.userPatches : [];
+    const nextSettings = { panelFit: false, ...(s.settings || {}) };
+    const nextOpinions = s.opinions || {};
+    setSrs(nextSrs);
+    setStats(nextStats);
+    setCustomDevices(nextCustom);
+    setUserPatches(nextPatches);
+    setSettings(nextSettings);
+    setOpinions(nextOpinions);
+    saveState({
+      srs: nextSrs, stats: nextStats, customDevices: nextCustom,
+      userPatches: nextPatches, settings: nextSettings, opinions: nextOpinions,
+    });
+    return { count: Object.keys(nextSrs).length };
+  };
+
   const devices = [...CORE_DEVICES, ...customDevices, COMBO_DEVICE];
   const allItems = devices.flatMap((d) =>
     d.items.map((it) => ({ ...it, deviceId: d.id, deviceName: d.name }))
@@ -8330,6 +8368,8 @@ export default function App() {
           startMix={startMix}
           startBuild={startBuild}
           startFocusMix={startFocusMix}
+          exportProgress={exportProgress}
+          importProgress={importProgress}
         />
       )}
       {tab === "session" && session && (
@@ -8904,7 +8944,32 @@ function Panel({ deviceId, highlight, wrong, interactive, onTap, fine }) {
 }
 
 /* ---------- HOME ---------- */
-function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuild, startFocusMix }) {
+function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuild, startFocusMix, exportProgress, importProgress }) {
+  const [backupMode, setBackupMode] = useState(null); // null | "export" | "import"
+  const [backupText, setBackupText] = useState("");
+  const [backupMsg, setBackupMsg] = useState(null);
+
+  const openExport = async () => {
+    const text = exportProgress();
+    setBackupText(text);
+    setBackupMode("export");
+    try {
+      await navigator.clipboard.writeText(text);
+      setBackupMsg("Copied to clipboard ✓ — paste it anywhere safe.");
+    } catch (e) {
+      setBackupMsg("Tap the text below, Select All, and Copy.");
+    }
+  };
+  const openImport = () => {
+    setBackupText("");
+    setBackupMsg(null);
+    setBackupMode("import");
+  };
+  const applyImport = () => {
+    const res = importProgress(backupText);
+    if (res.error) setBackupMsg(res.error);
+    else setBackupMsg(`Imported ✓ — history for ${res.count} ${res.count === 1 ? "item" : "items"} restored.`);
+  };
   const trainable = devices.filter((d) => d.items.length > 0);
   const [focusSel, setFocusSel] = useState([]);
   const toggleFocus = (id) =>
@@ -9008,6 +9073,71 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
           );
         })}
       </div>
+
+      <Silk>Backup</Silk>
+      <div style={{
+        fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, color: T.faint,
+        letterSpacing: "0.06em", margin: "-2px 2px 8px",
+      }}>
+        progress lives in this browser only — safari and a home-screen app each keep their own copy
+      </div>
+      <div style={{ display: "flex", gap: 8 }}>
+        <button onClick={openExport} style={{
+          flex: 1, padding: "12px 15px", borderRadius: 12,
+          border: `1px solid ${backupMode === "export" ? T.teal : T.line}`,
+          background: T.panel, color: backupMode === "export" ? T.teal : T.ink,
+          fontSize: 14, fontWeight: 500, cursor: "pointer",
+        }}>
+          Export progress
+        </button>
+        <button onClick={openImport} style={{
+          flex: 1, padding: "12px 15px", borderRadius: 12,
+          border: `1px solid ${backupMode === "import" ? T.teal : T.line}`,
+          background: T.panel, color: backupMode === "import" ? T.teal : T.ink,
+          fontSize: 14, fontWeight: 500, cursor: "pointer",
+        }}>
+          Import progress
+        </button>
+      </div>
+      {backupMode && (
+        <div style={{
+          marginTop: 8, background: T.panel, border: `1px solid ${T.line}`,
+          borderRadius: 12, padding: 12,
+        }}>
+          <textarea
+            value={backupText}
+            readOnly={backupMode === "export"}
+            onChange={(e) => setBackupText(e.target.value)}
+            onFocus={(e) => { if (backupMode === "export") e.target.select(); }}
+            placeholder={backupMode === "import" ? "Paste an exported progress string here…" : ""}
+            spellCheck={false}
+            style={{
+              width: "100%", height: 88, resize: "none", boxSizing: "border-box",
+              background: "#0B0E12", color: T.dim, border: `1px solid ${T.line}`,
+              borderRadius: 8, padding: 8, fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: 10, lineHeight: 1.4,
+            }}
+          />
+          {backupMode === "import" && (
+            <button onClick={applyImport} style={{
+              width: "100%", marginTop: 8, padding: "11px 15px", borderRadius: 10,
+              border: `1px solid ${T.teal}`, background: "#0E1512", color: T.teal,
+              fontSize: 14, fontWeight: 600, cursor: "pointer",
+            }}>
+              Apply import
+            </button>
+          )}
+          {backupMsg && (
+            <div style={{
+              marginTop: 8, fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: 11, lineHeight: 1.5,
+              color: backupMsg.includes("✓") ? T.teal : T.orange,
+            }}>
+              {backupMsg}
+            </div>
+          )}
+        </div>
+      )}
       {focusSel.length > 0 && (
         <button
           onClick={() => { startFocusMix(focusSel); setFocusSel([]); }}
