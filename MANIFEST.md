@@ -2,10 +2,10 @@
 Generated: 2026-08-27
 
 ## Identity
-- Build: "Generative Pack" + patch·ist rebrand + full Eurorack roster + pedal wing — Make Noise wing (Mimeophon, Morphagene, Strega, René, DPO, QPAS, Erbe-Verb, Tempi, Echophon, Wogglebug, XPO), MI (Stages, Tides, Warps), 4ms (Ensemble Oscillator, SWN), Utilities Row, pedals (DBA Rooms, Hologram Chroma Console, Chase Bliss Mood MkII / Bad Mood / Lost + Found / Reverse Mode C) (formerly Patch Dojo; no version constant embedded in code)
-- Canonical single-file: patchist.jsx — 5,920,573 bytes, 12,371 lines
-- sha256: 7398d1abab3dcb6cabf0a15c8e300fe16410f4be6e64d4d6268cfdb11047ee79
-- Storage key: patchist-v1 · 35 devices · ~799 items · 35 field-manual chapters · answer-tell audit clean (0 strong tells, 0 leaks; longest-correct 56%) · Focus Mix + progress Export/Import (merge-aware) live · **COVERAGE.md depth plan COMPLETE (Waves 0–4)** — every device audited against its official manual and filled; combos section covers every device
+- Build: full owned-gear roster — Eurorack (Make Noise, MI, 4ms, Moog semis, Utilities Row), pedal wing (Rooms, Chroma Console, Mood MkII, Bad Mood, Lost + Found, Reverse Mode C), portables (OP-1 Field, OP-Z, Dirtywave M8 Model:02) (formerly Patch Dojo; no version constant embedded in code)
+- Canonical single-file: patchist.jsx — 6,345,950 bytes, 12,848 lines
+- sha256: 57149893058b79579a249230640e0005a64f505df5c171f814f379e6ceb4ff25
+- Storage key: patchist-v1 · 38 devices · 826 items (634 mc) · 38 field-manual chapters (expanded +89 rows/+49 gotchas) · anti-tell program: mechanical audits clean (0 strong tells, 0 leaks; longest-correct 40%) + 286 flagged distractors rewritten to match correct-option specificity/structure · Focus Mix + Walkthrough + progress Export/Import live · COVERAGE.md depth plan complete
 
 ## Split format (context-safe working files)
 - patchist-code.jsx (~720 KB) — all app code/data; 34 image placeholders "__ASSET_<name>__"; parses clean under esbuild

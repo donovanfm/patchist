@@ -48,6 +48,7 @@ const DEVICE_NAMES = [
   "4ms Ensemble Oscillator", "4ms Spherical Wavetable Navigator",
   "Death By Audio Rooms", "Hologram Chroma Console", "Chase Bliss Mood MkII",
   "Chase Bliss Bad Mood", "Chase Bliss Lost + Found", "Chase Bliss Reverse Mode C",
+  "OP-1 Field", "OP-Z", "Dirtywave M8",
 ];
 
 const html = readFileSync(INDEX);
