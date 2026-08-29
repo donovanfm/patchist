@@ -10857,6 +10857,19 @@ export default function App() {
     setTab("session");
   }
 
+  // Walkthrough: every item of ONE device, in authored order — a full
+  // question-based tour for learning a device inside-out without reading
+  // the manual. No SRS filtering, no 12-item cap; answers still grade
+  // into SRS, and missed items still loop back at the end (mix rules).
+  function startWalkthrough(deviceId) {
+    const queue = allItems
+      .filter((it) => it.deviceId === deviceId)
+      .map((item) => ({ item, lead: null }));
+    if (queue.length === 0) return;
+    setSession({ mode: "mix", queue, idx: 0, results: [], retry: [] });
+    setTab("session");
+  }
+
   function finishSession(nextStats, nextSrs, buildId) {
     const tk = todayKey();
     let streak = nextStats.streak;
@@ -10952,6 +10965,7 @@ export default function App() {
           startMix={startMix}
           startBuild={startBuild}
           startFocusMix={startFocusMix}
+          startWalkthrough={startWalkthrough}
           exportProgress={exportProgress}
           importProgress={importProgress}
         />
@@ -11528,7 +11542,7 @@ function Panel({ deviceId, highlight, wrong, interactive, onTap, fine }) {
 }
 
 /* ---------- HOME ---------- */
-function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuild, startFocusMix, exportProgress, importProgress }) {
+function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuild, startFocusMix, startWalkthrough, exportProgress, importProgress }) {
   const [backupMode, setBackupMode] = useState(null); // null | "export" | "import"
   const [backupText, setBackupText] = useState("");
   const [backupMsg, setBackupMsg] = useState(null);
@@ -11786,19 +11800,39 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
         </div>
       )}
       {focusSel.length > 0 && (
-        <button
-          onClick={() => { startFocusMix(focusSel); setFocusSel([]); }}
-          style={{
-            position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: 74,
-            zIndex: 30, padding: "13px 22px", borderRadius: 999,
-            border: `1px solid ${T.teal}`, background: "#0E1512", color: T.teal,
-            fontSize: 14, fontWeight: 600, letterSpacing: "0.02em",
-            boxShadow: "0 6px 24px rgba(0,0,0,0.45)", cursor: "pointer",
-            whiteSpace: "nowrap",
-          }}
-        >
-          Focus mix — {focusSel.length} {focusSel.length === 1 ? "device" : "devices"}
-        </button>
+        <div style={{
+          position: "fixed", left: "50%", transform: "translateX(-50%)", bottom: 74,
+          zIndex: 30, display: "flex", gap: 8, whiteSpace: "nowrap",
+        }}>
+          <button
+            onClick={() => { startFocusMix(focusSel); setFocusSel([]); }}
+            style={{
+              padding: "13px 22px", borderRadius: 999,
+              border: `1px solid ${T.teal}`, background: "#0E1512", color: T.teal,
+              fontSize: 14, fontWeight: 600, letterSpacing: "0.02em",
+              boxShadow: "0 6px 24px rgba(0,0,0,0.45)", cursor: "pointer",
+            }}
+          >
+            Focus mix{focusSel.length > 1 ? ` — ${focusSel.length} devices` : ""}
+          </button>
+          {focusSel.length === 1 && (() => {
+            const dev = devices.find((d) => d.id === focusSel[0]);
+            const n = dev ? dev.items.length : 0;
+            return (
+              <button
+                onClick={() => { startWalkthrough(focusSel[0]); setFocusSel([]); }}
+                style={{
+                  padding: "13px 22px", borderRadius: 999,
+                  border: `1px solid ${T.orange}`, background: "#171008", color: T.orange,
+                  fontSize: 14, fontWeight: 600, letterSpacing: "0.02em",
+                  boxShadow: "0 6px 24px rgba(0,0,0,0.45)", cursor: "pointer",
+                }}
+              >
+                Walkthrough — {n} questions
+              </button>
+            );
+          })()}
+        </div>
       )}
     </div>
   );
