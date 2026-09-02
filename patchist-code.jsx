@@ -1913,6 +1913,24 @@ const CORE_DEVICES = [
         ans: "ORD plays notes in the order entered. FW/BW plays the pattern forward then backward — and the endpoints repeat: the last note of the forward pass replays as the first note of the backward pass, and vice versa. RND plays steps in random order — including rests, ties, and ratchets, so patterns can go beautifully strange.",
         why: "The endpoint doubling means a FW/BW phrase audibly 'leans' on its top and bottom notes. If a ping-pong arp feels like it stutters at the turnaround — that's not a bug, that's the documented behavior, and you can write patterns that exploit it.",
       },
+      {
+        id: "mh1s1", kind: "recall", zone: "filter", tags: [],
+        q: "In LP/LP STEREO filter mode, which VCA does each filter feed?",
+        ans: "VCF 1 → VCA 1 (left) and VCF 2 → VCA 2 (right): two independent low-passes forming a true-stereo path.",
+        why: "This is the only mode where the two ladders never meet, which is why SPACING can detune one ear's cutoff against the other for instant width.",
+      },
+      {
+        id: "mh1s2", kind: "recall", zone: "filter", tags: [],
+        q: "In HP/LP PARALLEL mode, how are the two filter outputs combined, and what classic filter shape is this the foundation of?",
+        ans: "High-pass and low-pass run side by side and are summed to mono into both VCAs — the foundation of a notch filter.",
+        why: "Because the paths sum rather than chain, the gap between the two cutoffs becomes a notch; SPACING sets how wide that notch sits.",
+      },
+      {
+        id: "mh1s3", kind: "recall", zone: "filter", tags: [],
+        q: "SPACING only moves one filter's cutoff — which one, and what does that mean in STEREO versus PARALLEL mode?",
+        ans: "It offsets VCF 1's cutoff only. In STEREO it detunes the left filter against the right; in PARALLEL it sets the width of the notch.",
+        why: "One knob, three meanings depending on the MODE switch — which is why a SPACING move that felt like width in one mode reads as tone in another.",
+      },
     ],
   },
   {
@@ -2038,6 +2056,18 @@ const CORE_DEVICES = [
         why: "Same window as re-triggering: the Fall is interruptible, the Rise is not. Practically that means a reset clock slower than the LFO's rise always works, while fast resets can be swallowed — if a synced LFO occasionally ignores its downbeat, the rise was still in progress when the pulse arrived.",
       },
       {
+        id: "acx2", kind: "mc", zone: "in", tags: [],
+        q: "You need an envelope that holds as long as the key is down, then releases. On this module…",
+        options: [
+          "Gate into SIGNAL — the slew follows the gate's whole length",
+          "Ramp button to red — AR holds while the gate stays high",
+          "Loop a middle segment — it cycles until the gate drops",
+          "Gate into TRIG — the full rise and fall fire every time",
+        ],
+        a: 0,
+        why: "SIGNAL slews whatever enters, so a gate becomes attack-sustain-release and the sustain lasts exactly as long as the gate. Red AR mode is Tides' answer and a loop inside a gated group is Stages'; TRIG on this module fires a complete AD and ignores gate length, so the sustain vanishes.",
+      },
+      {
         id: "a13", kind: "mc", zone: "in", hard: true, tags: [],
         q: "The BOTH timing CV differs from the Rise and Fall CVs in two ways at once:",
         options: [
@@ -2048,6 +2078,18 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "Rise and Fall CVs are linear with positive = LONGER; BOTH flips the sense and goes exponential — which makes it the natural 'faster when excited' input for envelopes that tighten under intensity. All three read ±8V and none has onboard attenuation: run hot sources through channel 2 or 3 in series first.",
+      },
+      {
+        id: "acx3", kind: "mc", zone: "in", tags: ["idm"], hard: true,
+        q: "Tempi's clock should lock this LFO to a division of the tempo. What actually happens on this module?",
+        options: [
+          "Clock into TRIG — it resets the cycle, and only while the function is falling",
+          "Clock into CLOCK — the frequency knob turns into a tempo ratio, 1:1 at noon",
+          "Clock into GATE — the segment's slider steps from 1/4× up to 4× of the clock",
+          "Clock into External Clock — the speed knob keeps only its smoothing job",
+        ],
+        a: 0,
+        why: "There is no tempo input here: a clock into TRIG restarts a cycling function, and only during its fall — a rising function ignores the pulse, so fast resets get swallowed. True ratio-locking is Tides' CLOCK jack and Stages' GATE on a looping ramp; the Wogglebug's External Clock replaces its internal kicker.",
       },
       {
         id: "lf-a-cyc", kind: "locate", fine: true, zone: "cycjack1", tags: ["ambient"],
@@ -2180,6 +2222,18 @@ const CORE_DEVICES = [
         why: "A cycling function's EOC fires once per loop — that IS a clock, with hands-on tempo (Rise+Fall) and shapeable feel. Send it to Rene, the DFAM, Marbles. Then modulate the function's length and the whole rack's sense of time goes elastic. Master clocks don't have to be squares.",
       },
       {
+        id: "acx1", kind: "mc", zone: "ch4", tags: ["idm"],
+        q: "You want a looping AD whose end of cycle also fires a gate to clock the DFAM. On this module, the move is…",
+        options: [
+          "Light CYCLE on channel 4 and take the EOC gate",
+          "Hold a type button one second and take OUT 1",
+          "Press the ramp button to yellow and take OUT 4",
+          "Patch a clock into External Clock and take BURST",
+        ],
+        a: 0,
+        why: "CYCLE makes channel 4 loop, and EOC fires a gate every time the fall completes — a clock whose feel you shape with Rise and Fall. The loop gestures in the other options are Stages (hold a type button) and Tides (yellow ramp mode), and neither emits an end-of-cycle gate; BURST is the Wogglebug's random gate stream.",
+      },
+      {
         id: "a19", kind: "mc", zone: "ch4", hard: true, tags: ["idm"],
         q: "The '281 Mode' cross-patch — ch1 EOR into ch4 TRIG, ch4 EOR into ch1 TRIG — yields…",
         options: [
@@ -2284,6 +2338,24 @@ const CORE_DEVICES = [
         q: "Free recall: your generative-chaos recipe — cross-patch two cycling functions so the motion never repeats, and name where you'd tap the result.",
         ans: "Set channels 1 and 4 cycling. Patch channel 4's output into channel 1's Rise or Fall CV — and optionally channel 1's output back into channel 4's timing. Each function now warps the other's length, so the composite never repeats. Tap SUM for the blended voltage, the individual channel outs for related-but-different motion, or EOR/EOC for chaotic gates.",
         why: "Cross-modulation is the difference between an LFO and a weather system. Ride the attenuverters on the feedback paths to sit anywhere between gentle drift and broken clock — that one gesture is most of a generative ambient performance.",
+      },
+      {
+        id: "ah2s1", kind: "recall", zone: "in", tags: ["idm"],
+        q: "In the manual's clock-divider recipe, which jack takes the clock and which knob sets the division ratio?",
+        ans: "Clock into channel 1 or 4's TRIG input; RISE sets the divisor — longer rise, bigger division — and it is CV-controllable.",
+        why: "It divides because a rising function ignores fresh triggers, so every pulse that lands during Rise is swallowed; the Rise CV input makes the divisor a modulatable parameter.",
+      },
+      {
+        id: "ah2s2", kind: "recall", zone: "ch1", tags: ["idm"],
+        q: "In the clock-divider recipe, which knob sets the width of the divided pulse, and at which jacks does that pulse appear?",
+        ans: "FALL sets the output pulse width; the divided clock is taken from EOR or EOC.",
+        why: "Rise decides how many pulses are ignored, Fall decides how long the end-of-stage gate stays up — so the same channel gives you both the ratio and the gate length.",
+      },
+      {
+        id: "ah2s3", kind: "recall", zone: "in", tags: ["idm"],
+        q: "Name the two failure modes of the Maths clock divider.",
+        ans: "Pulse width longer than the division time sticks the output high; a clock landing during FALL restarts the function early — Maths is only deaf while rising.",
+        why: "Both traps come from the same rule: 'rising means deaf,' not the whole function — the falling portion has open ears, which is also the LFO-reset window.",
       },
     ],
   },
@@ -2525,6 +2597,18 @@ const CORE_DEVICES = [
         why: "Sixteen slots in four color banks (red/yellow/green/blue), storing knob settings AND the loop — overdubs mixed down to one layer. You can audition a slot before overwriting it. One caveat that confuses everyone: after loading a preset, the physical knobs don't reflect the stored settings until each is moved.",
       },
       {
+        id: "ccx3", kind: "mc", zone: "preset", tags: [],
+        q: "You want the current sound AND the running loop stored for recall. Which save gesture belongs to this pedal?",
+        options: [
+          "Press-hold the Preset encoder, scroll to a slot, hold again",
+          "Hold the right footswitch 3 s, then add the left for 3 more",
+          "Press B+C, then pick a slot in one of the four banks",
+          "Hold REC and press SPLICE — the take prints to a new Splice",
+        ],
+        a: 0,
+        why: "User Presets store knob settings and the active loop, overdubs mixed to one layer, in sixteen slots across four color banks. The two-footswitch hold is the Chase Bliss family gesture, B+C is the Chroma Console (whose captures never save), and REC+SPLICE is the Morphagene printing a new Splice to the card.",
+      },
+      {
         id: "c22", kind: "mc", zone: "preset", hard: true, tags: [],
         q: "Recalling any of the 44 effect variations or 16 User Presets remotely takes…",
         options: [
@@ -2590,6 +2674,18 @@ const CORE_DEVICES = [
         why: "Undo is layer-scoped: the initial phrase survives, the dub evaporates. The looper's telemetry is worth reading too — red recording, green playing, yellow overdubbing — and the button blinks through the final five seconds of the 60-second record budget so the ceiling never surprises you.",
       },
       {
+        id: "ccx1", kind: "mc", zone: "looper", tags: ["idm"],
+        q: "The loop must land exactly on the beat grid. On this pedal, what makes that happen?",
+        options: [
+          "QUANTIZE on before capturing — the loop trims to the nearest beat",
+          "The CLOCK knob sizes the loop — engaging keeps the latest window",
+          "A clock at CLK IN arms REC — it starts and stops on the pulses",
+          "TEMPO clocked — two pulses set it and Rate picks the division",
+        ],
+        a: 0,
+        why: "QUANTIZE trims the captured phrase to the beat so chops and taps land on it — and SUBDIV stays a safe live move afterward, while a global tempo change desyncs the loop. The CLOCK-sized window is MOOD, clock-armed REC is the Morphagene, and TEMPO with two pulses is the Mimeophon's tap tempo.",
+      },
+      {
         id: "chh1", kind: "mc", hard: true, zone: "looper", tags: ["idm", "jazz"],
         q: "A QUANTIZED loop is running under your set. Which move is safe mid-song, per the manual?",
         options: [
@@ -2600,6 +2696,18 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "Subdivision changes re-grid the effects against a loop that keeps its length — safe, and a great arrangement move. A global tempo change pulls the grid out from under audio that's already recorded. Set logic: lock the tempo BEFORE you capture the foundation loop, then treat SUBDIV as your live variable.",
+      },
+      {
+        id: "ccx2", kind: "mc", zone: "looper", tags: ["ambient"], hard: true,
+        q: "You want the loop to pass THROUGH the effects rather than capture them. On this pedal…",
+        options: [
+          "Set PRE-FX — the looper records ahead of the effect chain",
+          "Set ROUTING to loop-only so the wet channel eats the loop",
+          "Turn MIX inside FX SETUP to choose pre or post, per preset",
+          "Engage HOLD — the frozen repeats keep passing through Color and Halo",
+        ],
+        a: 0,
+        why: "PRE-FX records the dry signal before the chain, so playback is re-effected live — Frippertronics with a granular engine. The manual's trap: check the switch before capturing, not after. The ROUTING toggle is MOOD's version, MIX-in-FX-SETUP is the Chroma Console's capture routing, and HOLD is the Mimeophon's freeze.",
       },
       {
         id: "lf-c-hold", kind: "locate", fine: true, zone: "holdf", tags: ["ambient", "jazz"],
@@ -2647,6 +2755,24 @@ const CORE_DEVICES = [
         q: "Free recall: all eleven effects, by family.",
         ans: "Micro Loop: Mosaic, Seq, Glide. Granules: Haze, Tunnel, Strum. Glitch: Blocks, Interrupt, Arp. Multidelay: Pattern, Warp. Plus the User bank for your saved presets.",
         why: "Naming them cold is the difference between scrolling the encoder hoping, and going straight to the sound you're hearing in your head. Four families, and the family alone predicts the behavior: loop it, granulate it, chop it, or echo it.",
+      },
+      {
+        id: "chh2s1", kind: "recall", zone: "preset", tags: [],
+        q: "Name the three presets in the Micro Loop family.",
+        ans: "Mosaic, Seq, and Glide.",
+        why: "The family predicts the behavior — Micro Loop presets capture short slices of your playing and repeat them; knowing the three names lets you turn the encoder straight to the sound instead of scrolling.",
+      },
+      {
+        id: "chh2s2", kind: "recall", zone: "preset", tags: [],
+        q: "Name the three presets in the Granules family.",
+        ans: "Haze, Tunnel, and Strum.",
+        why: "Granules is the clarinet family — MIX around 40%, FILTER dark, SPACE generous — so these three are the presets you should be able to reach for without looking.",
+      },
+      {
+        id: "chh2s3", kind: "recall", zone: "preset", tags: [],
+        q: "Name the presets in the Glitch family and in the Multidelay family.",
+        ans: "Glitch: Blocks, Interrupt, and Arp. Multidelay: Pattern and Warp.",
+        why: "Glitch chops what you play and Multidelay echoes it; five presets between them complete the eleven, with the User bank holding your saved variations.",
       },
     ],
   },
@@ -2780,7 +2906,7 @@ const CORE_DEVICES = [
         why: "The documented trap: rotate GLIDE clockwise while editing a step and that step slides (LED 5 confirms); fully CCW turns it off. But every gliding step shares the one panel rate. Write 303-style lines accordingly — choose WHICH notes slide, then set one speed for all of them.",
       },
       {
-        id: "t7", kind: "mc", zone: "lfo", tags: ["idm"],
+        id: "t7", kind: "mc", zone: "lfo", tags: ["idm", "jazz"],
         q: "The TEMPO knob's three lives:",
         options: [
           "Tempo · per-step gate length · swing amount with SHIFT held",
@@ -2840,7 +2966,7 @@ const CORE_DEVICES = [
         why: "Accent is wired to filter and amp together at a fixed level — the classic acid 'bark.' Combined with per-step GLIDE and RATCHET (1–4 repeats), three buttons hold most of the groove vocabulary.",
       },
       {
-        id: "t10", kind: "mc", zone: "seq", tags: [],
+        id: "t10", kind: "mc", zone: "seq", tags: ["jazz"],
         q: "KB mode vs STEP mode — the split:",
         options: [
           "KB plays, records, transposes; STEP enables, mutes, edits steps",
@@ -2888,7 +3014,7 @@ const CORE_DEVICES = [
         why: "Tie holds the gate into the next step (it is also what maximum GATE LENGTH means), and Glide on the target bends the pitch during that held gate. Related fine print: SUSTAIN must be ON for gate lengths to be audible at all, and LEDs 5–8 display glide/ratchet/accent/rest while you edit.",
       },
       {
-        id: "t19", kind: "mc", zone: "seq", hard: true, tags: ["idm"],
+        id: "t19", kind: "mc", zone: "seq", hard: true, tags: ["idm", "jazz"],
         q: "Swing has TWO stored parameters on this sequencer. They are:",
         options: [
           "Amount and Interval — how far notes shift, and which note value swings",
@@ -2996,6 +3122,24 @@ const CORE_DEVICES = [
         q: "Free recall: the ASSIGN output sources you'd actually reach for, live.",
         ans: "CLOCK (default, one pulse per step) · CLOCK÷2 and CLOCK÷4 · ACCENT (pulse on accented steps only) · STEP RANDOM (fresh ±5V each step) · STEP 1 TRIGGER (downbeat pulse) — plus MIDI velocity, aftertouch, and pitch-bend as CV.",
         why: "One reprogrammable jack is the Mother-32's whole 'rig conductor' story: it clocks the DFAM, accents Maths, randomizes a filter, or marks bar one for a reset — you just have to remember it's there and what it's currently set to.",
+      },
+      {
+        id: "tr1s1", kind: "recall", zone: "bay", tags: ["idm"],
+        q: "What does the ASSIGN output emit by default, and which two clock divisions can it be switched to?",
+        ans: "CLOCK by default — one pulse per sequencer step — or CLOCK÷2 and CLOCK÷4.",
+        why: "This is the jack that clocks the DFAM or Maths; its division setting decides whether the rest of the rig runs at step rate or at half or quarter speed.",
+      },
+      {
+        id: "tr1s2", kind: "recall", zone: "bay", tags: ["idm"],
+        q: "Which two ASSIGN settings emit a pulse only on particular steps, and which steps?",
+        ans: "ACCENT — a pulse only on accented steps — and STEP 1 TRIGGER — a pulse on the downbeat, step one.",
+        why: "ACCENT lets the sequencer's feel drive an external envelope, while STEP 1 TRIGGER is the reset pulse that keeps a whole rack of loops lined up on bar one.",
+      },
+      {
+        id: "tr1s3", kind: "recall", zone: "bay", tags: ["idm"],
+        q: "Beyond clocks and random, which three MIDI performance controls can the ASSIGN output turn into CV?",
+        ans: "MIDI velocity, aftertouch, and pitch-bend.",
+        why: "It is the Mother-32's only route for those controller values to reach the patchbay, so a keyboard's expression can modulate any module in the rig from one jack.",
       },
     ],
   },
@@ -3148,7 +3292,7 @@ const CORE_DEVICES = [
         why: "VCO 1&2 = both oscillators follow the row. OFF = the row lets go of the oscillators entirely. VCO 2 = the split-brain setting: a stable fundamental under a sequenced harmony line. Percussion synth, secretly a duophonic composer.",
       },
       {
-        id: "d4", kind: "mc", zone: "velrow", tags: ["idm"],
+        id: "d4", kind: "mc", zone: "velrow", tags: ["idm", "jazz"],
         q: "Turning a step's VELOCITY knob down does what, beyond volume?",
         options: [
           "It also shortens the VCA envelope's decay — tighter, not just softer",
@@ -3184,7 +3328,7 @@ const CORE_DEVICES = [
         why: "The sound-design loop: ADVANCE to the step you want, dial its pitch and velocity, TRIGGER to audition, repeat. Eight steps tuned in a minute without the pattern ever running.",
       },
       {
-        id: "d8", kind: "mc", zone: "transport", tags: ["ambient"],
+        id: "d8", kind: "mc", zone: "transport", tags: ["ambient", "jazz"],
         q: "Tempo way down, VCA EG on SLOW, long VCA decay, gentle pitch row: the DFAM is now…",
         options: [
           "A melodic eight-note pattern instrument — mallets, bells, pulses",
@@ -3307,6 +3451,24 @@ const CORE_DEVICES = [
         ans: "VCO EG → pitch sweep (depth set per-oscillator by the bipolar EG AMOUNT knobs, time by VCO DECAY). VCF EG → brightness contour (bipolar VCF EG AMOUNT, time by VCF DECAY). VCA EG → loudness (VCA DECAY, also scaled per step by velocity). Attacks are all fixed at 1 ms — except the VCA EG's switchable 100 ms SLOW mode.",
         why: "Three decays is the whole percussion voice: pitch-drop length is the 'knock,' filter decay is the 'snap,' amp decay is the 'ring.' Once those map to your hands, you can dial a kick, a tom, or a zap in seconds without hunting.",
       },
+      {
+        id: "dr1s1", kind: "recall", zone: "pitchmods", tags: [],
+        q: "What does the DFAM's VCO EG shape, and which knobs set its depth and its time?",
+        ans: "The pitch sweep — depth by the bipolar EG AMOUNT knob on each oscillator, time by the VCO DECAY knob.",
+        why: "Because each amount knob is bipolar, a downward pitch drop (a kick) and an upward zap are the same envelope with the knob on opposite sides of center.",
+      },
+      {
+        id: "dr1s2", kind: "recall", zone: "vca", tags: [],
+        q: "What is the attack time of the DFAM's three envelopes, and what is the one exception?",
+        ans: "All attacks are fixed at 1 ms — except the VCA EG, whose switch offers a 100 ms SLOW mode.",
+        why: "Decay-only envelopes are why the DFAM is a percussion voice by nature; the SLOW switch is the single knob that lets it fake mallets, gongs, or glide on bass.",
+      },
+      {
+        id: "dr1s3", kind: "recall", zone: "filter", tags: [],
+        q: "Map the three DECAY knobs to the drum-design roles knock, snap, and ring.",
+        ans: "VCO DECAY is the pitch-drop 'knock', VCF DECAY is the brightness 'snap', VCA DECAY is the loudness 'ring'.",
+        why: "Once those three map to your hands you can dial a kick, a tom, or a zap in seconds — each drum is mostly a different balance of those three lengths.",
+      },
     ],
   },
   {
@@ -3326,7 +3488,7 @@ const CORE_DEVICES = [
         why: "The POLYRHYTHM section: four rhythm generators, each dividing the master clock by 1–16, each assignable to Sequencer 1, Sequencer 2, or both via the buttons beneath. This little block is the Rhythmicon's ghost.",
       },
       {
-        id: "sh1", kind: "mc", zone: "oscs", tags: [],
+        id: "sh1", kind: "mc", zone: "oscs", tags: ["jazz"],
         q: "Each SUB FREQ knob tunes its subharmonic oscillator by…",
         options: [
           "Dividing the parent VCO's frequency by an integer, 1 to 16",
@@ -3338,7 +3500,7 @@ const CORE_DEVICES = [
         why: "Subharmonics are the undertone series: VCO÷2 is an octave down, ÷3 a twelfth below, ÷4 two octaves. Because the subs are locked integer divisions of their parent, chords built from them are automatically, physically in tune with it.",
       },
       {
-        id: "sh2", kind: "mc", zone: "oscs", tags: ["ambient"],
+        id: "sh2", kind: "mc", zone: "oscs", tags: ["ambient", "jazz"],
         q: "Why do the JI (just intonation) quantize modes suit this instrument so unusually well?",
         options: [
           "JI uses the same integer ratios the subharmonic dividers already do",
@@ -3434,7 +3596,7 @@ const CORE_DEVICES = [
         why: "It's the classic 4-pole, −24dB/oct Moog ladder underneath: resonance feeds output back to input and self-oscillates at maximum with low cutoff — the whistle that turns the box into a third oscillator. Center the knob and the CV input owns nearly the whole range.",
       },
       {
-        id: "sh5", kind: "mc", zone: "envs", tags: [],
+        id: "sh5", kind: "mc", zone: "envs", tags: ["jazz"],
         q: "The Subharmonicon's envelope section is…",
         options: [
           "Two Attack/Decay pairs — one for the VCF, one for the VCA",
@@ -3586,6 +3748,24 @@ const CORE_DEVICES = [
         ans: "Set two (or more) RHYTHM generators to different divisions of the clock (÷1–÷16). Assign them to the same sequencer — it advances on the union of their pulses. Set QUANTIZE to a JI mode so the stepped pitches lock with the subharmonic ratios. Then perform: re-assign rhythms live, RESET on the downbeat, ride the sub levels.",
         why: "The manual itself frames this as a performance instrument: changing rhythm assignments and mix levels in real time IS the piece. The architecture generates the complexity; you steer it.",
       },
+      {
+        id: "shr1s1", kind: "recall", zone: "rhythm", tags: ["ambient", "idm"],
+        q: "What division range does each RHYTHM generator offer, and how does a sequencer step when two of them are assigned to it?",
+        ans: "Each divides the clock by 1 to 16; the sequencer advances on the union of the assigned generators' pulses.",
+        why: "Union stepping is the polyrhythm engine — two-against-three and worse patterns with long repeat cycles, without the sequencer itself changing length.",
+      },
+      {
+        id: "shr1s2", kind: "recall", zone: "oscs", tags: ["ambient", "idm"],
+        q: "Why does the polyrhythm recipe switch QUANTIZE to a JI mode?",
+        ans: "So the stepped pitches land on pure ratios that lock with the subharmonic oscillators' integer ratios, instead of beating against them.",
+        why: "The subs already speak in ÷2, ÷3, ÷4 math; equal-tempered steps beat gently against that, so a chord that won't settle usually wants JI before retuning.",
+      },
+      {
+        id: "shr1s3", kind: "recall", zone: "rhythm", tags: ["ambient", "idm"],
+        q: "Name the three live performance moves the manual treats as the piece itself, once the polyrhythm is running.",
+        ans: "Re-assign rhythm generators to sequencers live, hit RESET on the downbeat, and ride the sub levels.",
+        why: "The architecture generates the complexity; changing assignments and mix in real time is how you steer it — the manual frames the Subharmonicon as a performance instrument, not a preset.",
+      },
     ],
   },
   {
@@ -3682,7 +3862,7 @@ const CORE_DEVICES = [
         why: "Between folder and filter: VCW→VCF (fold then smooth), VCF→VCW (filter then crease — the filter's output gets folded), or PARALLEL (both paths side by side, resolved by BLEND). One switch, three different instruments.",
       },
       {
-        id: "l3", kind: "mc", zone: "filter", tags: [],
+        id: "l3", kind: "mc", zone: "filter", tags: ["jazz"],
         q: "The FILTER MODE knob does what — and what's unusual about it?",
         options: [
           "It morphs continuously between low-pass and band-pass — a state-variable",
@@ -3778,7 +3958,7 @@ const CORE_DEVICES = [
         why: "Chaining welds both 8-bit SEQs into 16 steps. Offsetting the write head means your flips land N steps ahead of what's sounding — you compose a bar into the future, live. Time travel, four buttons wide.",
       },
       {
-        id: "l15", kind: "mc", zone: "seq", tags: [],
+        id: "l15", kind: "mc", zone: "seq", tags: ["jazz"],
         q: "The quantizer bank holds how much, and how do you browse it?",
         options: [
           "16 modes on the bit LEDs — BIT SHIFT + BIT FLIP steps up, + LENGTH down",
@@ -3790,7 +3970,7 @@ const CORE_DEVICES = [
         why: "Unquantized plus 15 scales, from Chromatic, Major (the factory default), and the minors through Whole Tone, Hirajoshi, chord scales like Maj7 and Min11, a Hang Drum tuning, and Quads — the red LED shows the current mode on the 16 bit LEDs. The scale choice is arguably the biggest single knob on how the generative output feels.",
       },
       {
-        id: "l16", kind: "mc", zone: "seq", tags: [],
+        id: "l16", kind: "mc", zone: "seq", tags: ["jazz"],
         q: "Send Labyrinth a MIDI Note On. What happens depends on transport:",
         options: [
           "Running: the quantizer root transposes. Stopped: it also fires a note",
@@ -3910,6 +4090,24 @@ const CORE_DEVICES = [
         q: "Free recall: the Labyrinth generative loop, as a repeatable ritual.",
         ans: "Flip a few bits ON in each SEQ (random voltages land in them). Set SEQ CV RANGE and the quantize scale — output stays in key regardless of range. Raise CORRUPT below noon: melodies drift, rhythm holds. Hear a keeper? HOLD BUFFER to save. Push CORRUPT past noon to dissolve the rhythm too — then short-press BUFFER to come home.",
         why: "Cultivate, constrain, corrupt, capture, return. That five-verb loop is the whole instrument — everything else on the panel is timbre for whatever the loop grows.",
+      },
+      {
+        id: "lr1s1", kind: "recall", zone: "seq", tags: ["ambient"],
+        q: "Name the five verbs of the Labyrinth generative loop, in order, with the control each one uses.",
+        ans: "Cultivate (flip bits ON), constrain (SEQ CV RANGE + quantize scale), corrupt (CORRUPT knob), capture (hold BUFFER), return (short-press BUFFER).",
+        why: "That five-verb loop is the whole instrument — everything else on the panel is timbre for whatever the loop grows.",
+      },
+      {
+        id: "lr1s2", kind: "recall", zone: "seq", tags: ["ambient"],
+        q: "You hear a keeper mid-corruption — what gesture saves it, and what confirms the save?",
+        ans: "Hold BUFFER; the LEDs flash green to confirm the pattern is stored.",
+        why: "Saving first is what lets you push CORRUPT past noon fearlessly — the buffer is the safety net that makes total dissolution a performance move rather than a loss.",
+      },
+      {
+        id: "lr1s3", kind: "recall", zone: "seq", tags: ["ambient"],
+        q: "Why can you set SEQ CV RANGE anywhere without the pattern leaving its key?",
+        ans: "RANGE attenuates the voltage before the quantizer, so whatever the reach, the output is quantized to the chosen scale.",
+        why: "That documented signal order is the 'constrain' step: pick reach and scale once, and every corrupted or flipped value still lands on a scale note.",
       },
     ],
   },
@@ -4139,6 +4337,24 @@ const CORE_DEVICES = [
         ans: "Let it roll fresh (DEJA VU fully CCW). Hear something promising? Sweep DEJA VU to 12 o'clock — the loop seals (buttons blink). Set LENGTH, including the odd in-betweens like 7. To evolve it: nudge BELOW noon so occasional fresh values leak in, then return to noon to re-seal. Push PAST noon to shuffle the loop's order without new material. STEPS clockwise keeps everything in scale throughout.",
         why: "It's the Labyrinth's corrupt-and-buffer philosophy with knobs instead of buttons: leak, listen, lock. The module never needed you to write a melody — it needed you to recognize one.",
       },
+      {
+        id: "mbr1s1", kind: "recall", zone: "dejavuK", tags: ["ambient"],
+        q: "Marbles is rolling fresh randomness and you hear something promising — what is the move to keep it, and what confirms it?",
+        ans: "Sweep DEJA VU from fully counter-clockwise to 12 o'clock; the loop seals and the t and X buttons blink.",
+        why: "Marbles never needed you to write a melody — it needed you to recognize one; the blinking buttons are the sign that no fresh randomness is entering.",
+      },
+      {
+        id: "mbr1s2", kind: "recall", zone: "dejavuK", tags: ["ambient"],
+        q: "How do you let a sealed loop evolve slowly, and how do you lock the new version in?",
+        ans: "Nudge DEJA VU just below noon so occasional fresh values leak in; return it to noon to re-seal.",
+        why: "Leak, listen, lock — the knob-based cousin of the Labyrinth's corrupt-and-buffer, where the amount below noon sets how often a new value replaces an old one.",
+      },
+      {
+        id: "mbr1s3", kind: "recall", zone: "steps", tags: ["ambient"],
+        q: "Which knob keeps the evolving Marbles melody in scale throughout the ritual, and which way do you turn it?",
+        ans: "STEPS, turned clockwise from noon — the X outputs become quantized to the selected scale.",
+        why: "Below noon STEPS smooths or steps the voltages; past noon it strips them to scale notes, so leaked randomness stays musical rather than merely random.",
+      },
     ],
   },
   {
@@ -4362,10 +4578,40 @@ const CORE_DEVICES = [
         why: "Both buttons pressed together enters calibration, which expects precise 1.000V and 3.000V at V/OCT with everything unpatched — stumble in with cables connected and the tuning (and apparent trigger behavior) goes strange. The other LED diagnostic: two model LEDs lit with nothing patched points at stray MODEL CV or a sagging −12V rail.",
       },
       {
+        id: "pcx1", kind: "mc", zone: "io", tags: ["idm"],
+        q: "You want per-note dynamics AND brightness from one external envelope, no filter module. On this module…",
+        options: [
+          "Patch LEVEL — external CV takes over the internal low-pass gate",
+          "Envelope into Fold CV — the first 30% of FOLD is a VCA",
+          "Envelope into the Balance jack — the cleaner Pseudo-VCA variant",
+          "LFO→VCA on — the six LFOs become per-channel envelopes",
+        ],
+        a: 0,
+        why: "LEVEL hands the low-pass gate to your envelope: loudness and brightness together, LPG-style, and TRIG's own strike bows out. On the red bank the same jack becomes accent instead. Fold-as-VCA is the DPO, the Balance-jack articulation is the Ensemble Oscillator's Pseudo-VCA variant, LFO→VCA is the SWN.",
+      },
+      {
         id: "pr1", kind: "recall", zone: "io", tags: ["idm"],
         q: "Free recall: TRIG's four jobs, and the attenuverter trap that comes with patching it.",
         ans: "TRIG fires the internal decaying envelope, excites the physical/percussive models, strikes the internal low-pass gate (unless LEVEL is patched), and samples-and-holds modulation. The trap: once TRIG is patched, any attenuverter whose CV jack is EMPTY becomes an internal-envelope amount — leave one off noon and the envelope silently modulates that parameter. Reset to 12 o'clock to disarm.",
         why: "One cable changes the meaning of three knobs. That's either a bug that haunts you or the fastest percussion-design workflow in the rack — depending entirely on whether you can recite this card.",
+      },
+      {
+        id: "pr1s1", kind: "recall", zone: "io", tags: ["idm"],
+        q: "Name TRIG's four jobs on Plaits.",
+        ans: "Fires the internal decaying envelope, excites the physical and percussive models, strikes the internal low-pass gate (unless LEVEL is patched), and samples-and-holds modulation.",
+        why: "One cable turns the oscillator into an instrument — which is exactly why patching it also changes what the attenuverters mean.",
+      },
+      {
+        id: "pr1s2", kind: "recall", zone: "attens", tags: ["idm"],
+        q: "TRIG is patched and a Plaits parameter seems to move by itself — what is happening, and what is the fix?",
+        ans: "An attenuverter with an empty CV jack is routing the internal envelope; reset it to 12 o'clock to disarm.",
+        why: "With TRIG patched, every attenuverter whose jack is empty becomes an internal-envelope amount — the fastest percussion-design workflow in the rack, or a haunting, depending on whether you remember this.",
+      },
+      {
+        id: "pr1s3", kind: "recall", zone: "io", tags: ["idm"],
+        q: "When does TRIG stop striking Plaits' internal low-pass gate?",
+        ans: "As soon as LEVEL is patched — external CV takes over the low-pass gate and TRIG's strike bows out.",
+        why: "That is the hand-off to an external envelope: your CV now owns dynamics and brightness, while TRIG still fires the internal envelope and excites the percussive models.",
       },
     ],
   },
@@ -4375,6 +4621,21 @@ const CORE_DEVICES = [
     maker: "Mutable Instruments",
     kind: "Granular processor",
     items: [
+      {
+        id: "bdl2", kind: "locate", zone: "size", tags: [],
+        q: "Tap where you'd set how long each grain lives.",
+        why: "SIZE sets grain length from 30 ms to 4 s; reversed grains sit counter-clockwise, and fully clockwise it becomes the one-eternal-grain delay mode.",
+      },
+      {
+        id: "bdl3", kind: "locate", zone: "mixrow", tags: [],
+        q: "Tap where you'd blend the grain cloud against the dry signal and add reverb.",
+        why: "The WET / VERB row is the final mix stage: the dry/wet balance and the built-in reverb that finishes the weather after feedback — the last two knobs before the signal leaves.",
+      },
+      {
+        id: "bdl1", kind: "locate", zone: "iorow", tags: [],
+        q: "Tap where you'd plug the clarinet in to fill the grain buffer.",
+        why: "The I/O row along the bottom holds the audio inputs, the FREEZE and SEED jacks, and the stereo outputs — the buffer fills from IN, and L alone carries the mono sum.",
+      },
       {
         id: "bd7", kind: "mc", zone: "freeze", tags: ["ambient"],
         q: "Patching a slow envelope or sequencer gate into the FREEZE input turns freezing into…",
@@ -4607,6 +4868,24 @@ const CORE_DEVICES = [
         ans: "Hold the quality button and play at performance volume — auto-gain calibrates to you. Choose the quality for its feedback character (clean limiting vs tape grit). Play a rich phrase, FREEZE at the bloom; hold the freeze past ten seconds if it deserves to survive power-off. Balance DRY/WET so the horn leads, add REVERB to glue, and ride FEEDBACK for how long the past keeps singing.",
         why: "Calibrate, choose your flavor of misbehavior, capture, balance. Ten minutes of this and Beads stops being an effect and starts being the other musician — the same promise as the Microcosm's HOLD, one layer deeper in the rack.",
       },
+      {
+        id: "bdr1s1", kind: "recall", zone: "quality", tags: ["jazz", "ambient"],
+        q: "How do you re-calibrate Beads' input gain to the clarinet before a session?",
+        ans: "Hold the quality button while playing at performance volume — auto-gain recalibrates to your level.",
+        why: "Stale auto-gain is the usual cause of weak or distorted grains after swapping instruments, so this sound-check is step one of every Beads ritual.",
+      },
+      {
+        id: "bdr1s2", kind: "recall", zone: "mixrow", tags: ["jazz", "ambient"],
+        q: "In the clarinet bed, what job does each of DRY/WET, REVERB, and FEEDBACK do?",
+        ans: "DRY/WET keeps the horn leading, REVERB glues the grains into a bed, FEEDBACK sets how long the past keeps singing.",
+        why: "These three are the balance stage of the ritual — capture happens at FREEZE, but whether Beads sounds like an accompanist or a wash is decided here.",
+      },
+      {
+        id: "bdr1s3", kind: "recall", zone: "fbk", tags: ["jazz", "ambient"],
+        q: "How does the recording quality setting change FEEDBACK's character?",
+        ans: "High quality limits feedback cleanly (brickwall); low quality saturates like tape — choose quality for its feedback flavor, not just resolution.",
+        why: "A feedback patch that purred in one quality can snarl in another, so the ritual picks the quality for its misbehavior before you start riding FEEDBACK.",
+      },
     ],
   },
   {
@@ -4786,6 +5065,24 @@ const CORE_DEVICES = [
         q: "Free recall: the one-cable Rings performance, and what each normalization is doing for you.",
         ans: "Patch a single CV — Marbles X1, a sequencer lane — into V/OCT. Rings detects each note change and strums itself (STRUM's normalization), and synthesizes a pulse or noise burst as the excitation (IN's normalization). Set polyphony to 2 or 4 so tails overlap; strum fast for chords. Both output jacks for stereo; one for the mono mix. FREQUENCY attenuverter = fine-tune while its jack is empty.",
         why: "The whole module is designed around graceful degradation: every missing cable is replaced by intelligence. Know the chain and you know exactly which cable to ADD when you want manual control back.",
+      },
+      {
+        id: "rgr1s1", kind: "recall", zone: "iorow", tags: ["ambient"],
+        q: "With only a CV in V/OCT, what replaces the missing STRUM and IN cables on Rings?",
+        ans: "Note changes strum the resonator (STRUM's normalization) and an internal pulse or noise burst excites it (IN's normalization).",
+        why: "Every missing cable is replaced by intelligence — which is why adding a cable to STRUM or IN goes quiet: you took over a job and didn't do it.",
+      },
+      {
+        id: "rgr1s2", kind: "recall", zone: "poly", tags: ["ambient"],
+        q: "In the one-cable performance, what polyphony setting makes tails overlap, and how do you get chords from a single CV?",
+        ans: "Polyphony 2 or 4; strum fast — voices rotate per strum and the ringing tails stack into chords.",
+        why: "Polyphony pays for overlap with slightly thinner harmonics, but it is what turns a sequencer lane into a strummed chord rather than a choked monophonic line.",
+      },
+      {
+        id: "rgr1s3", kind: "recall", zone: "attens", tags: ["ambient"],
+        q: "With nothing patched into its CV jack, what does Rings' FREQUENCY attenuverter do, and over what range?",
+        ans: "It becomes a ±1-semitone fine-tune, because the FREQUENCY CV input is normalized to 1/12 V.",
+        why: "The coarse knob is quantized to semitones, so this attenuverter is the only unquantized tuning control — until calibration or a patched cable takes it back.",
       },
     ],
   },
@@ -5039,6 +5336,24 @@ const CORE_DEVICES = [
         ans: "Clarinet → preamp → BLOW EXT IN (phantom off for the ribbon). Zero the internal BOW/BLOW/STRIKE levels so only your audio excites. Choose the instrument: GEOMETRY for structure, BRIGHTNESS for material, DAMPING for ring. Play — long tones bloom, articulation strikes. SPACE past noon for the hall; at maximum, hit its CV input hard and the tail freezes: overdub yourself into a chord, then release.",
         why: "It's the deepest version of the accompanist idea in your rig: not an effect ON the clarinet but a body the clarinet inhabits. The freeze turns one horn into a choir of its own past.",
       },
+      {
+        id: "elr1s1", kind: "recall", zone: "extins", tags: ["jazz", "ambient"],
+        q: "Which Elements input takes the clarinet, and what must you do to the internal exciters first?",
+        ans: "Preamp into BLOW EXT IN (phantom off for the ribbon), then zero BOW, BLOW, and STRIKE so only your audio excites.",
+        why: "External audio competes with the internal exciters; with all three zeroed, the horn becomes the only thing driving the resonator body.",
+      },
+      {
+        id: "elr1s2", kind: "recall", zone: "geo", tags: ["jazz", "ambient"],
+        q: "In the clarinet ritual, which three resonator knobs choose the instrument, and what does each decide?",
+        ans: "GEOMETRY for structure (plates → strings → bars → bells), BRIGHTNESS for material (wood ↔ steel), DAMPING for ring time.",
+        why: "These three are the 'body' the clarinet inhabits — long tones bloom or articulation strikes depending on which structure and material the horn is exciting.",
+      },
+      {
+        id: "elr1s3", kind: "recall", zone: "space", tags: ["jazz", "ambient"],
+        q: "How do you freeze the Elements hall to overdub yourself into a chord, and how do you release it?",
+        ans: "SPACE at maximum, then a high CV into its input freezes the tail; drop the CV to let the hall empty.",
+        why: "The freeze holds only while the CV stays high — a 'stuck' wash is a held freeze, not a crash, and releasing it is the end of the phrase.",
+      },
     ],
   },
   {
@@ -5047,6 +5362,16 @@ const CORE_DEVICES = [
     maker: "Make Noise + soundhack",
     kind: "Stereo multi-zone color audio repeater",
     items: [
+      {
+        id: "mpl1", kind: "locate", zone: "io", tags: [],
+        q: "Tap where you'd plug audio in, blend it with the repeats, and take the stereo out.",
+        why: "IN · MIX · OUT groups the L[M]/R inputs, the Mix knob, and the L/R outputs — the plumbing every Mimeophon patch starts with, and where the Mix-full-CCW input-gain ritual lives.",
+      },
+      {
+        id: "mpl2", kind: "locate", zone: "repeats", tags: [],
+        q: "Tap where you'd set how many times the echo comes back, from once to forever.",
+        why: "REPEATS sets the feedback from a single repeat to infinite, with its own CV input; while HOLD is engaged the knob is reassigned to scrub the start point of the frozen loop.",
+      },
       {
         id: "mp8", kind: "mc", zone: "io", tags: [],
         q: "The input-gain ritual: Mix fully counterclockwise, then hold FLIP + HOLD together. The Zone Window shows:",
@@ -5154,6 +5479,18 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "A Maths pluck excites the micro-buffer, Repeats around 1:00 is the string's decay, and µRate tracks 1V/oct in Zone 0 — a playable plucked string. The pro flourish: mult the pitch CV into Color as pseudo keyboard tracking, so higher notes get brighter the way real strings do.",
+      },
+      {
+        id: "mpcx2", kind: "mc", zone: "zonectl", tags: ["idm"], hard: true,
+        q: "You want to reach material you played minutes ago without having recorded it on purpose. On this module…",
+        options: [
+          "Switch up to a bigger Zone — audio is always written into all eight",
+          "Engage the looper — bypassed, it never stopped recording the latest window",
+          "Turn ORGANIZE — the card holds up to 2.9 minutes per Reel",
+          "Hold TAP longer — up to 30 seconds replays as a green loop",
+        ],
+        a: 0,
+        why: "Every Zone records at all times, from under 2 ms up to about 42 s, so jumping to Zone 7 unearths what passed through minutes ago. MOOD's always-listening looper keeps only its most recent CLOCK-sized window; ORGANIZE selects Splices you deliberately recorded on the Morphagene; long TAP is the Chroma Console's CAPTURE.",
       },
       {
         id: "mp2", kind: "mc", zone: "rate", tags: [],
@@ -5267,6 +5604,18 @@ const CORE_DEVICES = [
         why: "The delay clocks the system back: 0/8V pulses at the current Rate, and with the channels skewed you get two interleaved tempos on one jack. Documented self-patches: Rate Out into FLIP In for auto-reversing repeats, Rate Out into TEMPO In to cancel its own doppler. One caveat — at Zone 0 and fast Zone 1 rates the pulses blur into a stuck HIGH.",
       },
       {
+        id: "mpcx1", kind: "mc", zone: "gates", tags: ["ambient"],
+        q: "You want the repeats frozen — nothing new enters — while every other control stays live, plus a knob to scrub the frozen slice. On this module…",
+        options: [
+          "HOLD — REPEATS is reassigned to scrub the start point",
+          "Hold the Wet footswitch — a pad, looping echo or repeating tone",
+          "Stamp HOLD — a recent slice cycles until the looper wakes",
+          "Hold TAP under a second — a blue sustainer pad with soft fades",
+        ],
+        a: 0,
+        why: "HOLD freezes the feedback path non-destructively: nothing enters or exits, Color, Halo, Rate and Zone still work on the frozen material, and REPEATS becomes the start-point scrub. The Wet-footswitch freeze is MOOD, the HOLD footswitch is the Microcosm's sampler, and the short-TAP pad is the Chroma Console's CAPTURE.",
+      },
+      {
         id: "mp7", kind: "mc", zone: "gates", hard: true, tags: ["idm"],
         q: "FLIP in Zones 0 or 1 doesn't give tidy reversed audio. The manual's name for what you get instead:",
         options: [
@@ -5284,6 +5633,24 @@ const CORE_DEVICES = [
         ans: "Mult your system clock to TEMPO so Rate becomes clean division-picking (1/1 near 12:30). Zone 3–5, Repeats around noon, Color and Halo to taste — then ride REPEATS toward full clockwise and past ∞ so the feedback blooms into a wash, and ease it back down before it swallows the mix. FLIP for a backwards passage; HOLD to freeze the best bar and Zone-travel with it, Repeats scrubbing the start point.",
         why: "Every panel section gets touched: clock discipline from TEMPO, structure from Zone/Rate, danger from Repeats, character from Color/Halo, and the two time-machine buttons. It's the Strega chain's time half — dirt first, then this, and the repeats echo finished sound.",
       },
+      {
+        id: "mpr1s1", kind: "recall", zone: "gates", tags: ["ambient", "idm"],
+        q: "What happens to the RATE knob once a clock is multed into TEMPO, and where does 1/1 sit?",
+        ans: "Rate becomes clean division-picking with slewless crossfades instead of doppler smear; 1/1 sits near 12:30.",
+        why: "Clock discipline first — with TEMPO fed, every Rate move stays in the pocket, and Zone changes shift the map by powers of two rather than throwing the echoes off.",
+      },
+      {
+        id: "mpr1s2", kind: "recall", zone: "repeats", tags: ["ambient", "idm"],
+        q: "What is the wash move on REPEATS, and how do you get safely back?",
+        ans: "Ride REPEATS toward full clockwise and past ∞ so the feedback blooms; ease it back down before it swallows the mix.",
+        why: "Past ∞ the repeats regenerate louder than they arrived, so the wash is a performed gesture with a return path — not a setting you leave.",
+      },
+      {
+        id: "mpr1s3", kind: "recall", zone: "gates", tags: ["ambient", "idm"],
+        q: "In the dub ritual, what do FLIP and HOLD each give you?",
+        ans: "FLIP plays a backwards passage; HOLD freezes the best bar so you can Zone-travel with it, REPEATS now scrubbing the start point.",
+        why: "The two time-machine buttons are non-destructive — nothing enters or leaves the feedback path under HOLD, and every other control stays live.",
+      },
     ],
   },
   {
@@ -5293,9 +5660,36 @@ const CORE_DEVICES = [
     kind: "Tape & microsound machine",
     items: [
       {
+        id: "mgl1", kind: "locate", zone: "io", tags: [],
+        q: "Tap where you'd plug the source in and take the stereo playback out.",
+        why: "IN · S.O.S. · OUT holds the L/R inputs and outputs plus the S.O.S. knob that decides how much live input versus loop gets recorded — full CCW is live only, full CW is loop only.",
+      },
+      {
+        id: "mgl3", kind: "locate", zone: "genesize", tags: [],
+        q: "Tap where you'd shrink playback from the whole splice down to grain-sized slivers.",
+        why: "GENE-SIZE narrows the playback window from the full Splice to sub-perceptual clicks; Genes are sized in time, so Vari-Speed doesn't change their length.",
+      },
+      {
+        id: "mgl2", kind: "locate", zone: "varispeed", tags: [],
+        q: "Tap where you'd stop the tape, then run it backwards.",
+        why: "VARI-SPEED is the transport: 12:00 is STOP, clockwise plays forward, counter-clockwise reverses, with speed rising away from center and 1/1 in the green window.",
+      },
+      {
         id: "loc-mg-sos", kind: "locate", fine: true, zone: "sosk", tags: ["ambient"],
         q: "Precision: tap S.O.S. — the knob that decides what gets recorded.",
         why: "Top center. Full counterclockwise records only the live input; full clockwise plays back only the loop. Everything between is Sound-On-Sound layering — and unpatched live input turns it into a voltage-controlled crossfader or a VCA for the loop.",
+      },
+      {
+        id: "mgcx2", kind: "mc", zone: "io", tags: ["ambient", "jazz"],
+        q: "You're layering, and the new pass should blend live input against the existing loop by a knob. On this module…",
+        options: [
+          "S.O.S. — full CCW records live input only, full CW the loop only",
+          "Hold the right footswitch — it overdubs, but only the clean input prints",
+          "REPEATS past ∞ — new input piles onto the feedback until it washes",
+          "MODIFY at max in Delay mode — repeats become permanent like a looper",
+        ],
+        a: 0,
+        why: "S.O.S. decides what gets recorded during Time Lag Accumulation: live input at full counterclockwise, the loop alone at full clockwise, a blend between. Forgetting it after an overdub silently records the wrong mix. Hold-to-overdub is MOOD, REPEATS past infinity is the Mimeophon, MODIFY-as-feedback is MOOD's Delay mode.",
       },
       {
         id: "mg10", kind: "mc", zone: "io", hard: true, tags: ["ambient"],
@@ -5344,6 +5738,18 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "12:00 is a full stop (red window), and speed rises in either direction from there — forward clockwise, reverse counterclockwise. Green marks 1/1, baby blue an octave up, peach an octave down. Range is lopsided on purpose: about 12 semitones up but 26 down.",
+      },
+      {
+        id: "mgcx1", kind: "mc", zone: "varispeed", tags: ["ambient"],
+        q: "You want playback reversed and pitched an octave down while the recorder keeps writing straight. On this module…",
+        options: [
+          "Vari-Speed counterclockwise to the peach window — recording never follows it",
+          "Tape looper mode — speed and direction step in octaves, LENGTH shrinks the loop",
+          "Press FLIP — but in the two smallest Zones it flips every 70 samples",
+          "Light REVERSE — only the pre-delay buffer plays backwards, the room stays",
+        ],
+        a: 0,
+        why: "Vari-Speed stops at 12:00 and reverse rises counterclockwise: 9:30 is 1/1 reversed (green), peach marks an octave down. Playback only — the recorder always runs straight, so a reversed, pitched layer is baked into the overdub exactly as heard. Tape mode is MOOD's looper, FLIP is the Mimeophon, REVERSE the Erbe-Verb.",
       },
       {
         id: "mg2", kind: "mc", zone: "varispeed", hard: true, tags: ["ambient"],
@@ -5529,6 +5935,24 @@ const CORE_DEVICES = [
         ans: "Auto-Level first (hold REC, tap SHIFT while playing). Record the phrase — hold REC, press SPLICE for a fresh Splice. Chop it: tap SPLICE at musical moments to drop markers. Explore: Organize picks the chunk, Gene-Size shrinks the window into grains, Slide scrubs, Morph stacks and smears, Vari-Speed bends speed and direction. When the mangling sings, hold REC + press SPLICE again — the performance prints into a new Splice, because what you hear is what you get. Reset to the init settings for clean 1/1 playback of your new sound.",
         why: "It's the whole machine in one loop: tape moves (record, splice, overdub) feeding microsound moves (genes, slide, morph), then the output recaptured as source. The clarinet phrase you played this morning comes back as a texture you couldn't have written.",
       },
+      {
+        id: "mgr1s1", kind: "recall", zone: "buttons", tags: ["ambient", "jazz"],
+        q: "What is the Auto-Level gesture on the Morphagene?",
+        ans: "Hold REC and tap SHIFT while the source plays.",
+        why: "It is the built-in fix for a source too quiet for the modular world — do it before recording, because gain is baked into the Reel.",
+      },
+      {
+        id: "mgr1s2", kind: "recall", zone: "buttons", tags: ["ambient", "jazz"],
+        q: "How do you record a phrase into a fresh Splice, and how do you chop it afterwards?",
+        ans: "Hold REC and press SPLICE to record a new Splice; then tap SPLICE at musical moments to drop markers.",
+        why: "Pressing REC alone overdubs the current Splice instead, so the REC + SPLICE combo is what keeps a new phrase from landing on top of the old one.",
+      },
+      {
+        id: "mgr1s3", kind: "recall", zone: "buttons", tags: ["ambient", "jazz"],
+        q: "The mangled playback finally sings — how do you print it as a new sound, and what do you do afterwards?",
+        ans: "Hold REC and press SPLICE again — the performance records into a new Splice; then reset to init settings for clean 1/1 playback.",
+        why: "Recording captures what you hear, so the gene-shrunk, slid, morphed output becomes raw material for the next round — the loop that grows one phrase into an instrument.",
+      },
     ],
   },
   {
@@ -5537,6 +5961,16 @@ const CORE_DEVICES = [
     maker: "Make Noise + Alessandro Cortini",
     kind: "Audio alchemical experiment",
     items: [
+      {
+        id: "stl1", kind: "locate", zone: "external", tags: [],
+        q: "Tap where you'd bring the clarinet into the experiment as external substance.",
+        why: "The EXTERNAL section holds the substance input with Strength (unity to 20Vpp) and External Constant, plus CV 1 and CV 2 — the door for anything that isn't Strega's own tones.",
+      },
+      {
+        id: "stl2", kind: "locate", zone: "resultz", tags: [],
+        q: "Tap where you'd set the dry/wet balance and bring the output level up from silence.",
+        why: "BLEND · RESULT is the output stage — the Blend knob and the Result level with its outs. The manual's discipline: start the level full CCW, because the feedback paths can lunge.",
+      },
       {
         id: "loc-st-cv2", kind: "locate", fine: true, zone: "cv2", tags: ["idm"],
         q: "Precision: tap CV 2 — the experiment reporting on itself.",
@@ -5750,6 +6184,24 @@ const CORE_DEVICES = [
         ans: "Level full CCW first, then bring it up — always. Set the drone: Tonic for pitch, Tones for flavor, Activation Constant pouring it in. Open Time and Decay until the echoes dwell, pull Filter CCW from noon so each pass darkens, and let Absorb decide what survives. Feed the horn in through Strength with External Constant up. Play the gold plates — square gateway plus circle bridge — for hand-agitation. For the final act, patch output back to input and let the feedback bloom; ride Blend and Decay to pull it back from annihilation before it swallows everything.",
         why: "It's the dirt half of the Strega-into-Mimeophon chain: this box makes the finished, decaying, haunted sound, and the repeater downstream copies it like generations of tape. Cortini's instrument rewards exactly this — slow hands, high Decay, and the nerve to let it almost fall apart.",
       },
+      {
+        id: "str1s1", kind: "recall", zone: "resultz", tags: ["ambient", "idm"],
+        q: "What is the first move of every Strega session, and why?",
+        ans: "Level fully counter-clockwise, then bring it up — the feedback paths can lunge.",
+        why: "Same discipline before patching output back to input for the annihilation move; the one Level control governs both the modular and line outputs.",
+      },
+      {
+        id: "str1s2", kind: "recall", zone: "activation", tags: ["ambient", "idm"],
+        q: "Name the three controls that set the Strega drone and what each decides.",
+        ans: "Tonic sets pitch, Tones picks the flavor, and Activation Constant pours the tones into the experiment.",
+        why: "Activation only gates the internal tones — external audio ignores it and arrives through Strength and External Constant instead.",
+      },
+      {
+        id: "str1s3", kind: "recall", zone: "resultz", tags: ["ambient", "idm"],
+        q: "What is the annihilation move, and which two controls pull it back from the brink?",
+        ans: "Patch output back to input and let the feedback bloom; ride Blend and Decay to pull it back before it swallows everything.",
+        why: "Cortini's instrument rewards slow hands and the nerve to let it almost fall apart — the return path is what makes it a performance rather than a crash.",
+      },
     ],
   },
   {
@@ -5758,6 +6210,16 @@ const CORE_DEVICES = [
     maker: "Make Noise",
     kind: "3D Cartesian sequencer",
     items: [
+      {
+        id: "rnl1", kind: "locate", zone: "iorow", tags: [],
+        q: "Tap where you'd patch the two clocks in and take the three sequences out.",
+        why: "The INS · OUTS row carries the X and Y clock, mod and CV inputs, the Z inputs, and the X/Y/C CV and gate outputs — René's whole relationship with the rest of the rack.",
+      },
+      {
+        id: "rnl2", kind: "locate", zone: "knobs", tags: [],
+        q: "Tap where you'd dial in a pitch for each of the sixteen locations.",
+        why: "The CV GRID's 16 knobs hold a value per location for the current channel — but they play from memory: a turned knob only registers when the sequence reaches that location.",
+      },
       {
         id: "loc-rn-zcv", kind: "locate", fine: true, zone: "zcv", tags: ["idm"],
         q: "Precision: tap Z-CV — the input for the third dimension.",
@@ -6007,6 +6469,24 @@ const CORE_DEVICES = [
         ans: "Clock X and Y from related divisions of the rig's one clock. Tune the 16 knobs, shape the loop on ACCESS, give it rhythm on GATE, mark a few GLIDE steps, then QUANT: pick the scale notes, set an octave range. Check the Cartesian channel — it's already composing from your two clocks. Save: ◄+► into States, C for Global, press STORE and wait out the sparkle-red 8 seconds. Then variations: M-Paste the state across a bank, tweak each copy (a different key, a different Snake, a different ACCESS shape), enable them on Select State, and let Z-MOD step the bank — sequencing sequences, with Latch on top for hands.",
         why: "This is the rig-doctrine module: one clock, warped on purpose, becomes three interlocked melodies times 64 recallable worlds. It's also the answer to 'why not just use a linear sequencer' — nothing linear gives you the C channel or the Z axis.",
       },
+      {
+        id: "rnr1s1", kind: "recall", zone: "pads", tags: ["ambient", "idm"],
+        q: "After tuning the 16 knobs, which four pages shape a fresh René sequence, and what does each set?",
+        ans: "ACCESS shapes the loop, GATE gives it rhythm, GLIDE marks slides, and QUANT picks the scale notes and octave range.",
+        why: "The Cartesian channel is already composing from those choices plus your two clocks — check C before you decide you need a third sequence.",
+      },
+      {
+        id: "rnr1s2", kind: "recall", zone: "navrow", tags: ["ambient", "idm"],
+        q: "How do you save a René state so it survives a power cycle, and how long does it take?",
+        ans: "◄+► into the States pages, C for Global, press STORE and wait out the sparkle-red 8–10 seconds while sequencing halts.",
+        why: "Nothing else persists — power-cycle without STORE and the evening's states are gone, and everything since the last STORE is revertible from pad 16.",
+      },
+      {
+        id: "rnr1s3", kind: "recall", zone: "pads", tags: ["ambient", "idm"],
+        q: "How do you turn one good state into a bank of sequenced variations?",
+        ans: "M-Paste the state across a bank, tweak each copy (key, Snake, ACCESS shape), enable them on Select State, then let Z-MOD step the bank.",
+        why: "Sequencing sequences is the Z axis's job — with Latch on top for hands — and it is why nothing linear replaces René.",
+      },
     ],
   },
   {
@@ -6015,6 +6495,21 @@ const CORE_DEVICES = [
     maker: "Make Noise",
     kind: "Dual complex oscillator",
     items: [
+      {
+        id: "dpl1", kind: "locate", zone: "outs", tags: [],
+        q: "Tap where you'd take the composed voice out to the filter.",
+        why: "The OUTPUTS strip holds VCO A's triangle, saw and sine, the beat LED, VCO B's sine and square, and FINAL — the composed voice; everything before it is plumbing.",
+      },
+      {
+        id: "dpl2", kind: "locate", zone: "vcoa", tags: [],
+        q: "Tap where you'd tune the first oscillator by hand.",
+        why: "VCO A's Coarse and Fine tune knobs: Coarse spans 9.5 octaves (12 Hz–6 kHz), Fine 1.75 octaves — hand-tuning for the oscillator whose sine also feeds the Mod Bus.",
+      },
+      {
+        id: "dpl3", kind: "locate", zone: "foldz", tags: [],
+        q: "Tap where you'd add harmonics to the sine without a filter — and where a gate can snap the voice open.",
+        why: "FOLD is the Buchla-style wavefolder with its attenuator and the STRIKE input; its first ~30% acts as a VCA, and past the threshold it adds lower-order harmonics.",
+      },
       {
         id: "loc-dp-final", kind: "locate", fine: true, zone: "final", tags: [],
         q: "Precision: tap FINAL — the output where the DPO's actual voice lives.",
@@ -6129,6 +6624,18 @@ const CORE_DEVICES = [
         why: "Lock is the subtle one: A gently resets to match B near integer ratios, cleaning up FM tuning without adding harmonics — for when A is the modulator. Hard Sync is the loud one: B restarts A's cycle, and sweeping A's frequency above B rakes through harmonics. Amber turns A into the Mod Bus's favorite LFO.",
       },
       {
+        id: "dpcx1", kind: "mc", zone: "acv", tags: ["idm"],
+        q: "You want one oscillator to reset the other's cycle so pitch sweeps rake through harmonics. On this module…",
+        options: [
+          "Core button to pink — Hard Sync, so B restarts A's cycle each period",
+          "Another oscillator into SYNC — a medium reset that ripples instead of tears",
+          "Cross FM switch Up — the root modulates every other oscillator",
+          "Push a channel LFO past ~20Hz — it steps by semitones as a VCO",
+        ],
+        a: 0,
+        why: "Pink is Hard Sync: B restarts A every cycle, and sweeping A above B (B at 100Hz or more) rakes the harmonics. Blue Lock is the gentle cousin that only corrects tuning at integer ratios. The SYNC jack with 'medium sync' is the XPO, Cross FM Up is the Ensemble Oscillator, and audio-rate channel LFOs are the SWN.",
+      },
+      {
         id: "dp12", kind: "mc", zone: "acv", hard: true, tags: [],
         q: "Patch a cable into VCO A's Expo FM input and something else silently changes:",
         options: [
@@ -6211,10 +6718,40 @@ const CORE_DEVICES = [
         why: "Below ~30%, Fold is amplitude — which is why Strike (which slams Fold open) makes percussion, and why Fold CV can double as a crude VCA. Past the threshold, folding adds LOWER-order harmonics: the Buchla additive move, the opposite of filtering, yet it responds to envelopes and LFOs just like a filter sweep.",
       },
       {
+        id: "dpcx2", kind: "mc", zone: "foldz", tags: [], hard: true,
+        q: "You want an articulated note without a VCA in the path. On this module…",
+        options: [
+          "A gate into STRIKE — FOLD's first ~30% is a VCA, snapped open",
+          "An envelope into the Warp jack with the switch on Fold, tuned near-inaudible",
+          "Flip the 1V/oct|VCA switch and send envelopes to the channel jacks",
+          "Patch TRIG — the internal envelope strikes the low-pass gate",
+        ],
+        a: 0,
+        why: "Below the ~30% threshold FOLD is amplitude, not timbre, and STRIKE slams it open and shut — the percussion engine the manual's Bass Drum patch is built on. The envelope-into-Warp Pseudo-VCA is the Ensemble Oscillator, the VCA switch is the SWN's channel jacks, and TRIG striking an LPG is Plaits.",
+      },
+      {
         id: "dpr1", kind: "recall", zone: "foldz", tags: ["ambient", "idm"],
         q: "Free recall: the animated-voice ritual — one sequence in, a living timbre out.",
         ans: "Sequence into B's 1V/oct, monitor FINAL. Follow full clockwise so A keeps the ratio. Put A in LFO mode (amber) and set the Mod Bus Index to taste — A's sine now breathes through Shape, Angle, and Fold together, and because A tracks B, the wobble speed follows the melody's pitch. Mult the sequencer's gate to STRIKE for articulation. Keep the FM Bus low or closed; when you want teeth, raise the Index and let a touch of bidirectional FM roughen the note-changes — or back Follow off to 3:00 for the skronk. Shape near noon, Angle slow, Fold riding just past the 30% threshold: that's the sweet spot where everything animates at once.",
         why: "It's the manual's Animated Lead and Wobble Bass fused into one habit: the DPO plays itself through its own buses, and your one sequence controls pitch, tempo-of-timbre, and articulation simultaneously. This is the module the black case is built around — everything else in that row is seasoning for FINAL.",
+      },
+      {
+        id: "dpr1s1", kind: "recall", zone: "follow", tags: ["ambient", "idm"],
+        q: "In the animated-voice patch, where does FOLLOW sit and why?",
+        ans: "Full clockwise, so VCO A tracks B's 1V/oct — the ratio survives the melody and A's wobble speed follows pitch.",
+        why: "Back it off toward 3:00 and vactrol lag makes each note change briefly dissonant before sliding into ratio — the skronk, when you want it.",
+      },
+      {
+        id: "dpr1s2", kind: "recall", zone: "modbus", tags: ["ambient", "idm"],
+        q: "Which VCO A core mode animates Shape, Angle, and Fold together, and what sets the depth?",
+        ans: "LFO mode (amber LED): A's sine feeds the Mod Bus, and the Mod Bus Index sets how much it breathes through all three.",
+        why: "The Mod Bus is hardwired to A's sine with one Index over three normalled attenuators — dropping A to LFO rate turns that bus into the voice's breathing.",
+      },
+      {
+        id: "dpr1s3", kind: "recall", zone: "foldz", tags: ["ambient", "idm"],
+        q: "Name the sweet-spot settings for Shape, Angle, and Fold where everything animates at once.",
+        ans: "Shape near noon, Angle modulated slowly, Fold riding just past the ~30% threshold.",
+        why: "Below that threshold Fold is only a VCA; past it the folder adds harmonics, so parking it just over the line is where the Mod Bus wobble turns into timbre.",
       },
     ],
   },
@@ -6224,6 +6761,16 @@ const CORE_DEVICES = [
     maker: "Mutable Instruments",
     kind: "Segment generator",
     items: [
+      {
+        id: "sgl2", kind: "locate", zone: "sliders", tags: [],
+        q: "Tap where you'd set each stage's time or level.",
+        why: "The six TIME/LEVEL sliders hold the values — time for ramps and holds, level for steps — and the CV row beneath modulates whatever each slider currently means.",
+      },
+      {
+        id: "sgl1", kind: "locate", zone: "gaterow", tags: [],
+        q: "Tap where you'd patch a sequencer's gate to fire an envelope — it also draws the group borders.",
+        why: "The GATE row: every patched gate jack starts a new group, and unpatched segments to its right join it. Cables, not switches, decide what Stages is.",
+      },
       {
         id: "sg13", kind: "mc", zone: "pots", tags: [],
         q: "An independent HOLD segment leads two lives, decided by its GATE jack:",
@@ -6326,6 +6873,18 @@ const CORE_DEVICES = [
         why: "The alt type exists only for single-segment groups (grouped, it reverts to RAMP) — a firmware-verified extra beyond the printed manual. The color-blind palette is real too, but its gesture is different: hold segment 1's button during POWER-ON, after which types read as flicker/steady/dim-blink instead of green/yellow/red.",
       },
       {
+        id: "sgcx2", kind: "mc", zone: "typerow", tags: ["ambient"], hard: true,
+        q: "You want a sustain that undulates while the key is held, then plays out a clean release. On this module…",
+        options: [
+          "Loop the middle segments; they cycle while the gate is high and escape when it drops",
+          "Gate into the CYCLE jack; cycling switches on only while that gate is high",
+          "Red ramp mode (AR); it holds while the gate is high and releases from wherever it sits",
+          "Press and hold DISTURB; every output pauses until the button is released again",
+        ],
+        a: 0,
+        why: "Inside a gated group a loop cycles while the gate is HIGH and proceeds into the release when it drops — motion in the sustain, then a tail. Maths' CYCLE jack gates cycling with no release after it, Tides' AR sustain is static, DISTURB is the Wogglebug's pause. The trap: a loop ending on the last segment never escapes.",
+      },
+      {
         id: "sg4", kind: "mc", zone: "sliders", tags: [],
         q: "One segment, RAMP type, looping, with NO gate patched. What is it?",
         options: [
@@ -6415,6 +6974,18 @@ const CORE_DEVICES = [
         why: "The one hardware warning in the manual. A software cousin worth knowing from the firmware: pulling a GATE cable takes about two seconds to actually break up the groups — the pause before segments re-form isn't your patch misbehaving, it's the debounce.",
       },
       {
+        id: "sgcx1", kind: "mc", zone: "gaterow", tags: ["idm"],
+        q: "You need a sample-and-hold whose staircase glides between steps. On this module…",
+        options: [
+          "One red STEP segment with a gate patched — the pot sets the glide",
+          "Stepped CV into SIGNAL — a little Rise and Fall smooths the steps",
+          "Sequence into EGO, clock into External Clock — take SMOOTH CV OUT",
+          "STEPS at noon for steps — then counterclockwise to melt them",
+        ],
+        a: 0,
+        why: "A single STEP captures the value at each trigger and the pot slews every jump — S&H plus lag in one segment. Maths' SIGNAL only slews (nothing samples), the EGO-to-SMOOTH route with an external clock is the Wogglebug's own S&H-plus-slew patch, and Marbles' STEPS smooths its internal dice, not an outside voltage.",
+      },
+      {
         id: "loc-sg-o1", kind: "locate", fine: true, zone: "o1", tags: ["ambient"],
         q: "Precision: tap OUT 1 — where a group's envelope actually emerges.",
         why: "Bottom row, far left. Only the FIRST output of a group carries the composed envelope. The remaining outputs of that group aren't silent, though — each emits an 8V→0V ramp while its segment is active: free per-stage envelopes riding along.",
@@ -6432,10 +7003,40 @@ const CORE_DEVICES = [
         why: "The chain connector on the back normally links multiple Stages into one long module; loop it into itself — the snake eats its tail — and the firmware detects the paradox and switches personalities. Channel 1's pot fine-tunes around middle C; unpatched channels drone, gated ones become plucked partials. Verified straight from the firmware source.",
       },
       {
+        id: "sgcx3", kind: "mc", zone: "outrow", tags: ["ambient"],
+        q: "One envelope should also hand out a separate modulation ramp for each of its stages. On this module…",
+        options: [
+          "The group's extra outputs each emit an 8V→0V ramp while their stage is active",
+          "Output mode yellow spreads the same event across outputs 1–4, shifted in time",
+          "EOR fires at the top of the rise and EOC at the end of the fall",
+          "Stepped, Smooth and Woggle outs give three stages of the same chase",
+        ],
+        a: 0,
+        why: "Only a group's first output carries the envelope; every other output in that group emits an activity ramp for its own segment — free per-stage modulation. Time-shifted copies are Tides' yellow output mode, EOR/EOC are Maths' event gates, and the three CV outs are the Wogglebug's chase, not stages of one envelope.",
+      },
+      {
         id: "sgr1", kind: "recall", zone: "sliders", tags: ["ambient", "jazz"],
         q: "Free recall: build the breathing pad envelope, then dissolve it into a toolbox.",
         ans: "Gate into GATE 1 only: six segments, one group. Spell it — ramp up (curve on the pot), hold at the peak, ramp down to a shoulder, then loop two middle segments so the sustain undulates while the key is held; last ramp falls to zero for the release. Sliders sculpt the levels and times; the extra outputs give per-stage activity ramps to animate the filter and the space. Then dissolve: pull the gate, patch gates into several jacks, retype the segments — an LFO here, a sample-and-hold there, a step sequencer across three — and the envelope you built becomes six utilities without a single module swap.",
         why: "Stages is the rig's shape-shifter: the same six channels are one instrument or six depending on where the cables sit. Knowing the grammar — types, groups, loops, position rules — means never being one envelope short again.",
+      },
+      {
+        id: "sgr1s1", kind: "recall", zone: "gaterow", tags: ["ambient", "jazz"],
+        q: "To make all six Stages segments one envelope, which GATE jack gets the gate?",
+        ans: "GATE 1 only — one patched gate, so all six segments form a single group.",
+        why: "Every patched gate starts a new group and unpatched segments to its right join it, so one cable at jack 1 is the whole grouping decision.",
+      },
+      {
+        id: "sgr1s2", kind: "recall", zone: "typerow", tags: ["ambient", "jazz"],
+        q: "How do you make the pad's sustain undulate while the key is held?",
+        ans: "Loop two middle segments — inside a gated group the loop cycles while the gate is high and releases when it drops.",
+        why: "Hold a type button to loop one segment or press first+last together to loop a span; the loop is the breathing part of the breathing pad.",
+      },
+      {
+        id: "sgr1s3", kind: "recall", zone: "outrow", tags: ["ambient", "jazz"],
+        q: "In a six-segment group, what do outputs 2 through 6 carry?",
+        ans: "Per-stage activity ramps (8 V → 0 V) — only output 1 carries the envelope itself.",
+        why: "Those ramps are free modulation timed to each stage, which is how one envelope also animates the filter and the space without extra modules.",
       },
     ],
   },
@@ -6445,6 +7046,21 @@ const CORE_DEVICES = [
     maker: "Make Noise",
     kind: "Quad peak stereo filter",
     items: [
+      {
+        id: "qpl1", kind: "locate", zone: "ins", tags: [],
+        q: "Tap where you'd feed a mono oscillator into the filter.",
+        why: "INPUTS — L[MONO] and R, with R normalled to L so a mono source fills both stereo sides; the LEVEL VCA sits just after it, before the filter cores.",
+      },
+      {
+        id: "qpl2", kind: "locate", zone: "freqz", tags: [],
+        q: "Tap where you'd open and close all four filter peaks at once.",
+        why: "FREQ is the one shared cutoff for all four 12 dB cores; the Radiate controls spread each side's pair of peaks around it, and Q beside it is the one shared resonance.",
+      },
+      {
+        id: "qpl3", kind: "locate", zone: "outs", tags: [],
+        q: "Tap where you'd grab the lowpass version of the sound.",
+        why: "OUTPUTS — LP, BP, HP and Smile Pass as stereo pairs, all live at once; the L jack alone carries all four peaks mixed, patching R splits them into pairs.",
+      },
       {
         id: "qp6", kind: "mc", zone: "ins", tags: ["idm"],
         q: "Patch a bare trigger stream into the AUDIO input with Q above 11:00. QPAS becomes:",
@@ -6598,6 +7214,24 @@ const CORE_DEVICES = [
         ans: "Morphagene outputs into both QPAS inputs, its CV OUT into Q CV with the attenuverter clockwise — now the reel's own dynamics push the resonance, so every transient in the splice grows a ringing tail. FREQ below noon to pick where the tails bloom, monitor HP or LP to choose their color. Then animate: one slow LFO into Radiate-L CV, both attenuverters set opposite, so the four peaks pull apart across the stereo field as the splices play. When the material goes quiet, send the clock to the !!¡¡ inputs to keep the filter twitching in rhythm.",
         why: "Straight from the manual's Transient Resonator idea, tuned for this rig: the tape machine supplies both the audio and the modulation, and QPAS turns dynamics into resonance. It's the missing link between the Morphagene's chopped material and the Mimeophon's time — filter the splices, then repeat the rings.",
       },
+      {
+        id: "qpr1s1", kind: "recall", zone: "qz", tags: ["ambient", "jazz"],
+        q: "In the transient-resonator patch, what drives QPAS' resonance and how is it wired?",
+        ans: "Morphagene's CV OUT into Q CV with the attenuverter clockwise — the reel's dynamics push Q, so each transient grows a ringing tail.",
+        why: "The Morphagene's CV OUT is an envelope follower of its own output, so the tape machine supplies both the audio and the modulation.",
+      },
+      {
+        id: "qpr1s2", kind: "recall", zone: "radl", tags: ["ambient", "jazz"],
+        q: "How do you make QPAS' four peaks pull apart across the stereo field with a single LFO?",
+        ans: "One slow LFO into Radiate-L CV — Radiate-R is normalled to it — with the two attenuverters set opposite.",
+        why: "Inverting one side gives opposite motion, so the left and right peak pairs dance apart and back as the splices play.",
+      },
+      {
+        id: "qpr1s3", kind: "recall", zone: "radl", tags: ["ambient", "jazz"],
+        q: "When the Morphagene material goes quiet, what keeps QPAS moving in rhythm?",
+        ans: "Send the clock to the !!¡¡ inputs — the filter twitches in time even without audio.",
+        why: "The unnamed !!¡¡ jacks take clock, gate, or audio into most of the circuit at once, one per stereo side, so a clock alone can animate the filter.",
+      },
     ],
   },
   {
@@ -6606,6 +7240,21 @@ const CORE_DEVICES = [
     maker: "Make Noise + soundhack",
     kind: "Modeless voltage-controlled reverb",
     items: [
+      {
+        id: "evl1", kind: "locate", zone: "io", tags: [],
+        q: "Tap where you'd bring audio into the room, set the dry/wet blend, and take the stereo out.",
+        why: "IN · MIX · OUT holds the input level, the Mix knob with its CV, and the L/R outputs; Mix follows the combo-pot convention and becomes an attenuator once CV is patched.",
+      },
+      {
+        id: "evl2", kind: "locate", zone: "sizez", tags: [],
+        q: "Tap where you'd grow the space from a coffin to the heavens.",
+        why: "SIZE is the defining knob — 35 cu ft to 9.3 million on one sweep with no modes: coffin full CCW, room at noon, hall at 3:00, heavens full CW. Its attenuverter morphs between spaces under CV.",
+      },
+      {
+        id: "evl3", kind: "locate", zone: "decayz", tags: [],
+        q: "Tap where you'd set how long the tail lingers — or make it grow forever.",
+        why: "ABSORB · DECAY: Decay runs 0–120% reflection gain, so past 100% the tail grows and full CW is infinite; Absorb beside it sets diffusion and damping, scaled by Decay.",
+      },
       {
         id: "ev9", kind: "mc", zone: "io", tags: [],
         q: "Where's unity gain on the input LEVEL, and what's the trick hiding in the MIX control?",
@@ -6744,6 +7393,18 @@ const CORE_DEVICES = [
         why: "Clockwise 'thin' moves are stronger than counter-clockwise 'thick' ones — brightening the tail is a bigger gesture than darkening it, with unity at noon. Two more named recipes for the collection: Ambient (Size 4:00, Decay 2:00, Depth 2–3:00) and Shimmer (the same, but Depth fully clockwise into Ergodic sparkle).",
       },
       {
+        id: "evcx1", kind: "mc", zone: "tiltz", tags: ["idm"],
+        q: "You want the reverb's early reflections to land on tempo divisions from Tempi. On this module…",
+        options: [
+          "Clock into TEMPO — PRE-DELAY turns bipolar, divisions CW, multiples CCW",
+          "Clock via MIDI — the seven tap-synced effects follow, Cascade among them",
+          "TIME and MODIFY step in ratios of the loop length via SYNC",
+          "DIGIT mode — FREQ is delay time, DEPTH is delay feedback",
+        ],
+        a: 0,
+        why: "With a clock at TEMPO, Pre-Delay becomes a ratio knob from 1/12 to 12/1 with 1/1 at noon — first reflections synchronized to a machine, which the manual notes exists nowhere in nature. MIDI-synced Cascade is the Chroma Console, SYNC ratios are MOOD's hidden option, and DIGIT is Rooms' delay-flavored mode.",
+      },
+      {
         id: "ev3", kind: "mc", zone: "decayz", tags: ["ambient"],
         q: "DECAY reaches 120% reflection gain. What does past-100% mean, and what modulates this parameter best?",
         options: [
@@ -6768,6 +7429,18 @@ const CORE_DEVICES = [
         why: "Diffusion is how fast echo density builds — high suits percussion (a 'live' room), low keeps voices intelligible. Damping is the rugs-and-velvet parameter, eating high frequencies over time for a darker, deader space. The knob sweeps through the useful combinations, and its whole effect scales with how much Decay it has to act on.",
       },
       {
+        id: "evcx2", kind: "mc", zone: "decayz", tags: ["ambient"], hard: true,
+        q: "You want the tail to keep GROWING instead of fading, then have the room rein itself in automatically. On this module…",
+        options: [
+          "DECAY over unity, then CV OUT into Absorb CV or inverted into Decay CV",
+          "Hold the Wet footswitch to FREEZE, then MODIFY smudges it upward",
+          "FADE in the hidden layer — loops decay while you keep overdubbing",
+          "Hold the DIFFUSION button — that one module drops out of the chain",
+        ],
+        a: 0,
+        why: "DECAY reaches 120% reflection gain, so the tail swells instead of fading — and CV OUT, an envelope follower of the room's energy, patched to Absorb (or inverted into Decay) makes the reverb duck its own feedback. FREEZE-and-smudge is MOOD's reverb, FADE is MOOD's hidden looper option, hold-to-bypass is Chroma Console.",
+      },
+      {
         id: "loc-ev-cvout", kind: "locate", fine: true, zone: "cvoutj", tags: [],
         q: "Precision: tap CV OUT — the reverb reporting its own energy.",
         why: "Bottom-left corner with the amber LED. An envelope follower on the algorithm itself, 0–10V: louder wash, higher voltage. The manual's signature self-patch sends it back into Decay CV with the attenuverter inverted, so the reverb automatically reins itself in when feedback runs away.",
@@ -6783,6 +7456,24 @@ const CORE_DEVICES = [
         ans: "Start from the Hall recipe: Size 3:00, Pre-Delay 11:00, Decay around 1:00, Absorb 11:00, a little Depth. Ride Decay to the edge — the point just before the wash goes infinite. Pressure Points pressure into Decay CV, attenuverter full clockwise: pressing a touchplate now shoves the room past 100% into blooming feedback, and releasing lets it exhale back. Then install the safety net: CV OUT into Absorb CV — or into Decay CV inverted — so when the energy peaks, the reverb darkens and reins itself in automatically. Finish with Depth toward Ergodic for shimmer in the sustain, and Tilt to seat the wash under the horn.",
         why: "It's the manual's Decay Hell patch plus its own self-patching cure, using the rig's touchplates as the expression control. The reverb stops being an ending and becomes an instrument that pushes back — the Erbe-Verb argument in one patch.",
       },
+      {
+        id: "evr1s1", kind: "recall", zone: "decayz", tags: ["ambient", "jazz"],
+        q: "Which Erbe-Verb knob do you ride to the edge of infinite, and what happens once it passes 100%?",
+        ans: "DECAY — it reaches 120% reflection gain, so past unity the tail grows instead of fading.",
+        why: "Decay is feedback gain, not a time value: over-unity means every pass adds energy. That is why the ritual parks it just below the bloom point and lets CV shove it over.",
+      },
+      {
+        id: "evr1s2", kind: "recall", zone: "cvio", tags: ["ambient", "jazz"],
+        q: "Name the Erbe-Verb's built-in safety net for runaway Decay.",
+        ans: "CV OUT (the envelope follower) into ABSORB CV — or into DECAY CV with the attenuverter inverted — so peaks darken and duck the tail.",
+        why: "CV OUT reports the room's own energy as 0–10V; feeding it back makes the reverb rein itself in exactly when the wash peaks. The Absorb route darkens, the inverted Decay route shortens.",
+      },
+      {
+        id: "evr1s3", kind: "recall", zone: "sizez", tags: ["ambient", "jazz"],
+        q: "State the Hall recipe's starting positions for Size, Pre-Delay, Decay, and Absorb.",
+        ans: "Size 3:00, Pre-Delay 11:00, Decay around 1:00, Absorb 11:00 — plus a little Depth.",
+        why: "3:00 is the manual's hall landmark on the Size dial (room at noon, plate 1–2:00, ambient 4:00). The ritual starts here because the rest of the patch is about pushing Decay from this safe base.",
+      },
     ],
   },
   {
@@ -6791,6 +7482,16 @@ const CORE_DEVICES = [
     maker: "Make Noise",
     kind: "6-channel time-shifting clock",
     items: [
+      {
+        id: "tpl2", kind: "locate", zone: "outs", tags: [],
+        q: "Tap where you'd take a divided clock out to a sequencer.",
+        why: "CLOCK OUTS 1–6 are the six programmed channels, each a multiple or division of the Leading Tempo; Clock Edit sets each one as a 50% duty-cycle clock or a 10 ms trigger.",
+      },
+      {
+        id: "tpl1", kind: "locate", zone: "tempoz", tags: [],
+        q: "Tap where you'd patch the rig's master clock so all six channels follow it.",
+        why: "TEMPO is the Leading Tempo input — an external clock locks after two pulses, and every channel becomes a multiple, division, or phase-cousin of it.",
+      },
       {
         id: "tp8", kind: "mc", zone: "outs", tags: [],
         q: "Fresh from the factory, Bank A's 16 States include:",
@@ -6992,6 +7693,24 @@ const CORE_DEVICES = [
         ans: "Master clock into TEMPO; two pulses and it's the Leading Tempo. Deal the time out: Machine-program the drum channels with held-PGM taps (doubling with the opposite button for the deep divisions), Human-tap the melodic channels at 50% resolution so they carry your feel. Send one output to René's X-CLK and a different division to Y-CLK — the Cartesian channel now composes from Tempi's arithmetic. Another division gates Echophon's Freeze for synchronized stutters. Mod-enable two channels and let a slow gate Shift their values back and forth for orchestration changes; mute a channel, quietly reprogram it, unmute on the downbeat. Store the State, Copy, Mutate into the next slot — then put René in LEAD and Tempi in Follow so one touch changes both machines' worlds at once.",
         why: "This is the doctrine chapter made hardware: every rhythm in the case is one clock viewed through different arithmetic, and Tempi is where the arithmetic lives. The Select Bus handshake with René means the sequencer and the clock distributor change scenes as a single instrument.",
       },
+      {
+        id: "tpr1s1", kind: "recall", zone: "tempoz", tags: ["ambient", "idm"],
+        q: "How many pulses at the TEMPO input before Tempi adopts an external clock as the Leading Tempo?",
+        ans: "Two — after the second pulse the external clock is the Leading Tempo.",
+        why: "Tempi locks to an external clock almost instantly, which is what lets the rig's master clock become the source every division is computed from. The other tempo sources are stored tempo, Tempo Bus, Ch1 tap, or the State pot/CV.",
+      },
+      {
+        id: "tpr1s2", kind: "recall", zone: "chbtns", tags: ["ambient", "idm"],
+        q: "How do you reprogram a channel silently and drop the change on the downbeat?",
+        ans: "Mute the channel (red), program it while muted — muted channels still accept programming — then unmute on the beat.",
+        why: "Muted channels keep flashing their clock and take new Human or Machine programming, so a mute is a cue state, not just silence. It is Tempi's live-performance rewrite move.",
+      },
+      {
+        id: "tpr1s3", kind: "recall", zone: "pgm", tags: ["ambient", "idm"],
+        q: "Sequence for cloning a State into the next slot with small deviations?",
+        ans: "Hold PGM_A+PGM_B: Store the State, Copy it, then Paste with MUTATE into the next slot; repeat Mutate to compound the drift.",
+        why: "Mutate applies small random deviations to a pasted State, so a family of related rhythms grows from one seed. Nothing survives power-off until Store, so store before you mutate.",
+      },
     ],
   },
   {
@@ -7000,6 +7719,16 @@ const CORE_DEVICES = [
     maker: "Mutable Instruments",
     kind: "Tidal modulator",
     items: [
+      {
+        id: "tdl2", kind: "locate", zone: "bigknobs", tags: [],
+        q: "Tap where you'd set the speed and the basic waveform of the slope.",
+        why: "The two big knobs — FREQUENCY (±4 octaves around the RANGE center) and SHAPE — with the ramp-mode button between them choosing AD, looping, or AR.",
+      },
+      {
+        id: "tdl1", kind: "locate", zone: "botrow", tags: [],
+        q: "Tap where you'd patch a trigger to fire the envelope and take the four outputs.",
+        why: "TRIG · CLOCK · OUTS: TRIG says when, CLOCK says how long (FREQUENCY becomes a tempo ratio), and outputs 1–4 are re-wired by the OUT MODE button.",
+      },
       {
         id: "loc-td-range", kind: "locate", fine: true, zone: "rangeb", tags: [],
         q: "Precision: tap the RANGE button — three time-scales in one press.",
@@ -7028,6 +7757,18 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "The audio-range adaptations: a more timbrally distinct SHAPE palette, linear SLOPE response so slope sweeps read as smooth pulse-width modulation, and SHAPE/SMOOTHNESS ranges that narrow at high pitch to keep aliasing down. Frequency-output mode changes too — the four-output ratios snap to musical intervals for instant chords.",
+      },
+      {
+        id: "tdcx1", kind: "mc", zone: "topbtns", tags: ["ambient"],
+        q: "You want four pitches locked in just-intonation ratios from a single core. On this module…",
+        options: [
+          "Red range, looping, output mode red; SHIFT/LEVEL picks the ratios",
+          "Loop the rear chain cable on itself; slider 1 sets pitch, pots pick ratios",
+          "Cycle both channels at audio rate and take SUM for the stack",
+          "Smooth VCO, Woggle VCO and Ring-Mod, with Influence feeding all three",
+        ],
+        a: 0,
+        why: "Frequency output mode relates the four outputs by ratio: polyrhythms at LFO rates, just-intonation chords in the red range, SHIFT/LEVEL choosing the ratios, V/OCT transposing the stack. The chain-cable trick is Stages' Ouroboros, Maths' audio-rate cycling won't track 1V/oct, the Wogglebug's VCOs are random by design.",
       },
       {
         id: "td5", kind: "mc", zone: "topbtns", hard: true, tags: ["ambient"],
@@ -7160,6 +7901,18 @@ const CORE_DEVICES = [
         why: "Trigger inputs want fast edges; a lazy ramp slides under the detection threshold. Pin SLOPE toward one end and each staggered output snaps hard enough to advance a sequencer — four related clocks from one module. (And if the LED colors are hard to tell apart: holding the output-mode button during power-on switches to a flicker/steady/blink coding.)",
       },
       {
+        id: "tdcx2", kind: "mc", zone: "botrow", tags: ["idm"],
+        q: "Events should fire whenever you hit them, but each one's length must stay tempo-locked. On this module…",
+        options: [
+          "CLOCK sets how long the event lasts, TRIG says when it starts",
+          "Clock into TRIG with Rise set longer than the gap between pulses",
+          "Gate into GATE 1; the slider divides the tempo from 1/4× to 4×",
+          "External Clock sets the grid; BURST fires the gates on it",
+        ],
+        a: 0,
+        why: "Both jacks patched give clock-synced event lengths fired on demand — an envelope whose attack and decay are musical durations regardless of timing. The long-Rise trick is Maths' clock divider, GATE on a looping ramp is Stages' synced LFO, and BURST is the Wogglebug's random gates on its clock grid.",
+      },
+      {
         id: "td4", kind: "mc", zone: "botrow", hard: true, tags: ["idm"],
         q: "TRIG unpatched, CLOCK patched, looping mode. Then you also patch TRIG. What changes?",
         options: [
@@ -7172,10 +7925,40 @@ const CORE_DEVICES = [
         why: "The two jacks answer different questions: CLOCK says how long a cycle is, TRIG says when one starts. Together they give clocked-length events fired on demand — an envelope whose attack and decay are musical durations regardless of when you hit it.",
       },
       {
+        id: "tdcx3", kind: "mc", zone: "botrow", tags: ["idm"], hard: true,
+        q: "Tempi is sending a swung, shuffled clock and the LFO must still phase-lock to it. Which mechanic on this module handles that?",
+        options: [
+          "CLOCK in the low or mid range — it phase-locks even to shuffled rhythms",
+          "Clock into TRIG — resets land only while the function is falling",
+          "GATE on a looping ramp — the slider re-grids the tempo by ratio",
+          "JITTER on an external t CLOCK — it humanizes the incoming grid",
+        ],
+        a: 0,
+        why: "The manual is explicit that the low and mid ranges phase-lock even to shuffled rhythms, so a swung Tempi channel still lands. TRIG-as-reset is Maths, and it swallows pulses during the rise; GATE on a looping ramp is Stages' synced LFO; JITTER is Marbles, and it adds shuffle rather than following it.",
+      },
+      {
         id: "tdr1", kind: "recall", zone: "botrow", tags: ["ambient", "idm"],
         q: "Free recall: one Tides, four careers in a single patch session.",
         ans: "Start green-range AD: trigger from René's gate, SLOPE for pluck-versus-swell, and it's the filter envelope. Press the ramp button to yellow looping and it's an LFO — switch the output mode to time-shift (yellow LED) and four staggered copies of the same wave animate QPAS Radiate, Erbe-Verb Depth, and the Mimeophon's µRate in cascade. Clock it from Tempi so FREQUENCY becomes a division of the rig's one tempo. Then go red range, frequency mode, looping: a four-output chord machine in just intonation, V/OCT from René, SHIFT/LEVEL choosing voicings, SMOOTHNESS folding the tone from flute to buzz. Same six knobs the whole way — only the buttons changed careers.",
         why: "Tides is the rig's shape-shifter for voltage the way Stages is for structure: envelope, LFO bank, clock animal, chord machine — all one core with different projections. Knowing the buttons IS knowing the module.",
+      },
+      {
+        id: "tdr1s1", kind: "recall", zone: "topbtns", tags: ["ambient", "idm"],
+        q: "To get four staggered copies of the same wave from Tides, which output mode do you pick and what LED colour confirms it?",
+        ans: "The time/phase-shift output mode — OUT MODE LED yellow; the four outputs carry the same wave delayed in cascade.",
+        why: "OUT MODE re-wires the four jacks: off = different shapes, green = amplitude distribution, yellow = time-shifted copies, red = related frequencies. Yellow is the one that animates several destinations in a rolling cascade.",
+      },
+      {
+        id: "tdr1s2", kind: "recall", zone: "botrow", tags: ["ambient", "idm"],
+        q: "What happens to the FREQUENCY knob when Tempi is patched into CLOCK?",
+        ans: "FREQUENCY becomes a tempo ratio of the incoming clock — 1:1 at noon — instead of an absolute rate.",
+        why: "With CLOCK patched the low and mid ranges phase-lock, even to shuffled clocks, so an LFO or envelope length is a division of the rig's one tempo. TRIG still says when; CLOCK says how long.",
+      },
+      {
+        id: "tdr1s3", kind: "recall", zone: "midknobs", tags: ["ambient", "idm"],
+        q: "In frequency output mode (red LED), which knob chooses the chord's ratios or voicing?",
+        ans: "SHIFT/LEVEL — in ratio mode it selects the frequency relationships between the four outputs.",
+        why: "SHIFT/LEVEL changes job with the output mode: attenuverter, router, time-shift amount, or ratio picker. In the red audio range those ratios become just-intonation intervals, which is the chord machine.",
       },
     ],
   },
@@ -7185,6 +7968,21 @@ const CORE_DEVICES = [
     maker: "Make Noise + soundhack",
     kind: "Pitch-shifting echo",
     items: [
+      {
+        id: "ecl1", kind: "locate", zone: "io", tags: [],
+        q: "Tap where you'd bring audio in, set the dry/wet blend, and break out the feedback loop.",
+        why: "IN · MIX · OUT · FB LOOP: input level, the Mix combo pot with its CV, and the FB OUT / FB IN pair that lets you insert a processor into the regeneration path.",
+      },
+      {
+        id: "ecl2", kind: "locate", zone: "echoz", tags: [],
+        q: "Tap where you'd set how far apart the repeats land.",
+        why: "ECHO TIME spans 7 ms to 1.7 s with an exponential response; clocked at TEMPO it becomes divisions and multiples, and the Echo Clock jack emits the tempo as pulses.",
+      },
+      {
+        id: "ecl3", kind: "locate", zone: "fbz", tags: [],
+        q: "Tap where you'd choose between spiraling pitch-shifted repeats and honest echoes.",
+        why: "FEEDBACK is bipolar: noon is zero, CCW regenerates through the pitch shifter (Loop 1), CW regenerates straight (Loop 2) — with an attenuator and CV to crossfade the two.",
+      },
       {
         id: "loc-ec-fbout", kind: "locate", fine: true, zone: "fbout", tags: ["idm"],
         q: "Precision: tap FB OUT — the door out of the echo chamber.",
@@ -7326,6 +8124,24 @@ const CORE_DEVICES = [
         ans: "Master clock from Tempi into TEMPO; Echo Time below noon so the repeats run at a multiple of the groove. A Tempi division into the FREEZE gate — the chamber slams shut and reopens in rhythm, stuttering whatever just played. Depth decides the flavor: low for subtle pitch smears on each stutter, high with the Pitch knob set to an interval for frozen counter-melodies. When a stutter deserves to stay, hit the Freeze BUTTON (it outranks the gate), crank Depth, and play Pitch 2 from René — the captured bar becomes a melodic instrument at the groove's own tempo. Echo Clock out back to the rack keeps everything honest.",
         why: "It's the manual's Stutterphon patch upgraded with the rig's clock discipline: Tempi conducts, the Echophon answers in divisions, and the freeze chamber turns performance accidents into playable material. The missing link between the black case's time effects and its sequencers.",
       },
+      {
+        id: "ecr1s1", kind: "recall", zone: "echoz", tags: ["idm", "jazz"],
+        q: "What does the Echophon's Echo Clock OUT emit?",
+        ans: "4 ms pulses at the current echo tempo — the Echo Time as a clock for the rest of the rack.",
+        why: "It is how the delay reports its actual repeat rate back to the case, whether that rate came from the knob or from a clock at TEMPO. Patch it back to Tempi or René to keep everything honest.",
+      },
+      {
+        id: "ecr1s2", kind: "recall", zone: "freezez", tags: ["idm", "jazz"],
+        q: "Freeze button versus Freeze gate input — which one wins?",
+        ans: "The button outranks the gate: a chamber frozen by the button cannot be unfrozen by the gate.",
+        why: "The gate gives rhythmic stutters from a Tempi division; the button is the override for when a stutter deserves to stay. Remember the trap: while frozen, Echo Time edits the buffer destructively.",
+      },
+      {
+        id: "ecr1s3", kind: "recall", zone: "depthz", tags: ["idm", "jazz"],
+        q: "Recipe for playing a frozen bar as a melodic instrument?",
+        ans: "Freeze, turn DEPTH full clockwise, then sequence PITCH 2 from René — the captured bar re-pitches at unchanged tempo.",
+        why: "Depth is the index for all pitch control, so it must be up before Pitch 2 does anything; Pitch 2 is the unattenuated ±2V sequencer input. The tempo stays put because freeze holds the buffer length.",
+      },
     ],
   },
   {
@@ -7334,6 +8150,16 @@ const CORE_DEVICES = [
     maker: "Make Noise · Richter design",
     kind: "Random voltage generator",
     items: [
+      {
+        id: "wbl1", kind: "locate", zone: "cvz", tags: [],
+        q: "Tap where you'd take random voltage out to a filter cutoff.",
+        why: "The CV SECTION holds the Smooth and Woggle CV outputs plus INFLUENCE: Smooth is Stepped's lagged shadow, and Woggle quivers after both, arriving late forever.",
+      },
+      {
+        id: "wbl2", kind: "locate", zone: "clkio", tags: [],
+        q: "Tap where you'd patch an external clock to take over the bug's pace.",
+        why: "CLK INS: the External Clock input separates rate from smoothness, the Speed CV input jitters the clock, and DISTURB is the manual sample-and-hold panic button.",
+      },
       {
         id: "wb11", kind: "mc", zone: "audioz", tags: [],
         q: "The three audio outputs' actual waveforms:",
@@ -7412,7 +8238,7 @@ const CORE_DEVICES = [
         why: "That chase is the sound: Stepped jumps on each clock, Smooth is the lagged version, and Woggle quivers after both — always arriving late, never settling. Everything interacts with everything; the sections are a teaching convenience, not separate circuits.",
       },
       {
-        id: "wb5", kind: "mc", zone: "cvz", tags: ["ambient"],
+        id: "wb5", kind: "mc", zone: "cvz", tags: ["ambient", "jazz"],
         q: "The WOGGLE knob sets…",
         options: [
           "How quickly the Woggle CV catches the system — clockwise slows the chase, counterclockwise speeds it",
@@ -7499,6 +8325,24 @@ const CORE_DEVICES = [
         ans: "Tempi division into the External Clock, so the randomness lands on the grid while INT CLK stays free as a spare master. Stepped out to René's Y-CV with FUN.CV.ADD on — in-scale wrong notes, the quantizer keeping the Id honest. Smooth out, attenuated, to Erbe-Verb Decay: the room breathes on its own schedule. Woggle CV, heavily attenuated, to Morphagene Vari-Speed for true Wow & Flutter — the manual's own assignment. Burst to the Mimeophon's FLIP for backwards syllables that choose themselves. Ego gets the melody CV from René with Ego/Id near noon: the bug follows the song, wrongly, on purpose. And when it locks up mid-set — it will — one press of Disturb wakes it.",
         why: "Marbles rolls polite dice; the Wogglebug is the drunk uncle with perfect timing. Clock-synced at the input, free-running at the output, feeding every deep module a different flavor of wrong — that's the ID monster doing exactly the job Grant Richter designed it for.",
       },
+      {
+        id: "wbr1s1", kind: "recall", zone: "clkio", tags: ["ambient", "idm"],
+        q: "With Tempi patched into the External Clock, which Wogglebug clock output stays free as a spare master?",
+        ans: "INT CLK — it ignores the External Clock (and Disturb), so it keeps running at the Speed/Chaos rate.",
+        why: "The System Clock and its LED follow an external clock; INT CLK never does. Multing the wrong one is how a 'synced' patch quietly drifts — or, used deliberately, how you keep an independent clock.",
+      },
+      {
+        id: "wbr1s2", kind: "recall", zone: "egoz", tags: ["ambient", "idm"],
+        q: "With René's melody CV in the EGO input, what does Ego/Id near noon do?",
+        ans: "Balances your sequence against the internal random source — the Stepped output follows the melody, randomized by degrees.",
+        why: "Unpatched, Ego/Id sets the spread of random values; with a signal at Ego it becomes a crossfade between your material and the bug's. That is the manual's 'following' patch.",
+      },
+      {
+        id: "wbr1s3", kind: "recall", zone: "clkio", tags: ["ambient", "idm"],
+        q: "The Wogglebug locks up mid-set, CVs frozen and VCOs droning — what single press wakes it?",
+        ans: "Press DISTURB — the manual sample-and-hold button kicks the feedback system out of equilibrium.",
+        why: "Lock-up is documented behavior, not damage: the chaotic loop can settle. Nearly any control change also wakes it, but Disturb is the one-hand panic button that keeps the rest of the patch intact.",
+      },
     ],
   },
   {
@@ -7507,6 +8351,16 @@ const CORE_DEVICES = [
     maker: "Mutable Instruments",
     kind: "Meta-modulator",
     items: [
+      {
+        id: "wpl2", kind: "locate", zone: "algoz", tags: [],
+        q: "Tap where you'd choose how the two signals collide — crossfade, fold, ring mod, or vocoder.",
+        why: "ALGORITHM is the big ring of eight cross-modulation modes — crossfade, fold, two ring mods, XOR, comparators, vocoder; TIMBRE beside it sets the intensity within whichever mode is chosen.",
+      },
+      {
+        id: "wpl1", kind: "locate", zone: "iorow", tags: [],
+        q: "Tap where you'd plug in the two signals that collide — and take the result out.",
+        why: "AUDIO I/O: the carrier and modulator inputs, the main OUT, and AUX, which carries the raw internal oscillator or the plain sum when the oscillator is off.",
+      },
       {
         id: "wp1", kind: "mc", zone: "algoz", tags: [],
         q: "The big glowing ALGORITHM knob travels through eight modes. A correct partial list, in spirit:",
@@ -7655,6 +8509,24 @@ const CORE_DEVICES = [
         ans: "Start honest: DPO FINAL into carrier, Plaits AUX into modulator, crossfade algorithm — a CV-controlled blend of the rig's two complex voices, Timbre as the fader. Then escalate: sweep Algorithm to the wavefolder and let their sum fold; øchd's slowest LFO on the Timbre CV keeps the folds breathing. End in the vocoder: switch INT.OSC on for a sawtooth carrier (Level 1 is now its pitch — patch René), clarinet into the modulator, and the sequencer sings with the horn's own consonants. AUX carries the untreated sum the whole time for parallel mixing on X-Pan.",
         why: "One module, three marriages between signals that never met before — and every stage of it CV-addressable. Warps is what 'meta-modulator' means: the patch decides what synthesis technique exists today.",
       },
+      {
+        id: "wpr1s1", kind: "recall", zone: "algoz", tags: ["ambient", "idm"],
+        q: "Which Warps algorithm gives a CV-controlled blend of two voices, and which knob is the fader?",
+        ans: "Crossfade (constant-power) — TIMBRE is the fader position, so Timbre CV sweeps between carrier and modulator.",
+        why: "It is the 'honest' first step of the ritual: no synthesis, just a voltage-controlled mix of DPO and Plaits. Timbre is always the intensity dial within whichever algorithm is selected.",
+      },
+      {
+        id: "wpr1s2", kind: "recall", zone: "timz", tags: ["ambient", "idm"],
+        q: "Which algorithm folds the sum of carrier and modulator, and what controls the fold depth?",
+        ans: "The wavefolder algorithm folds the summed inputs; TIMBRE sets fold depth, so a slow LFO at Timbre CV breathes the folds.",
+        why: "Folding the sum means the two voices interact harmonically rather than just mixing. øchd's slowest LFO on Timbre CV keeps the folds moving without the patch ever going static.",
+      },
+      {
+        id: "wpr1s3", kind: "recall", zone: "iorow", tags: ["ambient", "idm"],
+        q: "Which Warps jack carries the untreated signal for parallel mixing while the algorithm runs?",
+        ans: "AUX OUT — the plain carrier+modulator sum with INT.OSC off (or the raw internal-oscillator wave when it's on).",
+        why: "AUX is the ingredient, not the dish: mix it against the main OUT on X-Pan to keep some of the original voices under the processed collision.",
+      },
     ],
   },
   {
@@ -7663,6 +8535,21 @@ const CORE_DEVICES = [
     maker: "Make Noise",
     kind: "Stereo prismatic oscillator",
     items: [
+      {
+        id: "xpl3", kind: "locate", zone: "monoouts", tags: [],
+        q: "Tap where you'd grab a plain saw for a subtractive patch.",
+        why: "MONO OUTS: sine, triangle, saw, spike and SUB — five taps of the one core that ignore Modulate and Center entirely, so they hold still while the stereo pairs breathe.",
+      },
+      {
+        id: "xpl1", kind: "locate", zone: "pitchz", tags: [],
+        q: "Tap where you'd tune the oscillator by hand.",
+        why: "PITCH — the Coarse and Fine tune knobs, the fine spanning 1.75 octaves. The two summed V/Oct inputs and the expo FM with its attenuverter live in the PITCH CV block below.",
+      },
+      {
+        id: "xpl2", kind: "locate", zone: "stereoz", tags: [],
+        q: "Tap where you'd take a stereo pulse wave that breathes differently on each side.",
+        why: "STEREO PAIRS: the PWM, Vari-Timbre, and wavefold engines each output an L/R pair whose sides are animated separately by Modulate-L and Modulate-R.",
+      },
       {
         id: "loc-xp-sub", kind: "locate", fine: true, zone: "subo", tags: [],
         q: "Precision: tap the SUB output — the fifth mono wave, and secretly an FM source.",
@@ -7681,7 +8568,7 @@ const CORE_DEVICES = [
         why: "When the XPO is both the voice and the modulation source, every audio-rate modulation tracks the melody perfectly — nothing to tune, ever. The Spike wave is the designated tool: thin and buzzy, it excels at 'ringing' destinations like resonant filters, adding sheen that follows the notes.",
       },
       {
-        id: "xp8", kind: "mc", zone: "monoouts", tags: ["ambient"],
+        id: "xp8", kind: "mc", zone: "monoouts", tags: ["ambient", "jazz"],
         q: "The five mono outputs make a good ANCHOR under the stereo pairs because…",
         options: [
           "Modulate and Center never touch them — they hold still while the pairs move",
@@ -7770,19 +8657,31 @@ const CORE_DEVICES = [
         why: "The mono normalling is deliberately weird: L minus R means modulating either side sculpts cancellations, and the manual names the prize — the Bat waveform, born of Vari-Timbre phase cancellation. Mono out of a stereo oscillator isn't a compromise here; it's a fourth timbre engine.",
       },
       {
-        id: "xp2", kind: "mc", zone: "modl", tags: ["ambient"],
+        id: "xp2", kind: "mc", zone: "modl", tags: ["ambient", "jazz"],
         q: "One LFO into the Modulate-L CV, nothing in Modulate-R CV. Sound familiar?",
         options: [
-          "Yes — R's CV is normalled to L's, so both sides animate from one source; it's the same stereo trick as QPAS Radiate",
+          "Yes — R's CV is normalled to L's, so both sides animate from one source — the QPAS Radiate trick",
           "No — the sides are strictly independent, and the right outputs stay static until patched",
           "The left side gets the LFO and the right gets an inverted copy automatically, always",
-          "The LFO is ignored until both Modulate CV inputs carry the same signal"
+          "The LFO is ignored until both Modulate CV inputs carry the same signal at the same level"
         ],
         a: 0,
         why: "The Make Noise stereo grammar repeats across the case: one modulator in, both sides breathing, attenuverters deciding whether they breathe together or apart. Invert one side and the stereo field pulls open and closed — timbre as space.",
       },
       {
-        id: "xp5", kind: "mc", zone: "bottomctr", tags: [],
+        id: "xpcx1", kind: "mc", zone: "modl", tags: ["ambient"],
+        q: "One LFO should animate both stereo sides, breathing against each other. On this module…",
+        options: [
+          "LFO into Modulate-L CV — R is normalled to L, invert one attenuverter",
+          "Push-turn DEPTH for Dispersion — six channels scatter across the cube",
+          "Slow LFO into µRate with SKEW on — the right channel inverts it",
+          "Spread wide with DETUNE — odds bend up, evens bend down",
+        ],
+        a: 0,
+        why: "Modulate-R's CV input is normalled to Modulate-L's, so one modulator drives both sides and the two attenuverters set depth AND polarity — invert one for counter-breathing stereo, the same grammar as QPAS Radiate. Dispersion is the SWN, inverted µRate with Skew is the Mimeophon's chorus, DETUNE is the EnOsc.",
+      },
+      {
+        id: "xp5", kind: "mc", zone: "bottomctr", tags: ["jazz"],
         q: "Why TWO V/Oct inputs?",
         options: [
           "They're summed with the Pitch knob — melody in one, transposition sequence in the other, the hardware version of René's CV.ADD idea",
@@ -7811,6 +8710,24 @@ const CORE_DEVICES = [
         ans: "René into V/Oct 1, a slow transposition into V/Oct 2. Sub out to the mixer for the floor — and leave the FM input unpatched so FM Depth stays a sub-harmonic timbre knob; ride it like a filter. Vari-Timbre pair into QPAS L/R with Center around noon; øchd on Modulate-L CV (the normalling carries R), attenuverters set opposite so the sides breathe against each other. Wavefold pair straight to the Mimeophon for repeats that shimmer differently per side. Spike out, multed, into the Wogglebug's Ego for randomness that follows the melody's brightness. One oscillator, five simultaneous personalities, all in tune.",
         why: "The XPO is the rig's answer to 'why stereo oscillators matter': not width for its own sake, but three timbre engines whose left and right halves can disagree musically. It feeds the stereo tier — QPAS, Mimeophon, Erbe-Verb, X-Pan — from the source instead of faking width at the end.",
       },
+      {
+        id: "xpr1s1", kind: "recall", zone: "fmz", tags: ["ambient", "idm"],
+        q: "With nothing patched into FM IN, what does the XPO's FM Depth knob control?",
+        ans: "Sub-harmonic timbre: the SUB output is normalled into FM IN, so FM Depth adds growl like a filter knob.",
+        why: "Sub-harmonic FM for free is the manual's own framing — leave the jack empty and ride Depth as a tone control. Patch anything into FM IN and you take over the modulator.",
+      },
+      {
+        id: "xpr1s2", kind: "recall", zone: "modr", tags: ["ambient", "idm"],
+        q: "One LFO into Modulate-L CV, nothing in Modulate-R CV — how do you make the two sides breathe against each other?",
+        ans: "R's CV is normalled to L's, so set the two attenuverters to opposite polarities and the sides move in counter-motion.",
+        why: "The attenuverters set both depth and polarity per side. Same grammar as QPAS Radiate: one LFO, two directions, a stereo image that widens and narrows instead of just wobbling.",
+      },
+      {
+        id: "xpr1s3", kind: "recall", zone: "monoouts", tags: ["ambient", "idm"],
+        q: "Which mono output does the prism patch mult into the Wogglebug's Ego so randomness follows the melody's brightness?",
+        ans: "SPIKE — the thin, buzzy mono waveform, always in tune with the voice.",
+        why: "Any unused XPO waveform is a modulation source that tracks pitch perfectly when the XPO is also the voice. Spike is the brightest, so its edge encodes the melody for the bug to follow.",
+      },
     ],
   },
   {
@@ -7819,6 +8736,16 @@ const CORE_DEVICES = [
     maker: "4ms · Matthias Puech",
     kind: "Polyphonic scale oscillator",
     items: [
+      {
+        id: "enl1", kind: "locate", zone: "jackfield", tags: [],
+        q: "Tap where you'd patch a sequencer's pitch CV to play the ensemble in tune.",
+        why: "The CV / GATE JACKS field: the Root 1V/oct input (−2 V to +6 V), the Learn and Freeze gates, and CVs for the knobs above — Root moves before quantization, so it never lands wrong.",
+      },
+      {
+        id: "enl2", kind: "locate", zone: "outsz", tags: [],
+        q: "Tap where you'd take the whole ensemble out as a mono sum.",
+        why: "OUTPUTS — Out A and Out B: with nothing patched into Out B, Out A alone carries the mono sum of all sixteen oscillators; patch both for the stereo mode chosen under Shift.",
+      },
       {
         id: "loc-en-learn", kind: "locate", fine: true, zone: "learnb", tags: [],
         q: "Precision: tap LEARN — the button that lets you invent scales.",
@@ -7895,6 +8822,18 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "Interval storage is why one saved scale works in any key. The fine print around it: set the root by entering Learn with hold-Learn+Add-Note; flip the Scale switch to 12TET mid-entry to quantize individual notes inside an otherwise free scale; and a scale only SAVES if it has at least two notes 10+ cents apart — no green flash means nothing was written.",
+      },
+      {
+        id: "encx1", kind: "mc", zone: "knobrow1", tags: ["ambient"], hard: true,
+        q: "You want to sweep pitch across a scale with wrong notes structurally impossible. On this module…",
+        options: [
+          "Turn ROOT or SPREAD — they act before the quantizer, crossfading between notes",
+          "STEPS clockwise past noon — a quantizer that strips notes toward the root",
+          "Pick a scale by push-turning Octave; Note mode fires on each degree change",
+          "Narrow FREQUENCY to 14 semitones so the coarse knob plays in tune by hand",
+        ],
+        a: 0,
+        why: "Root and Spread slide the 16 oscillators around the scale grid BEFORE quantization, so an in-between position plays both neighbours, volume-weighted — never a wrong note; only Pitch and Detune, after the quantizer, can be. STEPS is Marbles' quantizer, the Octave-knob scale is the SWN's, narrowed FREQUENCY is Plaits.",
       },
       {
         id: "en5", kind: "mc", zone: "knobrow2", tags: ["jazz"],
@@ -8015,6 +8954,24 @@ const CORE_DEVICES = [
         ans: "Learn mode, keyboard method: René's CV into Pitch, its gate into Learn, and step the exact chord voicing in note by note — tap Learn, it flashes green, saved. Unfreeze the flashing knobs (turn Root and Pitch back till Freeze flashes green) so nothing jumps. Now Balance up to hear all sixteen, Spread finding the voicing's width, a slow øchd LFO on Spread CV melting between inversions — crossfades, never wrong notes. Twist on Pulsar and Warp on Fold, gently, for breath. Freeze the bottom half from a Tempi division: the pedal tones hold while the top keeps moving. Out A and B into X-Pan, then the Erbe-Verb — the choir gets a room.",
         why: "The EnOsc is the rig's honest chord machine: Tides fakes one with ratios, the Subharmonicon divides its way to one, but this one holds YOUR voicing as a first-class object and makes wrongness structurally impossible upstream of Detune.",
       },
+      {
+        id: "enr1s1", kind: "recall", zone: "jackfield", tags: ["ambient", "jazz"],
+        q: "Learn mode by keyboard: which jacks take René's CV and gate, and how do you save?",
+        ans: "CV into PITCH (1V/oct), gate into LEARN — each gate adds the current note; tap Learn to save (green flash).",
+        why: "Learn turns the button red; notes are added by knob (Learn+Add Note) or by keyboard as here. No green flash on exit means nothing was written — a scale needs two notes at least 10 cents apart.",
+      },
+      {
+        id: "enr1s2", kind: "recall", zone: "knobrow1", tags: ["ambient", "jazz"],
+        q: "After leaving Learn mode the sound is stuck — what unfreezes the knobs?",
+        ans: "Turn ROOT and PITCH back through their stored positions until the Freeze button flashes green.",
+        why: "Exiting Learn freezes knob values so the chord doesn't jump; each value un-freezes only when its knob passes the stored position. It's protection, not a bug.",
+      },
+      {
+        id: "enr1s3", kind: "recall", zone: "jackfield", tags: ["ambient", "jazz"],
+        q: "What does a slow LFO on SPREAD CV do to a learned chord?",
+        ans: "Crossfades the oscillators between voicings — never wrong notes, because Spread acts before the quantizer.",
+        why: "Root and Spread move oscillators across the scale grid pre-quantization; an oscillator between two notes plays both, weighted by proximity. Wrongness is only possible after the quantizer, via Detune.",
+      },
     ],
   },
   {
@@ -8023,6 +8980,21 @@ const CORE_DEVICES = [
     maker: "4ms",
     kind: "Six-channel wavetable synth",
     items: [
+      {
+        id: "swl1", kind: "locate", zone: "chjacks", tags: [],
+        q: "Tap where you'd patch six pitch CVs to play the six channels.",
+        why: "CHANNEL JACKS: one per channel, reading 1V/oct — or level, once the 1V/oct|VCA switch is flipped and the sliders become attenuators for the incoming CV.",
+      },
+      {
+        id: "swl2", kind: "locate", zone: "navz", tags: [],
+        q: "Tap where you'd steer through the 27-waveform cube to change the timbre.",
+        why: "SPHERE NAV: Browse at the center of the light ring plus Depth, Latitude and Longitude — every nav knob affects all channels unless a channel button is held.",
+      },
+      {
+        id: "swl3", kind: "locate", zone: "outsz2", tags: [],
+        q: "Tap where you'd take the stereo mix of all six channels out.",
+        why: "AUDIO OUT — the stereo pair carrying the six channels summed after the level sliders; the LFO outs are a separate row of six jacks and are control signals, not the audio mix.",
+      },
       {
         id: "sw13", kind: "mc", zone: "chbtns", hard: true, tags: [],
         q: "The ONLY way to run some channels as VCAs while others track 1V/oct:",
@@ -8058,6 +9030,18 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "No boost past unity, and the slider scales whatever CV arrives — so six external envelopes into six channel jacks is the manual's 'dynamic melodies' patch, each voice articulated from outside. Since firmware 2.2 the sliders hide panning too: hold a Channel button and move its slider (defaults: A/C/E right, B/D/F left; the slider light flickers while position and level disagree).",
+      },
+      {
+        id: "swcx1", kind: "mc", zone: "chjacks", tags: ["idm"],
+        q: "René should play this as a six-voice synth, one gate per voice. On this module…",
+        options: [
+          "CV/Gate mode, red — gates arrive on repurposed nav jacks once a 1V/oct is patched",
+          "TRIG on each voice — the internal envelope fires and strikes the low-pass gate",
+          "Gate into the Learn jack while CV enters Pitch — notes are stored, not played",
+          "Gate into STRIKE with the sequence at B's 1V/oct — FOLD snaps open and shut",
+        ],
+        a: 0,
+        why: "In CV/Gate (red) or CV/Gate/Sustain (yellow) mode each channel's gate lands on a borrowed CV jack — Channel B on Dispersion CV, for instance — active only while that channel's 1V/oct jack has a cable. TRIG-and-LPG is Plaits, gate-into-Learn is the Ensemble Oscillator's scale entry, STRIKE is the DPO.",
       },
       {
         id: "sw4", kind: "mc", zone: "chjacks", hard: true, tags: [],
@@ -8243,6 +9227,24 @@ const CORE_DEVICES = [
         ans: "Sliders up, Browse into a Sphere you like — push-turn to audition others. Transpose for the key, then press-and-turn: Spread fans the six channels into a chord. Dispersion (push-turn Depth) scatters their timbres apart across the cube; its CV jack gets øchd's slowest breath. LFO→VCA on, so the six channels swell independently — Gain shapes how deep. Then the turn: flip to Note mode, patch three slow LFOs into three channels' 1V/oct jacks, and those channels start composing — enveloped notes firing only when the drifting voltage crosses scale degrees — while the other three hold the chord. Tempi into Clk In keeps the LFOs honest. Out the stereo pair into the Erbe-Verb, Size at 4:00.",
         why: "The SWN is the rig's weather: six related-but-independent voices whose timbre, level, and melody all drift on separate schedules. It's the module that makes 'self-playing ambient' a patch you can actually leave running.",
       },
+      {
+        id: "swr1s1", kind: "recall", zone: "rightcol", tags: ["ambient", "jazz"],
+        q: "Which gesture fans the SWN's six channels into a chord?",
+        ans: "Press-and-turn the TRANSPOSE knob — push-turn is Spread.",
+        why: "A plain turn transposes all six; the push-turn reaches the chord vocabulary. Fine + push-turn detunes instead, so the same knob holds three jobs.",
+      },
+      {
+        id: "swr1s2", kind: "recall", zone: "leftcol", tags: ["ambient", "jazz"],
+        q: "What does switching LFO→VCA on do to the six channels?",
+        ans: "The six LFOs become per-channel envelopes, so the channels swell in and out independently on their own schedules.",
+        why: "Without it the LFOs only leave through their output jacks; with it they shape each channel's level. That is the drone's breathing — six voices that never swell together.",
+      },
+      {
+        id: "swr1s3", kind: "recall", zone: "navz", tags: ["ambient", "jazz"],
+        q: "How do you audition a different Sphere?",
+        ans: "Push-turn the BROWSE knob — push-turn selects Spheres, a plain turn browses within the current one.",
+        why: "Browse sits at the centre of the light ring and, like the other nav knobs, hides a second function under push-turn. Twelve built-in Spheres plus up to 108 user ones are reachable this way.",
+      },
     ],
   },
   {
@@ -8252,12 +9254,27 @@ const CORE_DEVICES = [
     kind: "Stereo reverberator",
     items: [
       {
-        id: "loc-rm-inr", kind: "locate", fine: true, zone: "inr", tags: [],
+        id: "rml1", kind: "locate", zone: "ioz", tags: [],
+        q: "Tap where you'd plug a mono source in and take stereo out.",
+        why: "The I/O row: OUT L/R and IN L/R, with IN R marked mono — feed only IN R and the dry splits to both outputs while the wet field cascades into stereo.",
+      },
+      {
+        id: "rml2", kind: "locate", zone: "timez", tags: [],
+        q: "Tap where you'd set how long the reverb rings.",
+        why: "TIME is the big knob and the only one whose job never changes — reverb time in all six modes — with the F↔T switch choosing what an expression pedal drives in ALT.",
+      },
+      {
+        id: "rml3", kind: "locate", zone: "fxz", tags: [],
+        q: "Tap where you'd bring up the wet reverb level.",
+        why: "FX is the wet level, running from silence to 20x (~+26 dB) independently of DRY — a parallel mixer with enough gain to drive whatever follows.",
+      },
+      {
+        id: "loc-rm-inr", kind: "locate", fine: true, zone: "inr", tags: ["jazz"],
         q: "Precision: tap the input jack labeled for mono use.",
         why: "IN R, top right of the jack row, marked 'mono.' Plug in only here and the dry signal splits to both outputs; add IN L and the clean left/right signals stay separated on their own sides instead. Either way, the effected signal always cascades into an expanded stereo image — the wet field is never mono.",
       },
       {
-        id: "rm5", kind: "mc", zone: "ioz", tags: [],
+        id: "rm5", kind: "mc", zone: "ioz", tags: ["jazz"],
         q: "Mono source, one cable into IN R only. What does Rooms do with it?",
         options: [
           "Splits the dry signal to both outputs and cascades the reverb into full stereo",
@@ -8269,7 +9286,7 @@ const CORE_DEVICES = [
         why: "That is why IN R carries the 'mono' label. Use IN L as well and the clean signals keep their own sides — but the effected signal always cascades for the expanded image, so even a mono guitar gets a wide room behind it.",
       },
       {
-        id: "rm1", kind: "mc", zone: "freqz", tags: [],
+        id: "rm1", kind: "mc", zone: "freqz", tags: ["jazz"],
         q: "FREQ and DEPTH carry deliberately generic names because…",
         options: [
           "They are mode-dependent — each of the six modes assigns them its own parameter pair",
@@ -8281,7 +9298,19 @@ const CORE_DEVICES = [
         why: "The panel table spells it out: ROOM gives them Decay Tone and Pre-Delay Time; DIGIT, Delay Time and Delay Feedback; PEAK, Filter Frequency and Resonance; GATE, Reverb Tone and Gate Time; WAVE, Modulation Speed and Depth; GONG, Modulator Frequency and Bit Depth/Ring Mod. Only TIME keeps one meaning everywhere.",
       },
       {
-        id: "loc-rm-time", kind: "locate", fine: true, zone: "timek", tags: ["ambient"],
+        id: "rmcx2", kind: "mc", zone: "freqz", tags: ["ambient"],
+        q: "On this pedal, which control keeps one meaning in every mode — and what do the mode-dependent ones do in ROOM?",
+        options: [
+          "TIME stays reverb time; FREQ is decay tone and DEPTH is pre-delay",
+          "TIME stays decay plus size; MODIFY sweeps multi-tap delay into smear",
+          "SIZE stays the room; DEPTH is bipolar with minimum at noon",
+          "TIME stays Diffusion's; DRIFT smears pitch through the reverb stages",
+        ],
+        a: 0,
+        why: "Rooms' contract: TIME alone keeps its job across all six modes, while FREQ and DEPTH are re-hired — decay tone and pre-delay in ROOM, delay time and feedback in DIGIT, filter and resonance in PEAK. TIME-plus-Smear is MOOD's reverb, SIZE with bipolar DEPTH is the Erbe-Verb, DRIFT is the Chroma Console's Space.",
+      },
+      {
+        id: "loc-rm-time", kind: "locate", fine: true, zone: "timek", tags: ["ambient", "jazz"],
         q: "Precision: tap TIME — the only knob on Rooms whose job never changes.",
         why: "The oversized knob, top right. It sets reverb time in all six modes, while FREQ and DEPTH get reassigned by every mode change. The F↔T legend printed beside it belongs to the side switch: it picks which of the two — Freq or Time — an expression pedal drives while the ALT layer is engaged.",
       },
@@ -8310,7 +9339,7 @@ const CORE_DEVICES = [
         why: "PEAK is the resonant-filter room — the reverb heard through a sweepable, ringing filter. It sits between DIGIT (a delay-flavored verb) and GATE (tone plus gate time), and one click further lands on WAVE, where the same two knobs turn into modulation speed and depth.",
       },
       {
-        id: "rm4", kind: "mc", zone: "altkz", tags: [],
+        id: "rm4", kind: "mc", zone: "altkz", tags: ["jazz"],
         q: "The three mini knobs labeled F, D, and T exist because…",
         options: [
           "ALT is a full second scene — they hold its separate Freq, Depth, and Time values",
@@ -8320,6 +9349,18 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "ALT 'switches between two sets of controls' — stomp it and the mini knobs replace the big ones, which makes it a two-scene pedal: verse room on the big knobs, chorus wash on the small ones. Expression rides only in ALT, steering Freq or Time per the side switch, with its floor set by the corresponding knob.",
+      },
+      {
+        id: "rmcx1", kind: "mc", zone: "altkz", tags: ["jazz"],
+        q: "You want a second, fully different reverb scene one stomp away. On this pedal…",
+        options: [
+          "ALT — the F·D·T mini knobs replace the big knobs",
+          "PRESETS toggle left or right — each slot recalls dips too",
+          "Long-press BYPASS to browse the four banks of twenty",
+          "Size CV with its attenuverter — morph between spaces",
+        ],
+        a: 0,
+        why: "ALT swaps in a whole second set of Freq, Depth and Time from the mini knobs — verse room on the big knobs, chorus wash on the small ones — and expression only works in that ALT layer. The preset toggle is MOOD's two slots, bank browsing is the Chroma Console, and Size CV morphing is the Erbe-Verb.",
       },
       {
         id: "rm3", kind: "mc", zone: "modelist", hard: true, tags: ["idm"],
@@ -8334,7 +9375,7 @@ const CORE_DEVICES = [
         why: "GONG pairs FREQ as Modulator Frequency with DEPTH as Bit Depth/Ring Mod — the reverb dissolving into clangorous digital wreckage. It is the pedal's noisiest corner, and the reason a 'stereo reverberator' can end a set sounding like a broken shortwave.",
       },
       {
-        id: "loc-rm-altfs", kind: "locate", fine: true, zone: "altfsk", tags: [],
+        id: "loc-rm-altfs", kind: "locate", fine: true, zone: "altfsk", tags: ["jazz"],
         q: "Precision: tap the footswitch that swaps in a whole second set of knob values.",
         why: "The ALT footswitch, bottom right in the gray field. It toggles between the big knobs and the F·D·T mini-knob layer above it — effectively two scenes for Freq, Depth, and Time. It also arms expression control, which only functions in ALT mode with a pedal plugged into EXP.",
       },
@@ -8344,6 +9385,24 @@ const CORE_DEVICES = [
         ans: "Stereo feed into IN L and IN R so the incoming image keeps its sides; the wet cascade widens whatever arrives. Set the big knobs as the verse scene — ROOM mode, moderate TIME, FREQ warming the decay tone — and preload the F·D·T minis as the chorus wash, longer and brighter, one ALT stomp away. Expression pedal into EXP, side switch to T, so the ALT scene's reverb time rides underfoot. DRY near unity, FX pushed hotter for swells. And when the set needs to end in wreckage: selector to 6, GONG, DEPTH clockwise until the room ring-modulates itself apart.",
         why: "The ritual is really two scenes and a hand-off: the big knobs are one sound, the F·D·T minis a second, and ALT is the only thing that moves between them. Get the stereo feed right first — Rooms widens what it receives and can't invent sides.",
       },
+      {
+        id: "rmr1s1", kind: "recall", zone: "ioz", tags: ["ambient"],
+        q: "Why feed Rooms both IN L and IN R instead of the mono jack alone?",
+        ans: "So the incoming stereo image keeps its sides — Rooms widens what it receives but cannot invent sides from mono.",
+        why: "With only IN R the dry signal is split to both outputs; add IN L and clean L/R stay on their own sides while the wet field cascades into stereo either way. Get the feed right before touching the knobs.",
+      },
+      {
+        id: "rmr1s2", kind: "recall", zone: "altfs", tags: ["ambient"],
+        q: "For an expression pedal to ride reverb time in the chorus scene, what two things must be true?",
+        ans: "You must be in ALT mode, and the side switch must be set to T — expression only works in ALT, on Freq or Time.",
+        why: "The pedal's floor is set by the corresponding knob, so the F·D·T minis define where the sweep starts. 'Expression not working' is almost always the layer, not the cable.",
+      },
+      {
+        id: "rmr1s3", kind: "recall", zone: "timez", tags: ["ambient"],
+        q: "Which Rooms knob keeps the same job across all six modes?",
+        ans: "TIME — reverb time in every mode; FREQ and DEPTH change meaning per mode.",
+        why: "FREQ and DEPTH are deliberately generic because ROOM, DIGIT, PEAK, GATE, WAVE and GONG each assign them different parameters. TIME is the one anchor when you switch modes mid-set.",
+      },
     ],
   },
   {
@@ -8352,6 +9411,21 @@ const CORE_DEVICES = [
     maker: "Hologram Electronics",
     kind: "Multi-effector",
     items: [
+      {
+        id: "ccl2", kind: "locate", zone: "mixz", tags: [],
+        q: "Tap where you'd set the pedal's overall output level.",
+        why: "MIX is the one top-row knob that belongs to no module — the output level — and the pre/post-FX capture routing is set through it inside FX SETUP.",
+      },
+      {
+        id: "ccl3", kind: "locate", zone: "amtrow", tags: [],
+        q: "Tap where you'd set how much of each module's effect you hear.",
+        why: "The AMOUNT row: one knob per module for its effect volume, sitting above the module buttons that pick which of the five effects each module runs.",
+      },
+      {
+        id: "ccl1", kind: "locate", zone: "btnrow", tags: [],
+        q: "Tap where you'd step through a module's five effects — or hold to bypass it.",
+        why: "The MODULE BUTTONS: press one to descend that module's effects, hold to bypass the module, and press pairs (A+B, C+D, A+D, B+C) to open the secondary, gesture, FX-setup and copy/save menus.",
+      },
       {
         id: "loc-cc-mix", kind: "locate", fine: true, zone: "mixk", tags: [],
         q: "Precision: tap the one top-row knob that belongs to no module.",
@@ -8411,7 +9485,7 @@ const CORE_DEVICES = [
         why: "Character (drive, sweeten, fuzz, howl, swell) → Movement (doubler, vibrato, phaser, tremolo, pitch) → Diffusion (cascade, reels, space, collage, reverse) → Texture (filter, squash, cassette, broken, interference) is only the default order — FX SETUP (A+D) lets you tap the four buttons in any sequence to re-route the chain.",
       },
       {
-        id: "cc3", kind: "mc", zone: "btnrow", tags: ["idm"],
+        id: "cc3", kind: "mc", zone: "btnrow", tags: ["idm", "jazz"],
         q: "GESTURE (C+D, white lights) records what — and how do you erase one knob's loop?",
         options: [
           "Looping knob movements — moving that knob later, in live mode, clears its loop",
@@ -8435,7 +9509,19 @@ const CORE_DEVICES = [
         why: "The mapping menu even auto-opens when a pedal is first connected. One primary at a time (TILT, RATE, TIME, MIX, or an AMOUNT), saved per preset — so one preset's expression can sweep Diffusion TIME while another's rides MIX. Hardware fine print: TRS pedal, pot above 10kΩ recommended.",
       },
       {
-        id: "cc6", kind: "mc", zone: "modlists", tags: [],
+        id: "cccx1", kind: "mc", zone: "btnrow", tags: ["ambient"],
+        q: "You want the reverb's pitch to wander in a designed, per-effect malfunction. On this pedal…",
+        options: [
+          "Space's DRIFT in the A+B secondary layer — pitch smears through the reverb",
+          "DEPTH toward Ergodic — random room shifts, Shimmer at full clockwise",
+          "CLASSIC dip on — the reverb trails ring and CLOCK moves add noise",
+          "WAVE mode on the selector — FREQ becomes modulation speed, DEPTH its depth",
+        ],
+        a: 0,
+        why: "DRIFT is the secondary-layer instability control that Movement and Diffusion effects each carry: Space's smears pitch modulation through the reverb stages, Collage's spawns double-speed loops. Ergodic DEPTH is the Erbe-Verb's internal modulation, CLASSIC is MOOD's MkI revival, and WAVE is Rooms' modulated mode.",
+      },
+      {
+        id: "cc6", kind: "mc", zone: "modlists", tags: ["jazz"],
         q: "DRIFT belongs to which modules, and what is it?",
         options: [
           "Movement and Diffusion — per-effect instability, tape warble to random loops",
@@ -8447,7 +9533,7 @@ const CORE_DEVICES = [
         why: "Each effect gets its own designed malfunction: Vibrato's drift morphs the sine into a random tape-warble wave while widening the stereo; Collage's throws random double-speed loops into the mix; Doubler's adds momentary pitch shifts; Space's smears pitch modulation through the reverb stages.",
       },
       {
-        id: "cc15", kind: "mc", zone: "modlists", tags: [],
+        id: "cc15", kind: "mc", zone: "modlists", tags: ["jazz"],
         q: "PITCH and REVERSE share a knob geometry worth memorizing:",
         options: [
           "Center detent = no shift/normal speed, full left −1 octave, full right +1",
@@ -8495,12 +9581,12 @@ const CORE_DEVICES = [
         why: "Nearly everything is a lane: module bypasses on CC 103–106, gesture play/record on 80/81, CAPTURE on 82 (stop/play/record in thirds), tap on 93, filter mode on 84, even calibration on 94/95. The effect-select CCs step in ~22-value bands. Sequenced from the M8, the pedal becomes fully automatable — per-step effect swaps included.",
       },
       {
-        id: "loc-cc-tap", kind: "locate", fine: true, zone: "tapk", tags: ["ambient"],
+        id: "loc-cc-tap", kind: "locate", fine: true, zone: "tapk", tags: ["ambient", "jazz"],
         q: "Precision: tap the footswitch that is secretly a 30-second looper.",
         why: "TAP, bottom left. Held down it becomes CAPTURE: recording runs while you hold, playback starts on release. Short grabs loop as seamless blue-lit pads with soft overlapping edges; longer phrases play back as green-lit loops. One more press stops and deletes. Its single-press day job is tap tempo for the time-based effects.",
       },
       {
-        id: "cc4", kind: "mc", zone: "tapfs", tags: ["ambient"],
+        id: "cc4", kind: "mc", zone: "tapfs", tags: ["ambient", "jazz"],
         q: "CAPTURE has two personalities, decided purely by how long you held TAP:",
         options: [
           "Short grabs loop as seamless pads (blue); longer grabs replay as phrases (green)",
@@ -8512,7 +9598,7 @@ const CORE_DEVICES = [
         why: "Up to 30 seconds either way. Very short loops get soft overlapping fade edges — an instant ambient pad from a single moment. Pre/post-FX routing is real but lives in FX SETUP (turn MIX in that menu), saved per preset. Captures are never saved with presets, and one TAP press deletes them.",
       },
       {
-        id: "cc9", kind: "mc", zone: "tapfs", tags: [],
+        id: "cc9", kind: "mc", zone: "tapfs", tags: ["jazz"],
         q: "The setup step the manual says to do FIRST, before any effect: hold both footswitches until…",
         options: [
           "A purple animation — calibration, automatic from playing or manual by button",
@@ -8560,10 +9646,40 @@ const CORE_DEVICES = [
         why: "Two relays hard-wire in to out, so the smart I/O detection (either input to both outputs, both inputs to either output) can't operate while bypassed. Three modes total in Global Settings: buffered, buffered-with-trails (Diffusion rings out, no new audio in), and true bypass. Choose by rig: mono-in/stereo-out boards want a buffer.",
       },
       {
+        id: "cccx2", kind: "mc", zone: "bypassfs", tags: [], hard: true,
+        q: "Mono in, stereo out, and the far side goes silent when bypassed. Which mechanism on this pedal explains it?",
+        options: [
+          "True Bypass mode — relays can't do the automatic mono-to-stereo split",
+          "IN R alone — the dry splits to both outputs and the wet still cascades",
+          "MISO dip off — a mono input stays mono until the dip splits it",
+          "Output L alone sums to mono — the stereo split is a Global Config setting",
+        ],
+        a: 0,
+        why: "Two relays hard-wire in to out, so the smart I/O detection that feeds one input to both outputs can't operate while bypassed — buffered or buffered-with-trails keeps it. Rooms' IN R splits dry to both sides on its own, MISO is the Chase Bliss mono-to-stereo dip, and the Global Config stereo setting is the Microcosm's.",
+      },
+      {
         id: "ccr1", kind: "recall", zone: "tapfs", tags: ["ambient"],
         q: "Free recall: build a self-evolving ambient bed on the Chroma Console, hands eventually free.",
         ans: "Route Character early for warmth — Sweeten, modest amount. Movement to Vibrato with DRIFT well up in the secondary layer, so the pitch wobbles like tired tape. Diffusion to Space, TIME generous, its drift adding slow pitch bloom. Texture to Cassette for the final patina. Enter GESTURE with C+D and record one slow TIME sweep on Diffusion — buttons flash red while it takes — then exit and let the loop breathe on its own. Play one rich chord, hold TAP for under a second, release: a blue-lit CAPTURE pad sustains beneath everything, seamless at the edges. Save the whole scene — B+C — into a bank slot; the gesture travels with it.",
         why: "Every module has a secondary layer, and the ritual leans on them: DRIFT under Movement, TIME under Diffusion, GESTURE stitched to Diffusion. Order matters too — Character first so the warmth gets processed by everything after it, Texture last so the patina sits on top.",
+      },
+      {
+        id: "ccr1s1", kind: "recall", zone: "tapfs", tags: ["ambient"],
+        q: "What does holding TAP for under a second, then releasing, give you?",
+        ans: "A blue-lit CAPTURE pad — a short grab that sustains as a seamless loop with overlapping fades.",
+        why: "Capture records while TAP is held and plays on release; short grabs become blue sustainer pads, longer ones green phrase loops. Captures are ephemeral — a preset change or single TAP press deletes them.",
+      },
+      {
+        id: "ccr1s2", kind: "recall", zone: "btnrow", tags: ["ambient"],
+        q: "Which button pair saves the whole scene, and how many slots are there?",
+        ans: "B+C — copy/save; 80 preset slots in four banks of twenty.",
+        why: "The other pairs: A+B secondary controls (teal), C+D gesture (white), A+D FX setup (blue). Saved presets audition as you scroll across slots, so you can hear neighbours before overwriting.",
+      },
+      {
+        id: "ccr1s3", kind: "recall", zone: "legendz", tags: ["ambient"],
+        q: "Why does the ritual put Character first and Texture last in the chain, and where do you reorder it?",
+        ans: "Character's warmth gets processed by everything after it; Texture's patina sits on top. Reorder via FX SETUP (A+D).",
+        why: "Chain order is a sound-design decision on this pedal, not a fixed topology. Sweeten before vibrato and reverb colours the whole bed; Cassette after them ages the finished result.",
       },
     ],
   },
@@ -8573,6 +9689,21 @@ const CORE_DEVICES = [
     maker: "Chase Bliss",
     kind: "Instant-looper + wet effects",
     items: [
+      {
+        id: "mdl1", kind: "locate", zone: "mixz", tags: [],
+        q: "Tap where you'd balance the wet channel against the looper.",
+        why: "MIX sits in the shared center column and blends both channels; when a ramping dip is on it becomes ramp speed instead — hold the left footswitch to adjust the actual mix.",
+      },
+      {
+        id: "mdl2", kind: "locate", zone: "wettog", tags: [],
+        q: "Tap where you'd switch the wet channel between reverb, delay, and slip.",
+        why: "The WET MODE toggle picks the left column's engine: Reverb (TIME = decay + size), Delay (MODIFY = feedback), or Slip, the continuous auto-sampler.",
+      },
+      {
+        id: "mdl3", kind: "locate", zone: "rfs", tags: [],
+        q: "Tap where you'd stomp to keep the loop you just played.",
+        why: "The LOOP footswitch engages the always-listening Micro-Looper — bypassed it records continuously, engage keeps the most recent window, hold overdubs.",
+      },
       {
         id: "md10", kind: "mc", zone: "mixz", tags: [],
         q: "Engage a knob's ramping dip and the MIX knob immediately becomes…",
@@ -8603,7 +9734,7 @@ const CORE_DEVICES = [
         why: "CLOCK, dead center with the 2k–64k arc. It is MOOD's sample rate: quality and time of the Wet channel, length and resolution of the Micro-Looper, all at once. It moves in harmonized musical steps — and the MkII SMOOTH dip switch can un-step it for fluid sweeps and atonal in-betweens.",
       },
       {
-        id: "md3", kind: "mc", zone: "clockz", tags: ["idm"],
+        id: "md3", kind: "mc", zone: "clockz", tags: ["idm", "jazz"],
         q: "You turn CLOCK down one step, 64k to 32k. What happens?",
         options: [
           "Everything half-speeds together, musically — micro-loop and wet effects alike",
@@ -8627,7 +9758,19 @@ const CORE_DEVICES = [
         why: "Six documented reversions: noise-full CLOCK, gradual loop decay, resonant ringy reverb trails, aliased unevenness, bendy pitch-warping Delay TIME, and Tape LENGTH chopping instead of shortening. Plus one workflow change: NO DUB in Classic MUTES the loop while overdubbing — the old record-then-hear ritual, best with LATCH off.",
       },
       {
-        id: "md4", kind: "mc", zone: "wettog", tags: ["ambient"],
+        id: "mdcx2", kind: "mc", zone: "clockz", tags: ["idm"],
+        q: "One step down on the master time control should half-speed the loop AND the effects together, musically. On this pedal that control is…",
+        options: [
+          "CLOCK — the sample rate, stepping loop length and wet time in harmonized drops",
+          "TIME — stepping both channels through synced subdivisions of the tempo",
+          "ZONE — eight nested ranges, each a power of two from its neighbour",
+          "Shift + TIME — looper playback speed, separate from the effect's time",
+        ],
+        a: 0,
+        why: "CLOCK is the sample rate, 2k to 64k, and its steps are harmonized so 64k→32k half-speeds the micro-loop and the wet effects at once — tone, length and time on one knob. Synced TIME subdivisions are Lost + Found, ZONE is the Mimeophon's time ranges, and Shift+TIME is the Microcosm's looper speed.",
+      },
+      {
+        id: "md4", kind: "mc", zone: "wettog", tags: ["ambient", "jazz"],
         q: "Reverb mode's MODIFY — Smear — at minimum versus maximum:",
         options: [
           "Multi-tap delay at min, washed-out reverb at max — one knob spans the hybrid",
@@ -8651,7 +9794,7 @@ const CORE_DEVICES = [
         why: "Max-feedback Delay is a looper whose edits print — TIME moves become recorded stretches. Its sibling, Micro-Loop Transfer: route a micro-loop through the Delay, crank feedback to copy it, then flip routing to IN and two loops coexist. And Slip's TIME is a sampling-size control: low = instant pitch-shifter, high = trailing harmonized phrases.",
       },
       {
-        id: "loc-md-route", kind: "locate", fine: true, zone: "routetogk", tags: [],
+        id: "loc-md-route", kind: "locate", fine: true, zone: "routetogk", tags: ["jazz"],
         q: "Precision: tap the toggle that decides what the Wet channel gets to eat.",
         why: "ROUTING, the center toggle: input only, loop plus input, or Micro-Looper only. It matters solely when both channels are on — reverb on your loops while your live playing stays clean, for instance. One caveat the manual flags: the always-listening looper records the Wet channel's sound regardless of this setting.",
       },
@@ -8740,7 +9883,7 @@ const CORE_DEVICES = [
         why: "Hold both footswitches for the hidden layer: SYNC lives there beside stereo width, direct micro-loop blend, tone, fade, loop length, level balance, spread solo, and the ramp waveform. Loop-follows-wet captures rhythmic ideas neatly; wet-follows-loop turns delay times into subdivisions of your loop.",
       },
       {
-        id: "md5", kind: "mc", zone: "lfs", tags: ["ambient"],
+        id: "md5", kind: "mc", zone: "lfs", tags: ["ambient", "jazz"],
         q: "Hold the Wet footswitch to FREEZE. What you get depends on the mode:",
         options: [
           "Reverb an ambient pad, Delay a looping echo, Slip a repeating synth-like tone",
@@ -8752,12 +9895,12 @@ const CORE_DEVICES = [
         why: "Each freeze has a documented trick: frozen Reverb with MODIFY low is a percussive pattern you can smudge upward (no going back); a frozen Delay is a second micro-loop to play against; frozen Slip plus MODIFY sweeps becomes a glitchy synth spitting chromatic arcade melodies.",
       },
       {
-        id: "loc-md-rfs", kind: "locate", fine: true, zone: "rfsk", tags: [],
+        id: "loc-md-rfs", kind: "locate", fine: true, zone: "rfsk", tags: ["jazz"],
         q: "Precision: tap the footswitch that goes fishing for music.",
         why: "The right footswitch, under the loop icon. A tap alternates the Micro-Looper between recording (its bypassed, always-listening state) and playback; holding it engages overdub. The LED blinks during recording to show the current loop length — which comes from CLOCK, not from your timing.",
       },
       {
-        id: "md2", kind: "mc", zone: "rfs", tags: [],
+        id: "md2", kind: "mc", zone: "rfs", tags: ["jazz"],
         q: "The Micro-Looper 'has no stop command.' Its actual three states:",
         options: [
           "Recording while bypassed, playing when engaged, overdubbing while held down",
@@ -8781,10 +9924,40 @@ const CORE_DEVICES = [
         why: "The manual is blunt: recording the Wet channel while it plays the loop would feed back — 'no thanks.' The wet sound gets into loops the other way: in the always-listening bypassed state the looper records everything, wet included. That is the Trail Catcher move — resample the reverb into the loop deliberately.",
       },
       {
+        id: "mdcx1", kind: "mc", zone: "rfs", tags: ["ambient"], hard: true,
+        q: "You want the reverb tail INSIDE the loop, not just riding over it. On this pedal…",
+        options: [
+          "Flick the looper off and on — the always-listening state catches the wet signal",
+          "Just press REC — the mangling you hear prints, because recording runs straight",
+          "Leave PRE-FX off so the looper captures the audio after the effect chain",
+          "Push HALO to maximum so the stereo smear itself joins the feedback path",
+        ],
+        a: 0,
+        why: "Overdubs print only the clean input — recording the wet channel would feed back — but while bypassed the looper records everything it hears, wet included. That's the Trail Catcher. REC-prints-what-you-hear is the Morphagene, PRE-FX is the Microcosm's looper routing, and HALO-into-feedback is the Mimeophon.",
+      },
+      {
         id: "mdr1", kind: "recall", zone: "clockz", tags: ["ambient"],
         q: "Free recall: a full MOOD fishing trip — from silence to a layered, degraded piece.",
         ans: "Wet channel to Reverb, Micro-Looper bypassed and silently listening. Play a phrase through the reverb, then tap the right footswitch: the loop surfaces with the ambience already baked in, because always-listening records the wet regardless of routing. Routing to loop-only so live playing stays clean over it. Hold the right switch to overdub — only the clean input prints, so no feedback spiral. Now the CLOCK ritual: roll it down a step at a time and the whole world half-speeds in harmonized drops, loop and reverb aging together into aliased haze. Finish by holding the left footswitch — the reverb freezes into a pad — and park PRESETS left to keep the scene.",
         why: "The whole trip hinges on always-listening: the Micro-Looper is recording the wet signal before you ever engage it, so the reverb's ambience is already inside the loop when it surfaces. Overdubbing prints only the clean input, which is why layering never runs away into feedback.",
+      },
+      {
+        id: "mdr1s1", kind: "recall", zone: "rfs", tags: ["ambient"],
+        q: "Why does a MOOD loop surface with the reverb already inside it?",
+        ans: "Always-listening: while bypassed, the Micro-Looper records the Wet channel's output regardless of the routing toggle.",
+        why: "The looper has no stop state — bypassed means recording. Overdubs print only the clean input, so the always-listening capture is the only way wet sound gets into a loop (the Trail Catcher move).",
+      },
+      {
+        id: "mdr1s2", kind: "recall", zone: "routetog", tags: ["ambient"],
+        q: "Which ROUTING position keeps your live playing clean while the loop feeds the wet effect?",
+        ans: "Loop-only — the Wet channel hears just the Micro-Looper, so live input stays dry over it.",
+        why: "The three positions are in, loop+in, and loop. Loop-only turns the pedal into a two-layer instrument: a processed bed underneath and an untouched performance on top.",
+      },
+      {
+        id: "mdr1s3", kind: "recall", zone: "lfs", tags: ["ambient"],
+        q: "Which footswitch gesture turns the reverb into a held pad to end the piece?",
+        ans: "Hold the left (Wet) footswitch — FREEZE; in Reverb mode it holds a pad.",
+        why: "Freeze is mode-dependent: pad in Reverb, looping echo in Delay, repeating tone in Slip. Park the PRESETS toggle afterwards if you want the scene back later.",
       },
     ],
   },
@@ -8794,6 +9967,21 @@ const CORE_DEVICES = [
     maker: "Chase Bliss",
     kind: "Two-channel multi-effect",
     items: [
+      {
+        id: "bml3", kind: "locate", zone: "mixz", tags: [],
+        q: "Tap where you'd balance the wet channel against the looper.",
+        why: "MIX · BALANCE: the front-panel blend between the two channels, with BALANCE as its hidden-layer partner; with a ramping dip on, MIX turns into ramp speed.",
+      },
+      {
+        id: "bml1", kind: "locate", zone: "clockz", tags: [],
+        q: "Tap where you'd roll the sample rate back to tame Soup — and where GLUE hides.",
+        why: "CLOCK · GLUE: the 2k–64k sample rate that sets tone, loop length and effect time at once; in the hidden layer the same knob becomes GLUE, the end-of-chain saturator/destroyer.",
+      },
+      {
+        id: "bml2", kind: "locate", zone: "looptog", tags: [],
+        q: "Tap where you'd choose Burst, Radio, or Mask for the looper.",
+        why: "The LOOP MODE toggle picks the right column's engine — Burst (an up-to-8-step sequence), Radio (five stations), or Mask — and in the hidden layer it sets INPUT MOD's source.",
+      },
       {
         id: "bm7", kind: "mc", zone: "timez", hard: true, tags: ["idm"],
         q: "CROSS (hidden, on TIME) plus INPUT MOD (hidden, on the loop toggle) add up to…",
@@ -8901,7 +10089,7 @@ const CORE_DEVICES = [
         why: "The left toggle, under the wet column. Soup is the resynthesizing not-quite-reverb, Relay the delay whose repeats never fade, Flip the harmony-scattering pitch shifter. Its small print says SYNC: in the hidden options this same toggle syncs one channel to the other, in either direction.",
       },
       {
-        id: "bm2", kind: "mc", zone: "wettog", tags: ["ambient"],
+        id: "bm2", kind: "mc", zone: "wettog", tags: ["ambient", "jazz"],
         q: "SOUP is pointedly not called a reverb. What it actually does:",
         options: [
           "Resynthesizes what passes through — unnatural ambience, a distant memory of you",
@@ -8913,7 +10101,7 @@ const CORE_DEVICES = [
         why: "It analyzes and recreates rather than reflects: TIME is decay/size, MODIFY pushes the character from plausible toward openly synthetic. And it is unusually CLOCK-dependent — the manual's own taste is CLOCK rolled back, with high settings adding sparkling artifacts instead.",
       },
       {
-        id: "bm3", kind: "mc", zone: "wettog", hard: true, tags: [],
+        id: "bm3", kind: "mc", zone: "wettog", hard: true, tags: ["jazz"],
         q: "RELAY differs from an ordinary delay because…",
         options: [
           "You choose an exact repeat count, and every echo keeps the same volume as the first",
@@ -8937,7 +10125,7 @@ const CORE_DEVICES = [
         why: "Every 'unique sound' detected in the loop becomes a step, and the sequencer cycles those slices at a steady pace. The strange part: overdubs record into the underlying micro-loop, not the pattern you hear — what you hear and where you record are deliberately disconnected. Muted staccato notes make the tidiest steps.",
       },
       {
-        id: "bm6", kind: "mc", zone: "looptog", tags: [],
+        id: "bm6", kind: "mc", zone: "looptog", tags: ["jazz"],
         q: "MASK with MODIFY at minimum is secretly useful because…",
         options: [
           "Nothing gets masked — you hear the pure micro-loop, a clean monitor for building",
@@ -8978,7 +10166,7 @@ const CORE_DEVICES = [
         why: "The left footswitch: it engages the Wet channel, and holding it freezes the current sound into an infinite repeat. Its opposite number under the cycle icon runs the Micro-Looper. Both together are a control surface: hold both for hidden options (green LEDs), triple-tap both for true bypass (red LEDs).",
       },
       {
-        id: "bm9", kind: "mc", zone: "lfs", tags: ["ambient"],
+        id: "bm9", kind: "mc", zone: "lfs", tags: ["ambient", "jazz"],
         q: "FREEZE lands differently per wet mode — and each has a documented trick:",
         options: [
           "Soup a pad, Relay a looping echo, Flip a repeating chord",
@@ -8995,6 +10183,24 @@ const CORE_DEVICES = [
         ans: "Record short muted stabs into the Micro-Looper, then flip it to Burst: the loop becomes an eight-step pattern that scrambles whenever playing crosses the threshold — fills that invent themselves. Wet channel to Soup, routing to loop-plus-input, so the sequence and the live line both dissolve into synthetic ambience. Into the hidden layer: INPUT MOD set so the looper modulates the wet side, CROSS raised until the pattern audibly shakes Soup's decay, and GLUE pushed to bind the wreckage into one compressed, saturated mass. When it peaks, switch the looper to Radio and ride MODIFY between stations — the same pattern reinterpreted as tape, orchestra, shoegaze — and land on Mask, MODIFY at minimum, to let the naked loop close the piece.",
         why: "Bad Mood's twist on MOOD is the hidden layer — INPUT MOD, CROSS, and GLUE make the two channels act on each other instead of sitting side by side. Burst turns the looper into a pattern generator, so most of the 'performance' is steering interactions you set up in advance.",
       },
+      {
+        id: "bmr1s1", kind: "recall", zone: "looptog", tags: ["idm"],
+        q: "In Burst mode, where does an overdub land?",
+        ans: "Into the underlying micro-loop, not the pattern you hear — the eight-step sequence is rebuilt from it.",
+        why: "Burst treats each detected unique sound as a step and scrambles the order when playing crosses the threshold. Overdubs 'in the wrong place' are the design, not a fault.",
+      },
+      {
+        id: "bmr1s2", kind: "recall", zone: "ledz", tags: ["idm"],
+        q: "How do you enter Bad Mood's hidden layer, and what confirms you are in it?",
+        ans: "Hold both footswitches — the LEDs turn green.",
+        why: "The hidden layer holds GLUE (on CLOCK), CROSS (on TIME), EQ, FADE, BLEND, SYNC, SPREAD solo and BALANCE. Triple-tap both switches instead and you get true bypass with red LEDs.",
+      },
+      {
+        id: "bmr1s3", kind: "recall", zone: "timez", tags: ["idm"],
+        q: "Which hidden control makes the looper's pattern shake Soup's decay, and where does it live?",
+        ans: "CROSS — hidden on the TIME knob; raise it until one channel audibly modulates the other's amplitude and frequency.",
+        why: "CROSS sets how much the channels interfere; INPUT MOD (hidden on the loop toggle) picks the source — looper shakes wet, wet shakes looper, or your input rattles both.",
+      },
     ],
   },
   {
@@ -9003,6 +10209,21 @@ const CORE_DEVICES = [
     maker: "Chase Bliss",
     kind: "Dual-engine effect pair",
     items: [
+      {
+        id: "lfl2", kind: "locate", zone: "mixz", tags: [],
+        q: "Tap where you'd set the overall wet/dry blend of both channels.",
+        why: "MIX is the global blend (SPILL hides beneath it); flip a ramping dip and it becomes ramp speed, with the left footswitch held to reach the real mix.",
+      },
+      {
+        id: "lfl1", kind: "locate", zone: "seltogl", tags: [],
+        q: "Tap where you'd choose reverb, pitch, or warp for the left channel.",
+        why: "SELECTOR 1·2·3 picks the left engine — Reverb, Pitch, or Warp — each holding two effects that the left MODIFY knob chooses between, with a null at noon.",
+      },
+      {
+        id: "lfl3", kind: "locate", zone: "lfs", tags: [],
+        q: "Tap where you'd stomp to engage the left effect — or hold to freeze a reverb.",
+        why: "The L FOOTSWITCH engages the left engine; its hold does whatever that mode does natively — the reverbs freeze, the phaser and spectral modulator pause.",
+      },
       {
         id: "lf2", kind: "mc", zone: "timelz", tags: [],
         q: "By default, the two TIME knobs are synced — meaning…",
@@ -9045,7 +10266,7 @@ const CORE_DEVICES = [
         why: "Either MODIFY knob — this is the left one. It is bidirectional: counter-clockwise of noon selects and deepens effect A, clockwise selects and deepens effect B, and noon itself is no effect at all, letting GLUE run naked. The A and B arcs printed around it are the map.",
       },
       {
-        id: "lf12", kind: "mc", zone: "modlz", tags: [],
+        id: "lf12", kind: "mc", zone: "modlz", tags: ["jazz"],
         q: "The pitch modes' MODIFY harmony map steps through…",
         options: [
           "Unity, +4th, +5th, and ±octave — with ~10 o'clock as the no-shift spot",
@@ -9098,7 +10319,7 @@ const CORE_DEVICES = [
         why: "Twelve effects on each side of the routing = 144 combinations before SWAP doubling strategies (two reverbs in series, twin synths) even enter. The hidden layer resets like the family's: preset toggle left-and-back three times, both footswitches to confirm — worth knowing before a gig, not during.",
       },
       {
-        id: "lf1", kind: "mc", zone: "seltogl", tags: [],
+        id: "lf1", kind: "mc", zone: "seltogl", tags: ["jazz"],
         q: "How do six selector positions become twelve effects?",
         options: [
           "MODIFY is bidirectional — left of noon is one effect, right of noon is another",
@@ -9127,7 +10348,7 @@ const CORE_DEVICES = [
         why: "The Pinging Phaser's MODIFY sweeps 2 to 64 poles — pause it (hold bypass) and walk MODIFY for plinking melodies. The Grain Tumbler's own trick: capture a pattern with the hold, then move TIME — each position is a different rhythm from the same grains. Gen Lite condenses the Generation Loss MKII tape degradation.",
       },
       {
-        id: "lf6", kind: "mc", zone: "seltogr", hard: true, tags: [],
+        id: "lf6", kind: "mc", zone: "seltogr", hard: true, tags: ["jazz"],
         q: "The Sympathetic Resonator, mode 5B, is…",
         options: [
           "A polyphonic pitch tracker — chromatic pipes awoken in response to your playing",
@@ -9175,7 +10396,7 @@ const CORE_DEVICES = [
         why: "MIDI clock (via the MIDIbox) owns the tempo outright — the both-switches tap gesture returns when the clock stops. The MIDI jack has a simpler second life too: a normally-open TS footswitch plugged there engages the LEFT channel remotely. And the family CV rule holds: 0–5V only, negatives can damage the pedal.",
       },
       {
-        id: "lf3", kind: "mc", zone: "lfs", tags: ["ambient"],
+        id: "lf3", kind: "mc", zone: "lfs", tags: ["ambient", "jazz"],
         q: "Hold a channel's footswitch down. What you get is…",
         options: [
           "A mode-specific secondary — freeze, pause, tape stop, or random, per effect",
@@ -9204,6 +10425,24 @@ const CORE_DEVICES = [
         ans: "Right channel to Synth, MODIFY counter-clockwise for the Impulse Synthesizer — portamento generous, texture rich, so chords bloom into a cinematic sub-octave swell. Routing to L←R series: the synth pours into the left channel, set to Reverb with MODIFY clockwise for Useful Ambience, size large, decay long, ALT adding cloudy diffusion from the hidden layer. BLEND well up so the reverb carries the mix, GLUE raised until the wash compresses into one warm mass. SPILL on, so the reverb also hears the dry guitar under the synth. For the final chord: hold the right footswitch — the synth pad goes INFINITE — then hold the left, freezing the reverb over it. Two frozen layers, fading board, roll credits.",
         why: "L←R series is the key move: the synth becomes the reverb's input, so what the room hears is the sub-octave swell, not the guitar. SPILL then lets the dry guitar leak in underneath, and the two hold-footswitch freezes give you a static ending you can fade by hand.",
       },
+      {
+        id: "lfr1s1", kind: "recall", zone: "seltogr", tags: ["ambient"],
+        q: "Which selector position and MODIFY direction give the Impulse Synthesizer?",
+        ans: "Right channel selector to Synth, MODIFY counter-clockwise (the A side).",
+        why: "Every selector position holds two effects: left of noon is A, right of noon is B, noon is the null. Synth's B side is the Sympathetic Resonator; the ritual wants the sub-octave swell of A.",
+      },
+      {
+        id: "lfr1s2", kind: "recall", zone: "routetog", tags: ["ambient"],
+        q: "In L←R series routing, what does the BLEND knob mix?",
+        ans: "The left effect — the right channel feeds into the left, and BLEND sets how much of the left effect you hear.",
+        why: "BLEND changes meaning with routing: L→R mixes the right effect, L+R balances the channels, L←R mixes the left. In End Credits the synth becomes the reverb's input, so BLEND rides the reverb.",
+      },
+      {
+        id: "lfr1s3", kind: "recall", zone: "seltogl", tags: ["ambient"],
+        q: "Which selector position and MODIFY direction give Useful Ambience?",
+        ans: "Left channel selector to Reverb, MODIFY clockwise (the B side); ALT in the hidden layer adds diffusion.",
+        why: "Reverb's A side is Slow-verb. ALT is the reverbs' hidden third knob, on TIME while both footswitches are held, and it is what turns Useful Ambience cloudy for the credits roll.",
+      },
     ],
   },
   {
@@ -9212,6 +10451,21 @@ const CORE_DEVICES = [
     maker: "Chase Bliss · Empress collab",
     kind: "Multidirectional delay",
     items: [
+      {
+        id: "rmcl1", kind: "locate", zone: "timez", tags: [],
+        q: "Tap where you'd set the global delay time by hand.",
+        why: "TIME is the master delay — all three voices stack on it when OFFSET is at minimum, and tap tempo on the LEFT footswitch sets it too (the swap that trips Chase Bliss muscle memory).",
+      },
+      {
+        id: "rmcl3", kind: "locate", zone: "mixz", tags: [],
+        q: "Tap where you'd blend the three echo voices against the dry signal.",
+        why: "MIX is the wet/dry blend (RAMP on the same knob); with a ramping dip on it becomes ramp speed, with the left footswitch held to reach the real mix.",
+      },
+      {
+        id: "rmcl2", kind: "locate", zone: "fbz", tags: [],
+        q: "Tap where you'd set how many echoes come back.",
+        why: "FEEDBACK sets the number of repeats for all three voices; even at max it never runs away — a stable infinite build-up or a long melting decay, depending on the setting.",
+      },
       {
         id: "rmc2", kind: "mc", zone: "timez", tags: [],
         q: "The delay time tops out at 4.19 seconds — unless…",
@@ -9237,7 +10491,7 @@ const CORE_DEVICES = [
         why: "Any knob with its dip engaged joins the ramp system: knob position anchors one end per SWEEP B/T, bounce cycles on the waveform chosen in the hidden options (Triangle through Smooth Random, on MIX), plain ramp fires once at power-on. And as everywhere in the family, MIX becomes ramp speed — hold the left footswitch to reach real mix.",
       },
       {
-        id: "rmc3", kind: "mc", zone: "fbz", tags: ["ambient"],
+        id: "rmc3", kind: "mc", zone: "fbz", tags: ["ambient", "jazz"],
         q: "FEEDBACK at maximum does what, per the manual's explicit promise?",
         options: [
           "Never runs away — stable infinite build-up or long melting decay, by setting",
@@ -9266,7 +10520,7 @@ const CORE_DEVICES = [
         why: "OFFSET, bottom left. At minimum all three voices stack on one delay time — the TIME knob's — and turning it up splits them apart, each voice taking its own time, all still linked to TIME or tap tempo. Its yellow DEPTH label marks the hidden-option job: modulation depth while both footswitches are held.",
       },
       {
-        id: "rmc4", kind: "mc", zone: "offsetz", hard: true, tags: [],
+        id: "rmc4", kind: "mc", zone: "offsetz", hard: true, tags: ["jazz"],
         q: "OFFSET's sweep is not a free-for-all. What is actually in it?",
         options: [
           "Four pleasing, well-synced targets with smooth morphing ground between them",
@@ -9278,12 +10532,12 @@ const CORE_DEVICES = [
         why: "The sweep is designed around four targets whose voice timings are musical against the TIME knob — subdivisions like halves, thirds, and eighths in different combinations — and it adjusts smoothly as you travel between them, so asynchronous in-between settings are discoverable rather than forbidden.",
       },
       {
-        id: "loc-rmc-balance", kind: "locate", fine: true, zone: "balancek", tags: ["ambient"],
+        id: "loc-rmc-balance", kind: "locate", fine: true, zone: "balancek", tags: ["ambient", "jazz"],
         q: "Precision: tap the knob wearing the voice map — REV OCT, REV, FWD, ALL.",
         why: "BALANCE, center of the second row. Its left half solos and blends between the three voices one at a time — reverse octave, reverse, forward — and its right half plays all three at once while shifting their relative mix. The voice sequencer reads this knob too: whatever BALANCE mutes, the sequence must REST on or SKIP.",
       },
       {
-        id: "rmc1", kind: "mc", zone: "balancez", tags: [],
+        id: "rmc1", kind: "mc", zone: "balancez", tags: ["jazz"],
         q: "The three echo voices, each moving in a different direction:",
         options: [
           "Forward, reverse, and a reverse octave that can be pitched up or down",
@@ -9307,7 +10561,7 @@ const CORE_DEVICES = [
         why: "The sequencer is deliberately interactive with BALANCE: REST turns muted voices into rhythmic holes — a four-step pattern with silences — while SKIP (the default) closes the gap into a shorter cycle. Two different grooves from the same knob mute, chosen in the hidden options.",
       },
       {
-        id: "rmc13", kind: "mc", zone: "filterz", tags: [],
+        id: "rmc13", kind: "mc", zone: "filterz", tags: ["jazz"],
         q: "The FILTER knob's directions:",
         options: [
           "Clockwise removes lows, counter-clockwise removes highs, noon is flat",
@@ -9403,7 +10657,7 @@ const CORE_DEVICES = [
         why: "Outside the loop, every repeat carries the same shift; inside it, each pass through the loop shifts again — repeats that spiral upward or downward continuously, the pedal's built-in Shepard staircase. Its stereo sibling SPREAD hard-pans forward against reverse voices for the wide image.",
       },
       {
-        id: "loc-rmc-tap", kind: "locate", fine: true, zone: "lfsk", tags: [],
+        id: "loc-rmc-tap", kind: "locate", fine: true, zone: "lfsk", tags: ["jazz"],
         q: "Precision: tap the footswitch whose hold is an instant infinite loop.",
         why: "TAP/LOOP — the LEFT footswitch on this one, unlike its Chase Bliss siblings. A tap sets the delay time; holding it captures the current moment and repeats it infinitely, momentary unless the LATCH dip makes it stick. BYPASS lives on the right, where holding halves the sample rate instead.",
       },
@@ -9413,6 +10667,24 @@ const CORE_DEVICES = [
         ans: "Start familiar: forward echo, FILTER at noon, a musical TIME. Roll BALANCE counter-clockwise to hear the echo change direction — reverse, then reverse octave — then max it so all three voices speak at once. Twist OFFSET off its minimum so the voices split onto their own linked times, landing near one of the four synced targets. Modulation on, SYNC, vibrato for tape warble. Now the special layer: SEQUENCE to RUN and the echo begins shape-shifting through the four-step cycle — forward, octave up, octave down, reverse; flip it to ENV and the shifts wait for your playing instead. Mute a voice with BALANCE and choose REST so the sequence keeps its silent slot as rhythm. For the finale, hold TAP/LOOP to trap the moment infinitely, then hold BYPASS: sample rate halves and the whole trapped world sinks into slow, grainy half-speed.",
         why: "BALANCE is a crossfade across three voices (forward, reverse, reverse-octave), not a selector — that is what 'multidirectional' means. OFFSET, SEQUENCE, and the BYPASS-hold half-speed each build on it: they only make sense once you hear the three voices as separate delays sharing one tank.",
       },
+      {
+        id: "rmcr1s1", kind: "recall", zone: "balancez", tags: ["ambient", "idm"],
+        q: "What does turning BALANCE to maximum do?",
+        ans: "Plays all three voices — forward, reverse, and reverse-octave — at once; the right half of the knob re-mixes them.",
+        why: "BALANCE's left half solos or blends voices one at a time, so a 'missing' voice is usually the knob doing its job. The all-three territory is what earns the multidirectional badge.",
+      },
+      {
+        id: "rmcr1s2", kind: "recall", zone: "seqtog", tags: ["ambient", "idm"],
+        q: "Name the voice sequencer's default four-step cycle.",
+        ans: "Forward, octave up, octave down, reverse.",
+        why: "RUN steps through it continuously at a synced subdivision; ENV steps only while input is present. A BALANCE-muted voice becomes a REST (silent slot) or is SKIPped, per the dip.",
+      },
+      {
+        id: "rmcr1s3", kind: "recall", zone: "lfs", tags: ["ambient", "idm"],
+        q: "What does holding the TAP/LOOP footswitch do?",
+        ans: "Captures the current moment and repeats it infinitely — the left footswitch's hold.",
+        why: "TAP/LOOP is the LEFT switch on this pedal, the reverse of the other Chase Bliss boxes. Holding the right (BYPASS) is the other hold: sample rate halves and everything sinks to half speed.",
+      },
     ],
   },
   {
@@ -9421,6 +10693,21 @@ const CORE_DEVICES = [
     maker: "teenage engineering",
     kind: "Portable synth studio",
     items: [
+      {
+        id: "o1fl1", kind: "locate", zone: "modes", tags: [],
+        q: "Tap where you'd switch the machine from synth to tape.",
+        why: "The MODE KEYS — synth, drum, tape, mixer — choose the grammar: synth and drum are the voices, tape records, mixer masters; inside each, T1–T4 page through sound, envelope, FX, and LFO.",
+      },
+      {
+        id: "o1fl2", kind: "locate", zone: "transport", tags: [],
+        q: "Tap where you'd arm a take and roll the tape.",
+        why: "REC · PLAY · STOP is the transport for the four-track tape; takes print WITH their effect and envelope, so commit-early is the design — only the master effect stays virtual until mixdown.",
+      },
+      {
+        id: "o1fl3", kind: "locate", zone: "keyboard", tags: [],
+        q: "Tap where you'd play the notes.",
+        why: "The two-octave KEYBOARD plays the active voice — synth engine or drum kit — and what you play here is what the tape prints when a take is armed.",
+      },
       {
         id: "o1f8", kind: "mc", zone: "volz", hard: true, tags: [],
         q: "Recording a synth take to tape, which signal chain applies?",
@@ -9458,6 +10745,18 @@ const CORE_DEVICES = [
         why: "One effect at a time per sound (T3; shift+T3 to change), and the same effect menu again on the master — but the master pass stays virtual until mixdown. That's the workflow hinge: tape carries your takes dry-ish, and the final gluing happens once, on the way out.",
       },
       {
+        id: "o1fx10", kind: "mc", zone: "screen", tags: ["idm"],
+        q: "Your mixdown pumps audibly after every kick — which master-out setting is causing it?",
+        options: [
+          "Drive release set to a mid-to-long time",
+          "Drive amount at a low, clean setting",
+          "Stereo link switched off between sides",
+          "EQ amount pushed high on the low band",
+        ],
+        a: 0,
+        why: "Master out (mixer, T4) holds volume, left/right balance, drive, and release. Drive narrows the gap between loud and quiet — louder and more compact, distorted at the top — and release sets how fast it does so; mid-to-long releases are where the pumping appears. Less is often more.",
+      },
+      {
         id: "o1f4", kind: "mc", zone: "encoders", hard: true, tags: ["idm"],
         q: "The LFO menu includes one source no Eurorack module in the rig can offer:",
         options: [
@@ -9468,6 +10767,30 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "Shake the sound, literally. The element LFO's other sources are just as characterful: the external input (mic, line, radio, or USB — an envelope follower on the world), the envelope itself, or the summed main output. Plus a MIDI LFO that turns incoming CC data into modulation.",
+      },
+      {
+        id: "o1fx3", kind: "mc", zone: "encoders", tags: ["ambient"], hard: true,
+        q: "You want one LFO to wobble both pitch and volume of a pad at a single rate — which LFO type, and what do the encoders set?",
+        options: [
+          "Tremolo — blue sets the speed, ochre pitch depth, gray volume depth",
+          "Value — blue sets speed, ochre level, gray a single destination",
+          "Element — blue picks the source, ochre amount, gray a destination",
+          "Velocity — blue destination amount, ochre volume, gray a parameter",
+        ],
+        a: 0,
+        why: "Tremolo is the dedicated pitch-plus-volume LFO; the amounts can go negative to invert the shape, orange sets an envelope, and shift+orange picks sine, saw, exp, square, or blip. The trap is value — it drives exactly one parameter, so you'd need two of them.",
+      },
+      {
+        id: "o1fx12", kind: "mc", zone: "encoders", tags: ["idm"], hard: true,
+        q: "You're clocking a Pocket Operator from the OP-1 and the mix only plays in one headphone ear — what happened?",
+        options: [
+          "PO sync splits the output to dual mono: L is sync, R is the audio mix",
+          "MIDI sync splits the output to dual mono: L is clock, R is the audio mix",
+          "Beat match halves the output level, so only the louder side is audible",
+          "1/16 sync mutes the left channel so the pulse can ride the right one",
+        ],
+        a: 0,
+        why: "Tempo's sync modes (ochre) are free, beat match, MIDI sync, and PO sync; PO sync turns the output jack into dual mono with the sync pulse on L and audio on R. Shift+ochre switches PO sync to a 1/16 pulse for modular systems. MIDI sync is the ordinary external-clock mode.",
       },
       {
         id: "loc-o1-mic", kind: "locate", fine: true, zone: "mick", tags: ["jazz"],
@@ -9492,6 +10815,18 @@ const CORE_DEVICES = [
         why: "The spec list is explicit: 'fm radio receiver and transmitter.' Tune in static or a station as a recording source or LFO input — or transmit the OP-1's output to any radio in the room. Radio-as-instrument is the most portable-synth idea on the whole device.",
       },
       {
+        id: "o1fx8", kind: "mc", zone: "micz", tags: ["ambient"],
+        q: "You want to resample the OP-1's own output back through the sampler — which input source do you pick on shift+input?",
+        options: [
+          "Ear — output to input, the internal resample path",
+          "USB audio — the class-compliant loopback route back in",
+          "Line in, mono — the out jack patched back to the input",
+          "Sum — the main-out signal the element LFO also uses",
+        ],
+        a: 0,
+        why: "The input screen (shift+input) lists mic/line in, FM radio, USB audio, and ear — the output-to-input resample route. Ochre toggles stereo/mono for line in or tunes the radio (tap to auto scan); orange sets input gain, gray the recording threshold. 'Sum' is an LFO source name, not an input.",
+      },
+      {
         id: "loc-o1-tape", kind: "locate", fine: true, zone: "tapek", tags: [],
         q: "Precision: tap the key the manual calls the heart of the machine.",
         why: "TAPE, third of the four mode keys. Behind it: up to 8 tapes in memory, each with four stereo 32-bit tracks — and the tape STYLE (studio, vintage, porta cassette, disc mini) decides how the medium itself colors and misbehaves. Everything else on the panel eventually funnels here.",
@@ -9509,6 +10844,30 @@ const CORE_DEVICES = [
         why: "Synth and drum are the voices (each with its own engines and stereo sampler), tape is the recorder, mixer is the console — and within each mode the T1–T4 keys page through sound, envelope, effect, and LFO. One spatial grammar, learned once, reused everywhere.",
       },
       {
+        id: "o1fx1", kind: "mc", zone: "tracks", tags: [],
+        q: "You're in mixer mode and want a touch of drive on the whole mix — which T key's page holds it?",
+        options: [
+          "T4 — the master out page, with main volume, balance, drive, and release",
+          "T3 — the master FX page, where drive sits beside the effect's own mix knob",
+          "T2 — the equalizer page, with drive as the fourth band's gain amount",
+          "T1 — the mixer page, with drive replacing pan on the shifted layer",
+        ],
+        a: 0,
+        why: "Mixer mode pages by T key: T1 levels and pan (shift+T1–T4 mutes tracks), T2 the three-band master EQ, T3 the master effect, T4 master out. Drive there narrows the gap between loud and quiet — louder and more compact, distorted at the top.",
+      },
+      {
+        id: "o1fx5", kind: "mc", zone: "tracks", tags: ["jazz"],
+        q: "You're planning a long clarinet take — how much room does one tape track give you, and how many tapes can the unit hold?",
+        options: [
+          "6 minutes per track at normal tape speed, up to 8 tapes in memory",
+          "12 minutes per track at normal speed, up to 4 tapes in memory",
+          "6 minutes shared across four tracks, up to 16 tapes in memory",
+          "3 minutes per track at studio speed, up to 8 tapes in memory",
+        ],
+        a: 0,
+        why: "Every tape is 4 stereo tracks at 32-bit, 6 minutes per track, and the unit stores up to 8 tapes you can switch between instantly — rename them from the tape browser. The 6-minute figure is quoted at normal tape speed, which the tempo screen's gray encoder can change.",
+      },
+      {
         id: "o1f3", kind: "mc", zone: "funcs", tags: [],
         q: "Keys 7 and 8 carry a second job past sound selection:",
         options: [
@@ -9519,6 +10878,18 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "Sound 7/memo 1 and sound 8/memo 2 — parameter snapshots on keys your fingers already know. Their neighbors 1–6 hold sounds per engine, and the whole numbered row re-reads by mode: on tape they're IN, OUT, loop, and the editing gestures the labels hint at.",
+      },
+      {
+        id: "o1fx6", kind: "mc", zone: "funcs", tags: ["idm"],
+        q: "You want a tempo-locked stutter on the tape playback without touching the loop points — which tape trick?",
+        options: [
+          "Key 6 — chop, a tempo-locked repeat effect on playback",
+          "Key 4 — break, a tempo-locked stop that halts the tape",
+          "Key 5 — reverse, a tempo-locked flip of tape direction",
+          "Key 3 — loop on/off, a tempo-locked region repeat",
+        ],
+        a: 0,
+        why: "In tape and mixer mode keys 1–8 become tape tricks: 1 loop in, 2 loop out, 3 loop on/off, 4 break (stops the tape), 5 reverse, 6 chop, 7–8 memos. Chop is the performance stutter; the loop keys change the playback region itself, while break halts the tape and reverse flips its direction — neither is a repeat.",
       },
       {
         id: "o1f2", kind: "mc", zone: "editrow", tags: [],
@@ -9533,10 +10904,106 @@ const CORE_DEVICES = [
         why: "Tape editing as cut-and-paste: lift a take (or LIFT ALL across the four tracks), move the playhead or even switch tapes, and drop it where it belongs — with CUT completing the toolkit. It's the same clipboard thinking as a tracker, applied to magnetic tape that never existed.",
       },
       {
+        id: "o1fx7", kind: "mc", zone: "editrow", tags: [], hard: true,
+        q: "You've dialed a synth patch you want to keep alongside the song — how can the tape's edit keys store it?",
+        options: [
+          "Lift in synth mode, then drop on empty tape — the patch is stored as sound-data",
+          "Lift in tape mode, then drop in synth mode — the take is resampled as a preset",
+          "Hold lift for three seconds — the patch is written to the current tape track",
+          "Cut in synth mode, then drop on empty tape — the patch prints as a short take",
+        ],
+        a: 0,
+        why: "Lift and drop move more than audio: lift in synth or drum mode, switch to tape, find empty space, and drop — the sound becomes sound-data on the tape. Reverse it (lift on tape, drop in synth or drum) to recall it. Holding a sound key 1–8 for three seconds is the other save path — a snapshot file, not tape.",
+      },
+      {
+        id: "o1fx2", kind: "mc", zone: "shifts", tags: ["ambient"],
+        q: "You like a preset's envelope and effect but want a different oscillator under them — which shortcut swaps only that?",
+        options: [
+          "Shift + T1 — the engine browser replaces just the T1 module",
+          "Shift + 1–8 — the preset browser replaces just the T1 module",
+          "Shift + T3 — the effect browser replaces only the sound's engine",
+          "Shift + synth — the mode browser reloads only the engine",
+        ],
+        a: 0,
+        why: "Shift+T1 opens the synthesis browser (blue scrolls, T1 or a tap of blue confirms) and changes only the engine; shift+1–8 loads a preset, which overwrites all four modules — engine, envelope, FX, and LFO. Same browser look, very different blast radius.",
+      },
+      {
+        id: "o1fx11", kind: "mc", zone: "shifts", tags: [],
+        q: "Nothing reaches the speaker and you suspect a level somewhere is sitting at zero — which screen shows the whole chain and flags it?",
+        options: [
+          "Shift + mixer — the sound path, with a warning symbol on any zero level",
+          "Shift + tempo — the settings menu, with a warning on any muted stage",
+          "Shift + help — the built-in guide, with a warning on any missing input",
+          "Shift + T4 — the master out page, with a warning on any zero fader",
+        ],
+        a: 0,
+        why: "Shift+mixer opens the sound path: synth/drum → FX → the four tape tracks → mixer, EQ bus, FX bus, master → amp and headphones, with a warning symbol wherever a critical level is zero. Shift+tempo is settings, shift+help the user guide.",
+      },
+      {
+        id: "o1fx4", kind: "mc", zone: "shifts", tags: ["idm"], hard: true,
+        q: "You want the synth to run an arpeggio while the drum kit keeps its own finger pattern — how do you switch the synth's sequencer?",
+        options: [
+          "Shift + sequencer opens the browser; blue picks, tap blue to enable",
+          "Shift + T4 opens the browser; blue picks, tap blue to enable it",
+          "Shift + tempo opens the browser; ochre picks, tap ochre to enable",
+          "Sequencer + a key 1–8 picks the type; press sequencer again to enable",
+        ],
+        a: 0,
+        why: "Synth and drum each keep their own sequencer memory and can hold different types, though only one plays at a time. Shift+sequencer opens the browser; blue selects, tapping blue or pressing sequencer again enables, and repeated presses toggle it. Shift+T4 is the LFO browser, shift+tempo is settings.",
+      },
+      {
+        id: "o1fx9", kind: "mc", zone: "keyboard", tags: ["jazz"],
+        q: "A clarinet phrase is loaded in the drum sampler and you want one key to play only its last note — what's the slicing gesture?",
+        options: [
+          "Press the key, set in and out points, press the same key again to confirm",
+          "Hold the key, turn blue to trim in and out, release the key to confirm it",
+          "Press the key, set in and out points, press the next key to confirm and advance",
+          "Tap ochre to zoom, set in and out points, tap ochre again to write the slice",
+        ],
+        a: 0,
+        why: "Drum sampler layout is per key: press a key, set its in point anywhere in the sample, set the out point, press the same key to confirm. Blue tunes the slice (shift for fine tune); the other encoders set play mode, direction, pan, attack, and gain, and channels can be stereo L+R or stacked A+B.",
+      },
+      {
         id: "o1fr1", kind: "recall", zone: "screen", tags: ["ambient", "jazz"],
         q: "Free recall: a field-to-finished-sketch session on the OP-1 Field, porch edition.",
         ans: "Shift+mic, choose the microphone, set gain — record the porch's air into the drum sampler and slice it across the keys. Switch the input to radio, tune static between stations, and set the element LFO's source to that external input so the pad's timbre breathes with the airwaves. Tape mode, vintage style for the soft glue: track 1 takes the clarinet, track 2 the sampled porch kit, track 3 the synth pad with its effect committed. Lift a good bar, drop it twice more, cut the flubbed note. Mixer: balance the four tracks, hang the master effect over everything — it won't print yet — and run the output mixdown to seal it. COM, disk mode, drag the mixdown out. One pocket, one afternoon, one finished sketch.",
         why: "Tape is the spine: four tracks, and lift/drop/cut edits are non-destructive, so the porch kit and the clarinet can be arranged after the fact. The master effect doesn't print until the output mixdown, which is why that step is the one that 'seals' the sketch.",
+      },
+      {
+        id: "o1fx13", kind: "recall", zone: "micz", tags: ["jazz"],
+        q: "Name the key sequence that captures a whole performance as one stereo mixdown file.",
+        ans: "Press the output key, then T4 to start recording; play anything, anywhere. T2 stops, T3 prepares another. The two takes are stored as 6-minute audio files, readable over USB.",
+        why: "Over USB a tape shows up as four separate track files; output mixdown is how you get a single stereo file, and it's also the only pass where the master effect prints. It records whatever you do next, so treat it as a performance.",
+      },
+      {
+        id: "o1fx14", kind: "recall", zone: "micz", tags: ["idm"],
+        q: "Give the steps to mount the OP-1 Field as a plain USB disk rather than MTP.",
+        ans: "Connect USB, hold shift and press com, keep holding shift and press T4. Plain T4 is MTP, the primary route; disk mode exposes only patch data. Eject before unplugging.",
+        why: "COM (shift+output) is the connectivity hub: T1 MIDI settings, T2 turns the unit into a MIDI controller, T3 lists USB/BLE MIDI devices, T4 storage. Blue advertises the unit as a Bluetooth LE MIDI device; orange toggles USB charging, which can remove USB-related noise.",
+      },
+      {
+        id: "o1fx15", kind: "recall", zone: "volz", tags: [],
+        q: "Which key shows the remaining battery, and what's the minimum charging habit the guide asks for?",
+        ans: "Hold help (the speech bubble) — the level-meter LEDs show the charge. Rated 24 hours; charge over USB-C at least every 6 months or it may not charge again.",
+        why: "The level meter on the top right doubles as the charging indicator, and the settings menu (shift+tempo) has a battery page with charge and input details. The 'delayed' power-off option in system settings guards against accidental switch-offs on the go.",
+      },
+      {
+        id: "o1fr1s1", kind: "recall", zone: "micz", tags: ["ambient", "jazz"],
+        q: "Which key combination chooses the OP-1 Field's input source and sets its gain?",
+        ans: "Shift + mic (the input key) — pick mic, line, FM radio, or USB and adjust gain.",
+        why: "One selector feeds everything: recording to tape, sampling into the drum or synth sampler, and the element LFO's external source. Choosing radio here is how static becomes a modulation signal.",
+      },
+      {
+        id: "o1fr1s2", kind: "recall", zone: "screen", tags: ["ambient", "jazz"],
+        q: "What does setting the element LFO's source to external input let you do?",
+        ans: "Modulate a sound parameter from whatever the input selector hears — tuned radio static breathing the pad's timbre, for instance.",
+        why: "The element LFO's sources include g-force, the envelope, the summed output, and the external input; the input itself is configured with shift+mic. Modulation from the physical world is the house specialty.",
+      },
+      {
+        id: "o1fr1s3", kind: "recall", zone: "micz", tags: ["ambient", "jazz"],
+        q: "Procedure to mount the OP-1 Field as a disk to drag the mixdown out?",
+        ans: "Connect USB, hold shift and press COM, keep holding shift and press T4 — the unit mounts as a disk.",
+        why: "COM holds MIDI config and disk mode. The output mixdown recordings are stored as 6-minute audio files, which is what you are fetching once the disk icon appears.",
       },
     ],
   },
@@ -9547,7 +11014,17 @@ const CORE_DEVICES = [
     kind: "Pocket sequencer synth",
     items: [
       {
-        id: "loc-z-proj", kind: "locate", fine: true, zone: "projk", tags: [],
+        id: "zl1", kind: "locate", zone: "trackrow", tags: [],
+        q: "Tap where you'd pick the kick track to start programming a beat.",
+        why: "The TRACK KEYS: kick, snare, perc, sample, bass, lead, arp, chord, then fx, tape, master, performance, module, lights and motion — sixteen tracks sharing one grammar.",
+      },
+      {
+        id: "zl2", kind: "locate", zone: "numrow", tags: [],
+        q: "Tap where you'd place steps on the grid — and hold one to give it a mini-program.",
+        why: "The STEP KEYS 1–0 are the 16 steps of the selected track; hold a step and press a white key to add a step component (multiplies, ramps, jumps, randomization) — a per-step mini-program.",
+      },
+      {
+        id: "loc-z-proj", kind: "locate", fine: true, zone: "projk", tags: ["jazz"],
         q: "Precision: tap the key where compositions live.",
         why: "P for project, first of the four index keys on the top edge. Hold it and the number keys select one of 10 projects; the pattern keys select one of each project's 16 patterns — and pattern CHAINS string them into longer songs. The pro move: press play first and a pattern switch politely waits for the end of the bar.",
       },
@@ -9564,9 +11041,69 @@ const CORE_DEVICES = [
         why: "The project layer is the housekeeping floor: select, chain, copy/paste, clear, bounce. Chains make patterns into songs; copy/paste makes variations cheap; bounce commits. Ten projects deep, that's an entire evolving live set managed from one held key.",
       },
       {
+        id: "zx12", kind: "mc", zone: "topbtns", tags: ["idm"], hard: true,
+        q: "You want a song out of patterns 1, 2, 1, 3 — how do you build the chain?",
+        options: [
+          "Hold PROJECT, press PLAY, then press the pattern keys in order (up to 32)",
+          "Hold PROJECT, press SHIFT once, then press the pattern keys in order (up to 16)",
+          "Hold PROJECT, press REC, then press the pattern keys in order (up to 32)",
+          "Hold TRACK, press PLAY, then press the pattern keys in order (up to 14)",
+        ],
+        a: 0,
+        why: "PROJECT+PLAY is chain mode; keep holding PROJECT and tap up to 32 patterns, then PROJECT + a white key saves the chain (14 per project). The traps are neighbours: PROJECT+SHIFT once copies the pattern, PROJECT+REC bounces it to a 10-second file.",
+      },
+      {
         id: "loc-z-enc", kind: "locate", fine: true, zone: "encgreen", tags: [],
         q: "Precision: tap the first of the four dials that edit everything.",
         why: "The green encoder. The four color dials always edit the current parameter page's four values, green through red — and SHIFT toggles which page, with the parameter LEDs' color telling you where you are. No screen needed: color is the interface.",
+      },
+      {
+        id: "zx1", kind: "mc", zone: "encoders", tags: ["idm"],
+        q: "You want glide between the lead track's notes, set on the hardware without the app — which combination?",
+        options: [
+          "Hold TRACK and turn the red dial",
+          "Hold SHIFT and turn the red dial",
+          "Hold TRACK and turn the yellow dial",
+          "Hold TEMPO and turn the blue dial",
+        ],
+        a: 0,
+        why: "Holding TRACK puts the track-settings page on the four dials: green note length (fully right = drone), blue note style (poly/mono/legato on synth tracks; retrig/mono/gate/loop on drums), yellow quantize, red portamento from 0 to 100. SHIFT + dial would only be a temporary tweak that reverts on release.",
+      },
+      {
+        id: "zx7", kind: "mc", zone: "encoders", tags: ["ambient"],
+        q: "On the master track you nudge the yellow dial off centre and the whole mix thins out — what did you touch?",
+        options: [
+          "The master filter — a combined high-/low-pass, neutral at centre",
+          "The master drive — a subtle overdrive, bypassed at centre",
+          "The master chorus — a stereo widener, fully dry at centre",
+          "The master compressor — the mixer's PUNCH, bypassed at centre",
+        ],
+        a: 0,
+        why: "Master dials: green chorus (also adds stereo), blue drive, yellow and red the combined HP/LP filter and its resonance. Centre is the unaffected setting, so one direction thins from below and the other from above — a sequenced whole-mix sweep without touching any track. PUNCH lives under MIXER, not here.",
+      },
+      {
+        id: "zx10", kind: "mc", zone: "encoders", tags: ["idm"],
+        q: "In the drum sampler you want one slice reversed and looping — where are those settings?",
+        options: [
+          "Press SHIFT for the second page: yellow dial direction, red dial playmode",
+          "Hold TRACK for the track page: yellow dial direction, red dial playmode",
+          "Stay on the first page: yellow dial direction, red dial playmode",
+          "Press SHIFT for the second page: green dial direction, blue dial playmode",
+        ],
+        a: 0,
+        why: "Page one per slice is start/end/pitch/gain; SHIFT (yellow LEDs) reveals direction (normal/reversed) and playmode (gate, trigger, loop), with – / + stepping pitch in semitones. A kit is one file up to 12 s cut into 24 slices, OP-1 compatible; SHIFT + a note copies a slice.",
+      },
+      {
+        id: "zx13", kind: "mc", zone: "encoders", tags: ["ambient"], hard: true,
+        q: "You set an LFO destination and shape but nothing moves, with the depth LED sitting green — why?",
+        options: [
+          "Depth is at centre, where the LFO is disabled — turn it either way",
+          "Rate is at centre, where the LFO is stopped — turn it either way",
+          "Shape is on a triggered wave, so it waits for a note — play one",
+          "Destination is on the empty slot, so nothing is targeted — cycle it",
+        ],
+        a: 0,
+        why: "The LFO page: depth centre = off, right adds and left subtracts (and sets which way bipolar shapes go first); rate left of centre is tempo-synced 1/64–2/1, right is free; destination cycles eight targets; the first six shapes free-run, the last six retrigger per note. Green mid-LED is the neutral tell.",
       },
       {
         id: "z1", kind: "mc", zone: "trackrow", tags: ["idm"],
@@ -9593,7 +11130,7 @@ const CORE_DEVICES = [
         why: "Constantly recording during playback, sequenced like any other track — steps on the tape track replay slices of the recent past, speed-warped by its parameters. The always-listening looper philosophy again: the Mood MkII and the RND STEP's dice would recognize a cousin.",
       },
       {
-        id: "z5", kind: "mc", zone: "trackrow", tags: [],
+        id: "z5", kind: "mc", zone: "trackrow", tags: ["jazz"],
         q: "The sixteen track keys divide into…",
         options: [
           "8 audio tracks (drum + synth groups), then fx, tape, master, and performance-class tracks",
@@ -9603,6 +11140,42 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "Kick, snare, perc, and sample form the drum group; bass, lead, arp, and chord the synth group; then the machine opens outward — fx tracks, tape, master, performance, module, lights, and motion. Yes, lights and motion: the OP-Z sequences DMX rigs and visuals with the same sixteen steps it drums with.",
+      },
+      {
+        id: "zx6", kind: "mc", zone: "trackrow", tags: ["idm"],
+        q: "You want the master track's key change to move lead and arp but leave the bass untouched — how do you set that?",
+        options: [
+          "On the master track, hold SHIFT and toggle track keys so only lead and arp are lit",
+          "On the master track, hold TRACK and toggle track keys so only lead and arp are lit",
+          "On the bass track, hold MIXER and unlight its key so the key analysis skips it",
+          "On the master track, hold PROJECT and press SHIFT twice to copy its settings",
+        ],
+        a: 0,
+        why: "Master transposes only included tracks (lit LEDs while SHIFT is held). The OP-Z detects key and mode from bass, lead, arp and chord — bass being the main source — so excluding bass keeps the root while the top voices shift; the guide even suggests including drums for fills.",
+      },
+      {
+        id: "zx8", kind: "mc", zone: "trackrow", tags: ["idm"],
+        q: "You want the arp track to behave as a plain fourth synth voice for one pattern — what do you do?",
+        options: [
+          "Turn the green (speed) dial fully left to disable the arpeggio",
+          "Turn the blue (pattern) dial fully left to select manual mode",
+          "Turn the red (range) dial fully left to a single octave",
+          "Hold TRACK and turn the blue dial to the mono note style",
+        ],
+        a: 0,
+        why: "Arp's page replaces the LFO: green speed (eight settings; fully left = off since OS 1.2.12), blue pattern (manual/up/down/up-down/down-up/random), yellow style (six rhythms), red range (added octaves). Notes on one step get arpeggiated; mono plus portamento gives a sliding arp.",
+      },
+      {
+        id: "zx11", kind: "mc", zone: "trackrow", tags: ["ambient"],
+        q: "You want the built-in mic running live through the fx sends as a track, not sampled — how?",
+        options: [
+          "Select the module track, hold SHIFT and press 1 to toggle the mic input",
+          "Select the sample track, hold SHIFT and press 1 to toggle the mic input",
+          "Select the module track, hold SCREEN and press 0 to toggle the mic input",
+          "Select the fx1 track, hold TRACK and press 1 to toggle the mic input",
+        ],
+        a: 0,
+        why: "The input section lives on the module (i/o) track: SHIFT+1 mic, +2 headset, +3 USB audio, +0 raw monitor (mutes the main out — loud). The input gets filter, LFO, pan, volume and fx sends like an instrument track, and a chosen input overrides sample mode's automatic source.",
       },
       {
         id: "z6", kind: "mc", zone: "trackrow", hard: true, tags: [],
@@ -9629,6 +11202,30 @@ const CORE_DEVICES = [
         why: "Hold a step, press a white key: multiplies, ramps, randomizations, jumps — each step becomes a tiny program. A quick press on an applied component removes it; shift+stop clears the track's components; and the manual's own pro-tip is combining the SPARK components with the note-based ones for the strangest results.",
       },
       {
+        id: "zx2", kind: "mc", zone: "numrow", tags: ["idm"], hard: true,
+        q: "You want the chord track to stretch across four bars while the drums stay at one bar — what do you set on the chord track?",
+        options: [
+          "Hold TRACK+SHIFT and press value key 4, keeping the step count at 16",
+          "Hold TRACK and press step key 4, keeping the step length at 1",
+          "Hold PROJECT+SHIFT and press pattern key 4, keeping 16 steps",
+          "Hold TEMPO and turn the green dial to a quarter of the project bpm",
+        ],
+        a: 0,
+        why: "Step length is a per-track multiplier on step duration: 16 steps × length 4 = four bars, and every track can differ, which is the polymeter engine. The trap is step count (TRACK + a step), which shortens the loop instead of stretching it — and 9 is the odd value, meaning 16× rather than 9×.",
+      },
+      {
+        id: "zx3", kind: "mc", zone: "numrow", tags: ["idm"], hard: true,
+        q: "You set a track's step-length multiplier to 0 and it stops advancing on its own — what has it become?",
+        options: [
+          "Trig-driven — it steps once per oplab TRIG pulse or per jump component set to 0",
+          "Muted — it stays silent until a multiplier of 1 or more is restored on the track",
+          "Frozen — it holds its current step until the pattern is re-selected from page 1",
+          "Free-running — it ignores the clock and steps once per LFO cycle, 1 step at a time",
+        ],
+        a: 0,
+        why: "Multiplier 0 arms a track for single-stepping: each 5–10 V pulse into the oplab/line module TRIG input advances it one step, and so does any jump step component with value 0 firing elsewhere in the pattern. That is how the OP-Z clocks a track from a modular gate or from another track's steps.",
+      },
+      {
         id: "z3", kind: "mc", zone: "botrow", tags: ["idm"],
         q: "Punch-in effects split the keyboard's two octaves how?",
         options: [
@@ -9639,6 +11236,42 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "Pocket-operator DNA: select a track, hold shift, jam the keys. The group split means one hand can mangle just the lead while the other wrecks the whole synth group — and holding rec (or record lock) prints the performance to the PERFORMANCE track, where it stays fully editable afterward.",
+      },
+      {
+        id: "zx4", kind: "mc", zone: "botrow", tags: ["idm"],
+        q: "You want a step component on steps 5 and 13 only — which sequence?",
+        options: [
+          "Hold SHIFT, press steps 5 and 13, press a white key, then a value key, release SHIFT",
+          "Hold TRACK, press steps 5 and 13, press a white key, then a value key, release TRACK",
+          "Hold steps 5 and 13, press SHIFT, then a white key, then a value key, release the steps",
+          "Hold REC, press steps 5 and 13, press a white key, then a value key, release REC",
+        ],
+        a: 0,
+        why: "Marked steps turn green under SHIFT; the white key picks the component and value keys 1–0 set it. Keep SHIFT down to stack another component on the same steps, hold a component key to adjust it, quick-press it to remove it. Components live only on audio tracks 1–8.",
+      },
+      {
+        id: "zx5", kind: "mc", zone: "botrow", tags: ["idm"],
+        q: "Which three of the fourteen step components form the 'spark' family the guide dares you to combine with note-based components?",
+        options: [
+          "The last three: trigger spark, parameter spark and reset spark",
+          "The last three: trigger spark, parameter spark and random spark",
+          "The first three: step multiply, step jump and step portamento",
+          "The middle three: note velocity, filter sweep and note random",
+        ],
+        a: 0,
+        why: "Sparks are conditional and utility behaviours (trigger, parameter, reset) rather than note ornaments, and the guide's pro-tip is layering them under multiplies and jumps for odd results. Housekeeping: quick-press removes one component, SHIFT+STOP clears every component on the track.",
+      },
+      {
+        id: "zx9", kind: "mc", zone: "botrow", tags: ["ambient"],
+        q: "On the tape track you want the tightest possible stutter from a chosen moment of the buffer — which keys?",
+        options: [
+          "A white key sets the playback start; black key 1 sets the shortest loop",
+          "A black key sets the playback start; white key 1 sets the shortest loop",
+          "A white key sets the loop length; value key 0 sets the shortest slice",
+          "A step key sets the playback start; SHIFT + 1 sets the shortest loop",
+        ],
+        a: 0,
+        why: "Tape is the always-recording buffer: white keys choose where playback starts, black keys the loop length from 1 (shortest) to 0 (longest). The dials add speed coarse/fine and filter/resonance, and the pitch bend on this track gives a live tape-stop.",
       },
       {
         id: "z7", kind: "mc", zone: "leftcol", tags: [],
@@ -9658,6 +11291,42 @@ const CORE_DEVICES = [
         ans: "Hold P, pick a fresh pattern. Kick track: live-record a four-on-the-floor, then hold step 3 and add a multiply component for the double-hit. Snare and perc get their steps; the sample track takes a fresh capture from the mic via the drum sampler. Over to the synth group — bass line on low keys, chord stabs from the chord track, arp track set loose on the same notes. Shift through the parameter pages, color dials shaping filter and envelope per track. Tape track: let it drink the groove, then sequence two steps of it for the beat-repeat turnaround. Performance time: hold shift, punch-in effects — low octave stuttering the lead, high octave strangling the whole synth group — with rec held so the performance track keeps every gesture. Chain the pattern to its variation, press play before switching so the seam lands on the bar.",
         why: "OP-Z work is track-by-track: every track shares the same step grid, and step components (like multiply) live on the step, not the sound. The performance layer sits on top again — punch-in effects only persist when the performance track is recording them.",
       },
+      {
+        id: "zx14", kind: "recall", zone: "leftcol", tags: ["idm"],
+        q: "Name the button sequence to sample a kick from the built-in mic into a new user kit on the kick track.",
+        ans: "Hold TRACK + an empty value-key slot (new user pack); hold STOP+REC for sample mode; PLAY previews the input; hold REC to record, release to stop; STOP exits.",
+        why: "Sample mode has its own controls: TRACK toggles a 440 Hz test tone, and PLAY + track keys 1–16 set input gain (key 4 = 0 dB). The mic is the default source unless the headset button or an input-section choice overrides it.",
+      },
+      {
+        id: "zx15", kind: "recall", zone: "topbtns", tags: [],
+        q: "Which key combination disables USB charging to kill tether noise, and what confirms it?",
+        ans: "Hold SCREEN and press E2, the rightmost piano key (trigger spark); the track LEDs turn yellow while SCREEN is held.",
+        why: "USB ground loops are the usual hum when tethered to a laptop. Hold SCREEN alone and the track LEDs show battery charge 1–16; the motion LED blinks green while charging and goes solid green when full.",
+      },
+      {
+        id: "zx16", kind: "recall", zone: "topbtns", tags: ["idm"],
+        q: "Which key combination opens MIDI settings, and how does the OP-Z show it has locked to incoming clock?",
+        ans: "TEMPO + SCREEN opens MIDI settings. External sync engages automatically when clock arrives (incoming clock is off by default) — track LEDs 1–16 blink green in groups of four.",
+        why: "All 16 tracks send and receive MIDI on their own channels, configurable in the app or midi.json. For the app itself, pairing is the pair button on the OP-Z's back plus scan in the app's devices screen, or a wired USB-C connection.",
+      },
+      {
+        id: "zr1s1", kind: "recall", zone: "botrow", tags: ["idm"],
+        q: "How do punch-in gestures get kept instead of vanishing with the moment?",
+        ans: "Hold rec (or use record lock) while jamming shift + piano keys — they print to the performance track, fully editable.",
+        why: "Low octave mangles the current track, high octave its whole group. Chaos that outlives the moment means rec was held; edit or clear it on the performance track.",
+      },
+      {
+        id: "zr1s2", kind: "recall", zone: "numrow", tags: ["idm"],
+        q: "Procedure to add a multiply component to step 3?",
+        ans: "Hold shift, select step 3 (LED green), press the component's white piano key, pick a setting with value keys 1–0, release shift.",
+        why: "Step components are per-step mini-programs that live on the step, not the sound. A quick press on an applied component removes it; shift+stop clears the whole track's set.",
+      },
+      {
+        id: "zr1s3", kind: "recall", zone: "topbtns", tags: ["idm"],
+        q: "How do you chain a pattern to its variation so the seam lands on the bar?",
+        ans: "Hold project, press play to enter chain mode, keep holding and select up to 32 patterns.",
+        why: "Active chains can be saved by holding project plus a white piano key. Pressing play before switching delays the change to the end of the current bar instead of jumping instantly.",
+      },
     ],
   },
   {
@@ -9666,6 +11335,16 @@ const CORE_DEVICES = [
     maker: "Dirtywave · Model:02",
     kind: "Tracker sequencer synth",
     items: [
+      {
+        id: "m8l1", kind: "locate", zone: "screen", tags: [],
+        q: "Tap where you'd read which chain and phrase is playing right now.",
+        why: "The DISPLAY hosts the eight views — song, chain, phrase, instrument, table and the rest — with SHIFT+direction walking between them; the same grid shortcuts work in every view.",
+      },
+      {
+        id: "m8l2", kind: "locate", zone: "dirkeys", tags: [],
+        q: "Tap where you'd move the cursor around the grid.",
+        why: "The ARROW KEYS move the cursor around the grid in every view — song, chain, phrase, instrument alike; with SHIFT held they walk between the eight views instead.",
+      },
       {
         id: "m81", kind: "mc", zone: "screen", tags: ["idm"],
         q: "The tracker hierarchy, top to bottom:",
@@ -9679,7 +11358,7 @@ const CORE_DEVICES = [
         why: "Notes run top to bottom, tracks left to right — the late-'80s tracker grammar. The structure kills repetition: write a phrase once, reference it from any chain, reference chains from anywhere in the song. Change the phrase and every appearance updates. Composition as pointers.",
       },
       {
-        id: "m82", kind: "mc", zone: "screen", tags: [],
+        id: "m82", kind: "mc", zone: "screen", tags: ["jazz"],
         q: "Each of the 8 tracks plays…",
         options: [
           "One note at a time, from any of up to 128 instruments in the song",
@@ -9715,7 +11394,7 @@ const CORE_DEVICES = [
         why: "Every instrument carries its own table, plus 128 more assignable by the TBL command — arpeggios, multi-stage envelopes, volume slides, effect choreography, all running alongside the note. Tables are where tracker music gets its impossible detail: one note can be a whole event.",
       },
       {
-        id: "m86", kind: "mc", zone: "screen", tags: ["idm"],
+        id: "m86", kind: "mc", zone: "screen", tags: ["idm", "jazz"],
         q: "Swing on the M8 is done with grooves, which work by…",
         options: [
           "Re-budgeting ticks per step — 6/6 straight, 8/4 swung, any feel you can count",
@@ -9725,6 +11404,114 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "Each step consumes a number of ticks (six by default at 24PPQ), and a groove is just a list of tick counts — swing, shuffle, triplets, accelerations, lopsided grids. Groove 00 is the default; each track can run its OWN groove via the GRV command. Jungle's drunk hats are a two-number edit.",
+      },
+      {
+        id: "m8x2", kind: "mc", zone: "screen", tags: ["idm"],
+        q: "Phrase 04 is the bassline and it's reused at original pitch elsewhere. You want it a fifth up in the second half of this chain only — where does the +7 go?",
+        options: [
+          "The TSP column beside that row in Chain view",
+          "A PIT07 command on step one in Phrase view",
+          "The TRANSPOSE setting in the Project view",
+          "The TRANSP. switch on the bass instrument",
+        ],
+        a: 0,
+        why: "Chain view is two columns: PH (which phrase) and TSP (semitone transpose for that row). Transposing there leaves the phrase untouched for its other users; PIT would edit the shared phrase, and Project TRANSPOSE moves the whole song. An instrument with TRANSP. off ignores chain transposes — handy for drums.",
+      },
+      {
+        id: "m8x3", kind: "mc", zone: "screen", tags: ["idm"],
+        q: "You want a legato synth run — pitch changes each row but the envelope must not restart. What do the rows after the first look like?",
+        options: [
+          "Note filled in, instrument column left empty",
+          "Note filled in, instrument column set to 01",
+          "Note filled in, volume column dropped to 00",
+          "Note filled in, OFF00 in the first FX slot",
+        ],
+        a: 0,
+        why: "Phrase columns are N (note), V (volume 00–7F, default 64), I (instrument) and three FX slots. An instrument number in I retriggers the sound; leaving it '--' re-pitches the voice already playing. Add PSL for glide between those pitches. OPT+EDIT on an empty '---' note cell inserts a note-off.",
+      },
+      {
+        id: "m8x5", kind: "mc", zone: "screen", tags: ["idm"],
+        q: "You want a hi-hat to land 3 ticks behind the grid but stay written on its own step. Which command on that row?",
+        options: [
+          "DEL03 — delay the whole row by 3 ticks",
+          "MTT03 — nudge the row later 3 ticks",
+          "OFF03 — release the note after 3 ticks",
+          "PSL03 — slide the row in over 3 ticks",
+        ],
+        a: 0,
+        why: "DEL XX pushes the entire row (note and its other commands) by XX ticks — in a table it delays the table play-head instead. MTT is finer: signed 1/8-tick sub-ticks, so MTT03 is under half a tick. OFF cuts the note after XX ticks (and fires an ADSR release); PSL XX is portamento time in ticks, not a delay.",
+      },
+      {
+        id: "m8x7", kind: "mc", zone: "screen", tags: ["idm"],
+        q: "You want a table to step forward once per hit — a round-robin that advances only when the instrument triggers, not on the clock. Which tick setting?",
+        options: [
+          "TIC00 — advance one row per instrument trigger",
+          "TIC01 — advance one row per tick, the default",
+          "TICFF — advance one row every 200 Hz pulse",
+          "TICFE — advance to the row matching the note",
+        ],
+        a: 0,
+        why: "TABLE TIC in Instrument view (default 01 = one tick per row) or the TIC command sets table speed. Beyond plain tick counts (01–FB) the top values are maps: FC octave→row, FD velocity→row, FE note→row (HOP00 on row 0C caps it at 12 notes), FF runs at 200 Hz. In a table, a TIC per FX column gives each lane its own rate.",
+      },
+      {
+        id: "m8x9", kind: "mc", zone: "screen", tags: ["idm"],
+        q: "You want a wide, detuned six-voice chord stab from a single track. Which instrument and which knobs?",
+        options: [
+          "Hypersynth — pick a CHORD bank, raise SWARM and WIDTH",
+          "Macrosynth — SAW SWARM shape, TIMBRE detune, COLOR width",
+          "Wavsynth — SAW shape, MULT for detune, WARP for width",
+          "FM Synth — algorithm 0B additive, RATIO offsets for detune",
+        ],
+        a: 0,
+        why: "Hypersynth is the 6-note saw chord synth: 16 chord banks of up to 6 intervals, each a pair of saws detuned by SWARM and spread by WIDTH, plus a square sub an octave or two down (SUBOSC). SHIFT crossfades intervals 1–3 against 4–6. The other engines are monophonic — Macrosynth is TIMBRE/COLOR over 44 shapes.",
+      },
+      {
+        id: "m8x10", kind: "mc", zone: "screen", tags: ["idm"],
+        q: "You chopped a break in the Sample Editor with SLICE:AUTO, so the markers live in the wav. How do you play those slices from the phrase's note column?",
+        options: [
+          "Set SLICE to 01 FILE — markers map up from C-1",
+          "Set SLICE to 08 — eight equal cuts from C-1",
+          "Set PLAY to FWD PP — ping-pong between markers",
+          "Set LOOP ST. to marker 1 and LEN to one slice",
+        ],
+        a: 0,
+        why: "SLICE = NN cuts the sample into NN equal pieces; 01 FILE instead reads the up-to-128 markers stored in the wav (from SLICE:AUTO, SLICE:SILENC or lazy-chop PLAY+EDIT), each mapped to a note from C-1 upward. SLI cues a slice from an FX column. PLAY only sets direction and loop mode, including OSC modes that ignore START.",
+      },
+      {
+        id: "m8x11", kind: "mc", zone: "screen", tags: ["idm"],
+        q: "You want an M8 track to sequence the Matriarch over MIDI and pull its audio back through that track's filter, sends and mixer fader. Which instrument type?",
+        options: [
+          "External Instrument — PORT/CHANNEL out, INPUT set to line-in",
+          "MIDI Out — PORT/CHANNEL out, the mixer INPUT routed to the track",
+          "Sampler — SRC set to L&R, PLAY set to OSC for live pass-through",
+          "MIDI Out — PORT/CHANNEL out, CC A–J carrying the audio return",
+        ],
+        a: 0,
+        why: "External Instrument is the hybrid: notes and MIDI FX go out the chosen port and channel, and the line or USB input returns through the instrument's filter and amp onto its track. Mute that input in the Mixer view or you'll hear it twice. It can't render offline — record it in the Sample Editor with SRC = TR1–8.",
+      },
+      {
+        id: "m8x12", kind: "mc", zone: "screen", tags: ["ambient"],
+        q: "You want a pad drowning in octave-up reverb that locks into an endless wash on one step. Which combination?",
+        options: [
+          "Raise the instrument's REV send, add SHIMMER, put XRZ01 on the step",
+          "Raise the instrument's DEL send, max FEEDBACK, put XDF00 on the step",
+          "Raise the mixer's RE level, set ModFX to Phaser, put XMR01 on the step",
+          "Raise the instrument's DRY, max reverb SIZE, put VRE00 on the step",
+        ],
+        a: 0,
+        why: "Every instrument has DRY plus MFX/DEL/REV send levels into the three global sends (Effect Settings, under the Mixer). The reverb's SHIMMER adds pitched octave-up feedback; XRZ freezes it while its value is above 00. X-commands edit Effect Settings live, V-commands set mixer volumes, and a track fader scales its sends.",
+      },
+      {
+        id: "m8x13", kind: "mc", zone: "screen", tags: ["idm"],
+        q: "The M8 is clock master for the Matriarch and Microcosm and you want them to start and stop with the song. Which MIDI Settings choice?",
+        options: [
+          "SYNC OUT set to CLOCK+TRANSP.",
+          "SYNC OUT set to CLOCK only",
+          "SYNC IN set to CLOCK+TRANSP.",
+          "SYNC OUT set to TRANSPORT",
+        ],
+        a: 0,
+        why: "SYNC IN and SYNC OUT each pick what the M8 receives or sends: CLOCK alone is tempo with no start/stop, TRANSPORT alone is start/stop without tempo, and the +SPP variants add song position pointer so a follower jumps to the right bar. USB MIDI carries the same sync as the TRS jacks; the settings save with the song.",
       },
       {
         id: "m84", kind: "mc", zone: "screen", hard: true, tags: ["idm"],
@@ -9737,6 +11524,42 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "Each track scrolls its chain column until an empty slot, then loops — different lengths phase against each other, which is either your polymeter engine or your bug. The manual's alignment trick: a chain of empty phrases (chain 00 or FE by convention) keeps a silent track marching in position.",
+      },
+      {
+        id: "m8x4", kind: "mc", zone: "screen", tags: ["idm"], hard: true,
+        q: "You want a snare to machine-gun across its step, a hit every 2 ticks, each one quieter than the last. Which command?",
+        options: [
+          "RET32 — X 0–7 fades down, Y = 2 ticks apart",
+          "RET23 — X = 2 ticks apart, Y 0–7 fades down",
+          "RET20 — a 2-tick retrigger at steady volume",
+          "RETA2 — X above 8 fades down, Y = 2 ticks apart",
+        ],
+        a: 0,
+        why: "RET XY: with Y non-zero, Y is the tick spacing and X ramps the volume per hit — 0–7 down, 8–F up. With Y = 0 it's single-retrig mode and X is just how many ticks to wait for one extra hit. The trap is digit order: RET23 puts the fade in the tick slot.",
+      },
+      {
+        id: "m8x6", kind: "mc", zone: "screen", tags: ["idm"], hard: true,
+        q: "An instrument parameter sits at 04 and the next row hits it with a relative FX command of FF. What is the parameter now?",
+        options: [
+          "03 — values 80–FF subtract, so FF is −1",
+          "FF — the command overwrites the stored value",
+          "04 — FF is out of range, so it is ignored",
+          "05 — FF wraps to +1 on relative commands",
+        ],
+        a: 0,
+        why: "Relative commands add 01–7F and subtract with FF–80, stacking on whatever the parameter currently is — good for smooth nudges. Absolute commands just set the value. Every relative offset is wiped back to the instrument's stored settings the moment a note retriggers via RET or an instrument number in the I column.",
+      },
+      {
+        id: "m8x8", kind: "mc", zone: "screen", tags: ["idm"], hard: true,
+        q: "You want the whole phrase to feel like triplets — three even hits per beat — using just a groove. Which groove?",
+        options: [
+          "08,08,08,00 — three 8-tick steps, then a skipped step",
+          "08,08,08,-- — three 8-tick steps, then the groove loops",
+          "06,06,06,00 — three 6-tick steps, then a skipped step",
+          "0C,0C,00,00 — two 12-tick steps, then two skipped",
+        ],
+        a: 0,
+        why: "A beat is 24 ticks at the default 24 PPQ, so 8+8+8 fills it and a row of 00 makes the sequencer skip that phrase step — four phrase rows per beat, three sounding. This is the manual's own triplet groove. 08,08,08,-- loops after three rows and never skips, so every step plays at 8 ticks and the phrase just runs slow.",
       },
       {
         id: "loc-m8-opt", kind: "locate", fine: true, zone: "optk", tags: [],
@@ -9754,6 +11577,30 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "The views are arranged spatially — song, chain, phrase, instrument, table, and the rest — and SHIFT+direction walks the map. Within a grid: EDIT enters values, EDIT+OPT cuts, and the selection/copy/paste shortcuts follow the same grammar in every view. Learn it once, edit everywhere.",
+      },
+      {
+        id: "m8x1", kind: "mc", zone: "dirkeys", tags: ["idm"],
+        q: "You're in the Song view and need to save the project — which SHIFT+arrow takes you to the Project view?",
+        options: [
+          "SHIFT+UP — Project sits directly above Song",
+          "SHIFT+DOWN — Project sits right below Song",
+          "SHIFT+RIGHT — Project sits beside Song",
+          "SHIFT+LEFT — Project sits just left of Song",
+        ],
+        a: 0,
+        why: "The views are a map: Song, Chain, Phrase, Instrument and Table run left to right; Project sits above Song and Mixer below it (Effect Settings under that); Groove sits above Phrase, Modulation and Pool stack above Instrument. SHIFT+LEFT from Song isn't a view at all — it toggles Live mode.",
+      },
+      {
+        id: "m8x14", kind: "mc", zone: "optedit", tags: ["idm"], hard: true,
+        q: "You want a variation of chain 05 and its phrases, leaving the originals playing untouched elsewhere. In the Song view, which move?",
+        options: [
+          "SHIFT+OPT, then double-tap EDIT — deep clone",
+          "SHIFT+OPT, then EDIT — clone the chain only",
+          "SHIFT+OPT, then SHIFT+EDIT — paste it in place",
+          "Double-tap EDIT — insert a fresh unused chain",
+        ],
+        a: 0,
+        why: "Clone (SHIFT+OPT then EDIT) copies the chain to a new number but its rows still point at the same phrases, so editing them changes the original section too. Deep clone (SHIFT+OPT then a double-tap of EDIT) copies the chain and every phrase inside it. The same clone gesture works on phrases, instruments and tables.",
       },
       {
         id: "loc-m8-play", kind: "locate", fine: true, zone: "playk", tags: [],
@@ -9777,6 +11624,42 @@ const CORE_DEVICES = [
         q: "Free recall: the M8 as the jungle set's brain — from empty project to conducting the room.",
         ans: "Sampler instrument on track 1: load the break, slice it, write the first phrase — notes down the rows, per-step commands re-pitching and retriggering slices. Groove with uneven ticks for the drunk shuffle, assigned per track with GRV. Track 2 gets a Macrosynth bass (a Plaits cousin speaking through a tracker), track 3 an FM stab whose instrument table arpeggiates each hit into a whole gesture. Chains collect the phrases into sections; the song view stacks eight columns of chains, padded with empty-phrase chains so silent tracks keep their place for the drop. Then the room joins: an External Instrument track sends MIDI — clock to the Matriarch and Microcosm, program changes flipping the Chroma Console per section — while SHIFT+PLAY runs everything from the top. One black slab, eight keys, the whole night conducted.",
         why: "The M8 hierarchy is phrase → chain → song, and the ritual walks it bottom-up; the padded empty-phrase chains are what keep a silent track aligned in the song grid. External Instrument tracks are how the M8 becomes the conductor — it sequences the room over MIDI while the transport runs from SHIFT+PLAY.",
+      },
+      {
+        id: "m8x15", kind: "recall", zone: "shiftplay", tags: ["idm"],
+        q: "Name the combo that enters Live mode from the Song view, and what PLAY and SHIFT+PLAY do once you're there.",
+        ans: "SHIFT+LEFT in Song view toggles Live mode. PLAY cues the highlighted chain to start when the current chain ends (timing set by LIVE QUANTIZE); SHIFT+PLAY stops that track.",
+        why: "Live mode turns the song grid into a clip launcher: each track is cued, started or stopped independently from anywhere in the structure. LEFT+PLAY cues a whole song row, OPT+SHIFT/OPT+PLAY mute or solo the track, and LIVE QUANTIZE in the Project view decides how long a cue waits.",
+      },
+      {
+        id: "m8x16", kind: "recall", zone: "screen", tags: [],
+        q: "Samples are not stored in the project file. Name the Project-view action that archives a song safely, and where it lands.",
+        ans: "BUNDLE — writes a sub-folder under /Bundles on the SD card holding the project file, its samples and its instruments. Plain SAVE stores only song data; moved samples then fail to load.",
+        why: "Project files hold chains, phrases, instruments, MIDI settings and mappings, but samples stream from wherever they sit on the card, so moving them breaks the song. Bundle before reorganising or sharing, then USB_DRIVE mode exposes the card to a computer for backup.",
+      },
+      {
+        id: "m8x17", kind: "recall", zone: "speakers", tags: [],
+        q: "Give the Model:02's battery, screen and USB-audio spec as the manual lists them.",
+        ans: "4300 mAh battery, up to 12 hours; 3.5-inch IPS touchscreen; built-in MEMS mic; USB Audio Class 1 with 24-bit stereo in and 24-bit stereo or 12-channel out (multi-channel mode).",
+        why: "The battery is triple the Model:01's 1200 mAh, and the mic means field recording straight into the Sampler (SRC = MIC). Multi-channel USB mode, set in System Settings, streams all 8 tracks plus the effects separately for mixing in a DAW; USB MIDI rides the same cable.",
+      },
+      {
+        id: "m8r1s1", kind: "recall", zone: "screen", tags: ["idm"],
+        q: "How do you assign a groove to a single M8 track?",
+        ans: "Put the GRV command in a phrase on that track; it holds until a new GRV replaces it.",
+        why: "Groove 00 is the default for all eight tracks, and each can run its own — swing on the hats, straight on the bass. The groove view (SHIFT+UP from the phrase) edits the tick counts.",
+      },
+      {
+        id: "m8r1s2", kind: "recall", zone: "shiftplay", tags: ["idm"],
+        q: "Which key combination plays the entire song rather than the current view?",
+        ans: "Hold SHIFT + PLAY; PLAY alone runs only the local view.",
+        why: "PLAY in a phrase loops that phrase, in a chain that chain; SHIFT+PLAY starts the song from the top. Hold OPTION + SHIFT + PLAY is the related combo in the shortcut table.",
+      },
+      {
+        id: "m8r1s3", kind: "recall", zone: "screen", tags: ["idm"],
+        q: "What does an External Instrument track send out, and what can come back?",
+        ans: "Notes and MIDI FX commands out a chosen port and channel (with optional bank/program change); audio returns through its filter and amp stage.",
+        why: "It is a hybrid MIDI-out/audio-in device — how the M8 conducts the Matriarch, Microcosm and Chroma Console while their sound re-enters the mix. Program changes can also be sent as an FX command.",
       },
     ],
   },
@@ -10031,6 +11914,24 @@ const CORE_DEVICES = [
         ],
         a: 0,
         why: "The crossfader's two sides are complementary, so the B side alone gives a rising VCA while A would duck as CV rises — the mirror caveat. Related geometry: hard-pan both channels and you own two independent crossfaders; leave the R input unpatched and L normals across for mono-to-stereo placement.",
+      },
+      {
+        id: "utr1s1", kind: "recall", zone: null, tags: ["ambient", "idm"],
+        q: "Which Links section distributes René's pitch CV to three destinations without detuning?",
+        ans: "The 1:3 buffered mult — one input to three outputs with no voltage drop, so 1V/oct stays exact.",
+        why: "Passive mults sag under load; the buffered 1:3 doesn't, which is why it belongs on pitch. Links' other sections are the 2:2 precision adder and the 3:1 averaging mixer.",
+      },
+      {
+        id: "utr1s2", kind: "recall", zone: null, tags: ["ambient", "idm"],
+        q: "How does ModDemix season the Echophon's feedback loop, and what tames the loop?",
+        ans: "FB OUT → ModDemix → FB IN: a carrier at the CV input ring-modulates each regeneration, and the strength knob doubles as the loop's VCA.",
+        why: "One balanced-modulator circuit, two lives: carrier patched = ring mod, carrier empty = the +5V normalization makes the knob a level control. A patched feedback loop always needs some final attenuator.",
+      },
+      {
+        id: "utr1s3", kind: "recall", zone: null, tags: ["ambient", "idm"],
+        q: "One Tempi gate flips all three SL3KT channels at once — what makes that work?",
+        ans: "The switch state cascades: patch the gate into channel 1's CV and leave the lower channels' CVs unpatched.",
+        why: "The normalling turns one gate into a scene change — three signal paths re-wire together on the downbeat. Patch a lower channel's CV independently and it drops out of the cascade.",
       },
     ],
   },
