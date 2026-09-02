@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- patch·ist home-screen icon: a patch cable arcing between two jacks on a dark panel -->
+  <rect width="512" height="512" rx="112" fill="#101318"/>
+  <rect x="40" y="40" width="432" height="432" rx="88" fill="none" stroke="#2A313C" stroke-width="6"/>
+  <circle cx="150" cy="330" r="46" fill="#1A1F27" stroke="#8B93A1" stroke-width="10"/>
+  <circle cx="150" cy="330" r="16" fill="#0B0E12"/>
+  <circle cx="362" cy="330" r="46" fill="#1A1F27" stroke="#8B93A1" stroke-width="10"/>
+  <circle cx="362" cy="330" r="16" fill="#0B0E12"/>
+  <path d="M150 330 C 150 150, 362 150, 362 330" fill="none" stroke="#FF8A3D" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="150" cy="330" r="22" fill="#FF8A3D"/>
+  <circle cx="362" cy="330" r="22" fill="#FF8A3D"/>
+  <circle cx="256" cy="120" r="14" fill="#45D6BE"/>
+</svg>

@@ -45,16 +45,31 @@ rebrand — no migration exists or is needed.) In the static build,
 
 ## Building the static site
 
-`python3 build.py` produces a fully self-contained `docs/index.html`
-(served by GitHub Pages from `docs/`):
+`python3 build.py` produces the site under `docs/` (served by GitHub Pages):
 
-1. Runs `rebuild.py` → `build/patchist.jsx` (gitignored intermediate).
-2. Bundles it with esbuild (`--jsx=automatic`, React + ReactDOM inlined,
-   production mode) via the local npm devDependencies.
-3. Inlines the bundle plus the `window.storage` → `localStorage` shim into
-   a single HTML file with no external requests.
+1. Decodes every entry of `patchist-assets.json` to a real file,
+   `docs/assets/<name>-<hash8>.<ext>`, and substitutes those relative URLs
+   for the `"__ASSET_*__"` placeholders (the old build inlined 3 MB of
+   base64 into the JS, which made a 6.4 MB script block first paint).
+2. Bundles the app with esbuild (`--jsx=automatic`, React + ReactDOM
+   inlined, production mode) via the local npm devDependencies.
+3. Writes `docs/index.html` with the bundle inline plus self-hosted
+   `@font-face` rules (`docs/fonts/`, Space Grotesk + IBM Plex Mono latin
+   subsets), PWA meta tags, `docs/manifest.webmanifest`, `docs/icons/`
+   (rasterised from `tools/icon.svg` by `tools/make-icons.mjs`), and
+   `docs/sw.js` — a generated service worker that precaches the shell,
+   fonts and every panel image so the iOS home-screen app opens offline.
+   The shell is fetched network-first so deploys show up on the next
+   online launch. **The site makes zero external requests**; the smoke
+   test fails if one appears.
 
-Run `npm install` once before the first build. Verify a build with
-`node tools/shot-verify.mjs` (must run unsandboxed — headless Chrome; it
-serves `docs/` on localhost, asserts the 12 device names render, and fails
-on any console error).
+`rebuild.py` still produces the canonical single-file `patchist.jsx` for
+the artifact workflow; the site no longer uses it.
+
+Run `npm install` once before the first build. Verify with
+`node tools/shot-verify.mjs` (unsandboxed — headless Chrome; static-serves
+`docs/` on localhost, asserts all device names render, every precached URL
+resolves, the service worker activates, fonts load, and no console error
+or external request occurs). Logic and content invariants:
+`node tools/test-logic.mjs` (sandbox-safe). Session flows:
+`node tools/shot-session.mjs`, `shot-walkthrough.mjs`, `shot-backup.mjs`.

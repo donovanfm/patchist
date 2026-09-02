@@ -51,10 +51,22 @@ const DEVICE_NAMES = [
   "OP-1 Field", "OP-Z", "Dirtywave M8",
 ];
 
-const html = readFileSync(INDEX);
+// Static-serve the whole docs/ tree: the build now splits panel images,
+// fonts, icons, the manifest and the service worker into separate files,
+// and a 404 on any of them is exactly what this test should catch.
+const DOCS = join(REPO, "docs");
+const MIME = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json",
+  ".webmanifest": "application/manifest+json", ".png": "image/png", ".jpg": "image/jpeg",
+  ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2",
+};
 const server = createServer((req, res) => {
-  res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-  res.end(html);
+  const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  const file = join(DOCS, path === "/" ? "index.html" : path);
+  if (!file.startsWith(DOCS) || !existsSync(file)) { res.writeHead(404); res.end("not found"); return; }
+  const ext = file.slice(file.lastIndexOf("."));
+  res.writeHead(200, { "content-type": MIME[ext] || "application/octet-stream" });
+  res.end(readFileSync(file));
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const port = server.address().port;
@@ -69,6 +81,9 @@ try {
   });
   page.on("pageerror", (err) => problems.push(`page error: ${err.message}`));
   page.on("requestfailed", (req) => problems.push(`request failed: ${req.url()}`));
+  page.on("request", (req) => {
+    if (!req.url().startsWith(`http://127.0.0.1:${port}/`)) problems.push(`external request: ${req.url()}`);
+  });
 
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "networkidle0" });
   await page.waitForSelector("#root :first-child", { timeout: 10_000 });
@@ -78,6 +93,34 @@ try {
   const missing = DEVICE_NAMES.filter((n) => !bodyText.includes(n));
   console.log(`devices rendered: ${found.length}/${DEVICE_NAMES.length}`);
   if (missing.length) problems.push(`missing devices: ${missing.join(", ")}`);
+
+  // Every URL the service worker precaches must exist (panel images, fonts,
+  // icons, manifest) — a stale hash or a missing file would break offline.
+  const swSrc = readFileSync(join(DOCS, "sw.js"), "utf8");
+  const precache = JSON.parse(swSrc.match(/const PRECACHE = (\[[\s\S]*?\]);/)[1]);
+  const statuses = await page.evaluate(async (urls) => {
+    const out = [];
+    for (const u of urls) { const r = await fetch(u, { cache: "no-store" }); out.push([u, r.status]); }
+    return out;
+  }, precache);
+  const bad = statuses.filter(([, s]) => s !== 200);
+  console.log(`precache URLs reachable: ${statuses.length - bad.length}/${statuses.length}`);
+  for (const [u, s] of bad) problems.push(`precache ${u} → HTTP ${s}`);
+
+  const swState = await page.evaluate(() => Promise.race([
+    navigator.serviceWorker.ready.then((r) => (r.active ? "active" : "registered")),
+    new Promise((r) => setTimeout(() => r("timeout"), 8000)),
+  ]));
+  console.log(`service worker: ${swState}`);
+  if (swState === "timeout") problems.push("service worker did not become ready");
+
+  // Fonts must resolve from our own origin now — no external requests at all.
+  const fontsLoaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((f) => f.status === "loaded").map((f) => `${f.family} ${f.weight}`);
+  });
+  console.log(`fonts loaded: ${fontsLoaded.join(", ") || "none"}`);
+  if (!fontsLoaded.some((f) => f.startsWith("Space Grotesk"))) problems.push("Space Grotesk did not load from docs/fonts");
 
   await page.screenshot({ path: join(REPO, "build", "verify-home.png"), fullPage: true });
 } finally {

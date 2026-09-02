@@ -11928,7 +11928,6 @@ function Shell({ children, tab, setTab, inSession, notice, dismissNotice }) {
       display: "flex", flexDirection: "column",
     }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         button { font-family: inherit; cursor: pointer; }
         @keyframes ledpulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
@@ -12155,6 +12154,7 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
   };
   const trainable = devices.filter((d) => d.items.length > 0);
   const [focusSel, setFocusSel] = useState([]);
+  const [showAllBuilds, setShowAllBuilds] = useState(false);
   const toggleFocus = (id) =>
     setFocusSel((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]));
   return (
@@ -12165,37 +12165,16 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
         <Stat label="streak" value={`${displayStreak(stats)}d`} color={T.gold} />
       </div>
 
-      <Silk color={T.orange}>Patch builds — sequential</Silk>
-      <div style={{ color: T.dim, fontSize: 12.5, margin: "-2px 0 10px", lineHeight: 1.5 }}>
-        Guided walks that follow real signal flow, source → space — like an actual session.
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {BUILDS.map((b) => {
-          const done = stats.builds && stats.builds[b.id];
-          return (
-            <button key={b.id} onClick={() => startBuild(b)} style={{
-              width: "100%", padding: "13px 15px", borderRadius: 12, textAlign: "left",
-              border: `1px solid ${done ? T.teal : T.line}`,
-              background: done ? "rgba(69,214,190,0.06)" : T.panel, color: T.ink,
-            }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ fontSize: 14.5, fontWeight: 600, flex: 1 }}>{b.title}</span>
-                {done && <span style={{ color: T.teal, fontFamily: "'IBM Plex Mono', monospace", fontSize: 11 }}>✓ PATCHED</span>}
-              </div>
-              <div style={{ color: T.dim, fontSize: 12.5, marginTop: 3, lineHeight: 1.45 }}>{b.desc}</div>
-            </button>
-          );
-        })}
-      </div>
-
       <Silk color={T.teal}>Review — interleaved</Silk>
       <button onClick={() => startMix(null)} style={{
         width: "100%", padding: "15px 17px", borderRadius: 14, textAlign: "left",
         border: `1px solid ${T.teal}`, background: "rgba(69,214,190,0.07)", color: T.ink,
       }}>
-        <div style={{ fontWeight: 700, fontSize: 15.5 }}>Daily mix</div>
+        <div style={{ fontWeight: 700, fontSize: 15.5 }}>Daily mix{dueCount > 0 ? ` · ${Math.min(dueCount, 12)} due` : ""}</div>
         <div style={{ color: T.dim, fontSize: 12.5, marginTop: 2, lineHeight: 1.45 }}>
-          Deliberately shuffled across devices — mixing is what locks recall in long-term.
+          {stats.answered === 0
+            ? "New here? Twelve questions across the whole rig — or tap one device below for a full walkthrough."
+            : "Deliberately shuffled across devices — mixing is what locks recall in long-term."}
         </div>
       </button>
 
@@ -12256,6 +12235,37 @@ function Home({ devices, dueCount, newCount, stats, mastery, startMix, startBuil
             </button>
           );
         })}
+      </div>
+
+      <Silk color={T.orange}>Patch builds — sequential</Silk>
+      <div style={{ color: T.dim, fontSize: 12.5, margin: "-2px 0 10px", lineHeight: 1.5 }}>
+        Guided walks that follow real signal flow, source → space — like an actual session.
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {(showAllBuilds ? BUILDS : BUILDS.slice(0, 3)).map((b) => {
+          const done = stats.builds && stats.builds[b.id];
+          return (
+            <button key={b.id} onClick={() => startBuild(b)} style={{
+              width: "100%", padding: "13px 15px", borderRadius: 12, textAlign: "left",
+              border: `1px solid ${done ? T.teal : T.line}`,
+              background: done ? "rgba(69,214,190,0.06)" : T.panel, color: T.ink,
+            }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ fontSize: 14.5, fontWeight: 600, flex: 1 }}>{b.title}</span>
+                {done && <span style={{ color: T.teal, fontFamily: "'IBM Plex Mono', monospace", fontSize: 11 }}>✓ PATCHED</span>}
+              </div>
+              <div style={{ color: T.dim, fontSize: 12.5, marginTop: 3, lineHeight: 1.45 }}>{b.desc}</div>
+            </button>
+          );
+        })}
+        {BUILDS.length > 3 && (
+          <button onClick={() => setShowAllBuilds((v) => !v)} aria-expanded={showAllBuilds} style={{
+            width: "100%", padding: "12px 0", borderRadius: 12, border: `1px dashed ${T.line}`,
+            background: "transparent", color: T.dim, fontSize: 13, fontFamily: "'IBM Plex Mono', monospace",
+          }}>
+            {showAllBuilds ? "show fewer ▴" : `all ${BUILDS.length} builds ▾`}
+          </button>
+        )}
       </div>
 
       <Silk>Backup</Silk>
