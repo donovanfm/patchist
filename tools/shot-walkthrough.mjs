@@ -37,8 +37,9 @@ try {
   await page.waitForSelector("#root :first-child", { timeout: 10000 });
 
   const clickRow = (name) => page.evaluate((n) => {
-    const el = [...document.querySelectorAll("div")].find(
-      (d) => d.textContent.trim().startsWith(n) && d.style.cursor === "pointer");
+    // Device cards are toggle buttons (aria-pressed) since the a11y pass.
+    const el = [...document.querySelectorAll("button[aria-pressed]")].find(
+      (d) => d.textContent.trim().startsWith(n));
     if (!el) throw new Error("row not found: " + n);
     el.click();
   }, name);

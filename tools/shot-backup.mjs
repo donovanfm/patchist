@@ -33,7 +33,9 @@ const URL = `http://127.0.0.1:${port}/`;
 
 const SEED = {
   srs: { m1: { iv: 3, ease: 2.6, reps: 2, lapses: 0, due: Date.now() + 86400000 } },
-  stats: { streak: 4, lastDay: "2026-08-27", answered: 42, builds: {} },
+  // A streak only displays while alive (fed today or yesterday), so seed it
+  // with today's LOCAL day key — the same format the app writes.
+  stats: { streak: 4, lastDay: (() => { const d = new Date(); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; })(), answered: 42, builds: {} },
   customDevices: [], userPatches: [], settings: { panelFit: false }, opinions: {},
 };
 
