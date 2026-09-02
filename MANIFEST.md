@@ -3,9 +3,9 @@ Generated: 2026-08-27
 
 ## Identity
 - Build: full owned-gear roster — Eurorack (Make Noise, MI, 4ms, Moog semis, Utilities Row), pedal wing (Rooms, Chroma Console, Mood MkII, Bad Mood, Lost + Found, Reverse Mode C), portables (OP-1 Field, OP-Z, Dirtywave M8 Model:02) (formerly Patch Dojo; no version constant embedded in code)
-- Canonical single-file: patchist.jsx — 6,315,725 bytes, 12,848 lines
-- sha256: 81ea0a99805985931b27cf6417f3e8e86fc34a4b05127ba6613d9d73c04abf0e
-- Storage key: patchist-v1 · 38 devices · 826 items (634 mc) · 38 field-manual chapters (expanded +89 rows/+49 gotchas) · anti-tell program: mechanical audits clean (0 strong tells, 0 leaks; longest-correct 40%) + 286 flagged distractors rewritten to match correct-option specificity/structure · Focus Mix + Walkthrough + progress Export/Import live · COVERAGE.md depth plan complete
+- Canonical single-file: patchist.jsx — 6,474,303 bytes, 14,920 lines
+- sha256: 32c5b7c783ffdd8e22da61f2bd275a35ecb73b70dbb29fd0afef16b1908777a0
+- Storage key: patchist-v1 · 38 devices · 1,085 items (703 mc · 188 locate · 167 recall · 15 judgment · 12 chain) · 38 field-manual chapters · items in manual-tour order per device (Walkthrough) · anti-tell audits clean (0 strong tells) · Focus Mix + Walkthrough + Export/Import live · site build (build.py) splits panel images to docs/assets/, self-hosts fonts, ships a manifest + service worker (offline-capable PWA); rebuild.py still produces this canonical file for the artifact workflow
 
 ## Split format (context-safe working files)
 - patchist-code.jsx (~720 KB) — all app code/data; 34 image placeholders "__ASSET_<name>__"; parses clean under esbuild
